@@ -165,3 +165,97 @@ First demo uses Python applications and small repositories; more complexity come
 Cloud is excluded from the first demo and kept as future scope
 
 No time/effort comparison table for the first prototype
+
+
+---------
+
+
+Layer 2 (user journey and UI) answers for Verra patch converged on priority-labeled findings, a guided parent/child fix workflow, staged fix progress, confidence-based human review, and one connected page for the end-to-end flow.
+
+
+
+Dashboard and Triage (Block A)
+
+Dashboard after onboarding should help developers instantly see the most critical findings: priority labels, severity, and visual cues that flag what needs immediate action.
+
+Durvankur Chavan initially framed it as repo access then vulnerability discovery; Samarth Bhosale refocused it on prioritization
+
+For demos, recent findings deserve the most attention, then priority-based findings and remediation progress; metrics also help.
+
+Each Semgrep or Trivy finding should show its own entry with the details below.
+
+Vulnerability name, severity, scanner source (Semgrep or Trivy)
+
+Affected files and dependencies, risk description and risk factor
+
+Suggested remediation and appropriate actions
+
+Samarth Bhosale proposed a guided workflow linking parent and child errors, so developers fix in the right order (bottom-up or top-down) depending on the vulnerability.
+
+Triage (reviewing static analysis alerts and assigning resolution status) should sort findings by priority, show affected repositories, and show a patch example not hardcoded to the sample; HARSH BODKHE added user filtering and selection.
+
+Durvankur Chavan considered marking sample data in the UI mostly unnecessary since it is rare; suggested a demo/sandbox mode with an indicator, e.g. in the left corner.
+
+
+
+Finding Details and Remediation (Block B)
+
+An LLM-generated description should explain each vulnerability (severity, why it matters, what it can lead to, risk factors), with links to raw scanner output for deeper review.
+
+Repo branch/revision, affected code, scanner, severity and uncertainties are all needed; Durvankur Chavan suggested splitting them into tabs, details left for design.
+
+After 'propose fix', Durvankur Chavan proposed a staged progress bar, then a code diff, then a PR button once changes are accepted.
+
+Stages: collecting context, generating patch, testing, code diffing, making the PR
+
+Samarth Bhosale: show explanatory text instead of a plain loader; avoid exposing 'calling ChatGPT' and handle service failures gently
+
+HARSH BODKHE suggested a rescan option after each fix or batch of 3 to 4 fixes; Samarth Bhosale suggested letting developers comment on a patch so the LLM regenerates it before a PR.
+
+Remediation screen should show the newest candidate first, with earlier failed attempts as short summaries in a history tab.
+
+Example: attempt 1 build failed, attempt 2 tests passed but security scan failed, attempt 3 all checks passed
+
+Diff view should show root cause, why changes were made, any codebase metric improvements, and a validating explanation; Samarth Bhosale floated developer-level personalized explanations as a later feature.
+
+
+
+Validation, Failure and Review (Block C)
+
+Build, test, Semgrep and Trivy check results should be color-coded, e.g. green for passed, red for failed.
+
+Retry option suggested by HARSH BODKHE was set aside: Durvankur Chavan argued an unavailable service is likely down for a long time.
+
+For false positives or unsafe patches, the AI should show a confidence level and request human review below a threshold (Samarth Bhosale suggested 50% to 70%).
+
+PR preview should include description, diff, risk factor, proposed changes and trust level, shown as a short summary with tabs or nav buttons instead of everything at once.
+
+Review uses approve, reject and request changes buttons with a comment box, tied to the specific patch so the agent does not repeat work on approved patches.
+
+
+
+Usability and Design (Block D)
+
+Primary nav: findings, remediation, PR; policies and audits could move to a secondary menu. Samarth Bhosale noted the full component list still needs understanding.
+
+Durvankur Chavan proposed a top-right status label on patches (e.g. unapproved patch) that changes to approved PR after preparing the PR, usable in demo mode.
+
+Empty, loading, permission denied and error screens should briefly explain what happened and prompt the first-time user to the next stage.
+
+Accessibility ideas: higher contrast, custom themes, and minimal on-screen text.
+
+Progress could use a segmented circular loader or a timeline view showing each completed step, so users need not refresh.
+
+
+
+Next Steps
+
+(Durvankur Chavan) Start going through the Layer 3 questions, until 7:00 PM
+
+
+
+Decisions Made
+
+If a required scan is unavailable, Prepare PR is grayed out with a message that services are unavailable
+
+The end-to-end demo flow runs on one connected page, not a separate page per step
