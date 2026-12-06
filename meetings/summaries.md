@@ -259,3 +259,222 @@ Decisions Made
 If a required scan is unavailable, Prepare PR is grayed out with a message that services are unavailable
 
 The end-to-end demo flow runs on one connected page, not a separate page per step
+
+
+
+Layer 3 answers drafted: React frontend with FastAPI backend, real (not mocked) scanner services, modular build, and ID-based checkpoints for retries, deduplication and refresh recovery. Semgrep/Trivy input fields need research.
+
+
+
+Tech Stack and Components
+
+TypeScript was picked because AI tools generate it well, but may be replaced later if it hits scalability roadblocks.
+
+React stays because most team members know it, which helps explain the UI design.
+
+Component responsibilities drafted:
+
+UI: React dashboard; API: FastAPI (auth, request logic)
+
+Job worker and AI adapter: the LLM remediation agent working under the hood
+
+Scanner adapters: Semgrep and Trivy; validation runner: isolated sandbox
+
+Python and SQL for backend work; patches generated in whatever language the user's project uses.
+
+Repository docs, coding standards and deployment constraints are treated as context given to the agent; user can supply a recommended stack.
+
+
+
+Development Approach
+
+Monolith would be faster to build but hard to scale, so work is split into modules from the start.
+
+Members build parts in parallel branches (e.g. scanner integration, backend) on a baseline; working branches get merged into main.
+
+
+
+Job Recovery, Progress and Deduplication
+
+Remediation must continue independently of the browser; frontend retrieves current status from the backend after refresh.
+
+Durvankur Chavan proposed tracking each patch with a unique ID and per-step checkpoints, so a failed step retries with its context instead of restarting.
+
+Same checkpoint approach covers worker crashes after branch creation and duplicate submissions or PRs.
+
+For long jobs, status is stored in the database with a timer that rechecks and restarts looped tasks; industry standards as fallback.
+
+Repeated scans: tag already-addressed findings; Durvankur Chavan would add a Temporal layer to track agent changes if it adds no engineering overhead.
+
+Cross-session memory: attach compressed project metadata/checkpoints as LLM context instead of full logs, which use too much storage.
+
+Showing checkpoints in the UI is open: Durvankur Chavan and Divyansh Srivastava want it visible to developers; Speaker 1 sees it as LLM-only context and an optional dashboard extra.
+
+
+
+Scanner Inputs and Data Model
+
+Semgrep output seems to include file name, line number, issue message and IDs in JSON; required agent input fields are still unclear and marked for later.
+
+Trivy dependency finding fields (package, version, advisory, fix) also marked for deeper research.
+
+Proposed data model: a project object (e.g. VeraPatch) holding context, referenced by all findings, attempts and PRs.
+
+Findings, candidate diffs, check results and PRs to be linked to the source revision via a shared ID, following industry practice.
+
+
+
+Services, Access and Storage
+
+Scanner reports arrive through the API; malformed submissions rejected via JSON field validation or standards like OWASP Top 10, details deferred.
+
+PostgreSQL suggested for finding status, diffs, check outputs and audit events.
+
+GitHub is the initial repository provider; notify the user if the AI service is unavailable, with a backup demo video if services fail.
+
+Permissions limited to the user's own repo privileges (standard GitHub read/write); kernel-level access was rejected.
+
+Tool works on a local copy on the developer's machine and pushes patches to GitHub, not editing in the cloud; IDE plugin idea deferred.
+
+Isolation via credential checks and project IDs per local session; Divyansh Srivastava suggested Redis or Kafka for requests, saving to the database only when needed.
+
+
+
+Remediation Workflow and Demo
+
+Draft job states: collect context, generate patch, apply patch, test (pass/fail branch), PR preparation, human review (approve, reject, change request).
+
+Demo on 9 December will be staged and scripted; the question is read as what changes after the demo for real-world use.
+
+Layer 3 considered done; two layers remain.
+
+
+
+Next Steps
+
+(Durvankur Chavan) Research what Semgrep output actually provides and share it in the group
+
+
+
+Decisions Made
+
+React frontend and FastAPI backend for now
+
+Demo uses real scanner and integration services, not mocks
+
+
+Verapatch Layer 4 questions answered at a high level, with many deferred past the 9 December demo; research paper must be ready by the 7th or 8th, and roles were split for paper, scanners and frontend.
+
+
+
+Patch Context and Data Safety (4.1 to 4.4)
+
+Agent needs the repository and the scan JSON; test context means regression and unit tests plus project rules, treated as standard across code bases.
+
+API keys and environment variables must never reach an external model; a sanitizing layer between local workspace and provider was proposed.
+
+For the demo, accuracy and availability matter most; privacy matters long term, and cost should be explained using industry standards if asked.
+
+Agent output should be a validated, schema-agreed JSON covering root cause, affected file, line number, fix and potential side effects.
+
+
+
+Permissions and Prompt Injection (4.5 to 4.6)
+
+Agent gets read access for scanning and write access only for patch generation; PR creation and acceptance stay under human control.
+
+Repo comments or scanned text telling the agent to ignore instructions are prompt injection; a sanitization layer should filter them before the LLM.
+
+Speaker 1 argued this layer must be built in-house, not left to external scanners
+
+
+
+Scanner Limitations
+
+Semgrep's default rules missed issues in a teammate's test project; custom rules in a YAML file found core vulnerabilities the baseline missed.
+
+Free tiers of Semgrep and Trivy are limited; the team may end up using neither, and scanning is seen as the hardest, foundational part.
+
+Scanning must work across arbitrary code bases (monolith or microservices); building a custom scanner would be a sub-project of its own.
+
+
+
+Failure Handling and Retries (4.7 to 4.15)
+
+Sandboxing untrusted builds and tests (4.7) is a genuine question with no answer yet; flagged for later research.
+
+When no safe patch is possible or changes fall outside permitted paths, reject it, give the technical reason, and escalate to a human.
+
+For Trivy findings with no fixed version or unreproducible findings, show a low confidence score and route to human review rather than looping.
+
+Proposed retry limits: max 2 to 3 attempts, about $1 cost each, 10 to 20 minute duration, with rare cases escalated to an on-call engineer.
+
+Pre-PR validation would rescan (e.g. Trivy) to confirm the finding is gone and no new ones appeared; specific tests still undecided.
+
+A changed repository after validation would be treated as a new problem with a new ID, restarting the cycle.
+
+
+
+Reviewer Evidence and Approval (4.16 to 4.20)
+
+Reviewer should see a confidence score, a short summary of agent actions, and the diff, optionally with links to tests run.
+
+PR states (draft, open, human-approved, merged) would be shown as labels in the UI.
+
+Preventing the agent from impersonating a reviewer (4.18) was flagged as important but deferred to future scope.
+
+If a reviewer finds a new security risk, a rollback window or session timer to restore previous changes was proposed.
+
+Red-team checks need real checkpoint validation, not the agent's claim that tests passed; seen as an open industry problem for later.
+
+Fallback if patching fails: position the product as a scanner giving vulnerability insight and confidence scores.
+
+
+
+Project Scope and Approach
+
+Many questions target the full product rather than the demo; they will be revisited after the MVP, roughly 2 to 3 months out.
+
+Team sees 4 to 5 months to build a sellable product; current priority is any working patch generator for the 9 December demo.
+
+Speaker 1 raised that demo build plan, models, providers and a proper agent harness still need research, citing a prior 'human layer' approach.
+
+
+
+Research Paper and Team Roles
+
+Paper must be ready before the 7th or 8th or the team cannot present; plagiarism must first be reduced to around 10.
+
+Selected journal costs 1500 rupees and provides a format; confirmed reliable despite Patel sir suggesting a different standard.
+
+Split: two on the research paper, one researching Semgrep and Trivy's role, one refining the basic frontend already built.
+
+Claude access is a question for paper work; one member's subscription has lapsed, Codex may be used instead.
+
+
+
+Next Steps
+
+(Speaker 1) Check whether Codex is available for the research paper work
+
+(Speaker 1) Send the file to the team
+
+(Speaker 3) Answer the remaining 20 questions using industry-standard practices
+
+(Speaker 3) Create the build-ready project PRD document described in the PDF
+
+(Speaker 3) Ask a scanning specialist how teams fine-tune third-party scanners
+
+(Speaker 3) Share the journal link and format
+
+(Speaker 3) Finalize research paper with one teammate, reduce plagiarism to about 10, ready before the 7th or 8th
+
+(Devansh) Fine-tune the frontend
+
+
+
+Decisions Made
+
+Research paper goes to the shared 1500 rupee journal, not IEEE
+
+Humans control PR creation, acceptance and merging; the agent only generates patches
