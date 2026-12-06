@@ -478,3 +478,14 @@ Decisions Made
 Research paper goes to the shared 1500 rupee journal, not IEEE
 
 Humans control PR creation, acceptance and merging; the agent only generates patches
+
+
+LAyer 5 
+
+VeraPatch’s next step is to turn the current interface into a repeatable demo that takes a security finding through to a human-reviewable fix.
+- Demo flow: Scan a small Python repository with Semgrep and Trivy, generate a patch, run checks, and show the diff with a PR preview.
+- Human control: A real PR requires passing checks and a person’s permission. A person must also review it before merging.
+- Fallbacks: If a model, scanner, or GitHub is unavailable, show a clearly labeled replay or preview. Missing checks must never appear as passed.
+- Testing: Verify that each finding shows its own data, broken patches are blocked, and Trivy findings with no known fix go to human investigation.
+- Before a pilot: Add stronger isolation, access control, monitoring, data protection, and incident recovery before processing real user repositories.
+The PDF’s timelines, targets, and suggested owners are provisional and need team agreement.
