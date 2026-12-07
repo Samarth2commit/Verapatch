@@ -31,6 +31,16 @@ backend can prepare a real candidate commit in an owned `.demo/candidates/`
 copy. It never executes that code on the host. Preparation alone is not a
 validation result, and a candidate commit cannot authorize a provider PR.
 
+For optional isolated build and regression checks, set
+`VERAPATCH_RUNNER_IMAGE=sha256:<local-image-id>` before starting the backend.
+The operator must choose an inspected, locally available image containing
+Python and GNU `timeout`; the runner never pulls an image. It copies only the
+two sample files and the separately trusted test into read-only mounts, and
+uses a non-root, network-disabled, resource-limited container. Without the
+image or Docker it reports `UNAVAILABLE`; it never runs the candidate on the
+host. Semgrep and Trivy checks remain unavailable until pinned offline scanner
+assets are implemented. This sample-only container is not a production sandbox.
+
 Run the API tests from the root with:
 
 ```sh

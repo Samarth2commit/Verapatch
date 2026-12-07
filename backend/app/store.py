@@ -120,6 +120,23 @@ class Store:
                     job_id TEXT NOT NULL REFERENCES jobs(id),
                     response_json TEXT
                 );
+                CREATE TABLE IF NOT EXISTS validation_runs (
+                    id TEXT PRIMARY KEY,
+                    job_id TEXT NOT NULL REFERENCES jobs(id),
+                    diff_digest TEXT NOT NULL,
+                    candidate_sha TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    checks_json TEXT,
+                    started_at TEXT NOT NULL,
+                    ended_at TEXT
+                );
+                CREATE TABLE IF NOT EXISTS validation_requests (
+                    request_key TEXT PRIMARY KEY,
+                    request_digest TEXT NOT NULL,
+                    job_id TEXT NOT NULL REFERENCES jobs(id),
+                    run_id TEXT NOT NULL REFERENCES validation_runs(id),
+                    response_json TEXT
+                );
                 """
             )
             columns = {row[1] for row in db.execute("PRAGMA table_info(findings)")}
@@ -138,6 +155,12 @@ class Store:
             review_columns = {row[1] for row in db.execute("PRAGMA table_info(review_requests)")}
             if "response_json" not in review_columns:
                 db.execute("ALTER TABLE review_requests ADD COLUMN response_json TEXT")
+
+    def recover_interrupted(self) -> list[str]:
+        with self.connect() as db:
+            ids = [row["id"] for row in db.execute("SELECT id FROM validation_runs WHERE status = 'RUNNING'").fetchall()]
+            db.execute("UPDATE validation_runs SET status = 'INTERRUPTED', ended_at = ? WHERE status = 'RUNNING'", (datetime.now(timezone.utc).isoformat(),))
+            return ids
 
     @contextmanager
     def connect(self):
@@ -373,6 +396,15 @@ class Store:
         ).fetchone()
         if build:
             preview["candidate_sha"] = build["candidate_sha"]
+            validation = Store._validation_from_db(db, job_id, digest, build["candidate_sha"])
+            if validation and validation["status"] == "COMPLETED":
+                preview["checks"] = validation["checks"]
+            elif validation and validation["status"] in {"RUNNING", "INTERRUPTED"}:
+                status = "RUNNING" if validation["status"] == "RUNNING" else "INCONCLUSIVE"
+                preview["checks"] = [
+                    {"kind": kind, "status": status, "origin": None, "reason": f"Validation is {validation['status'].lower()}."}
+                    for kind in ("build", "tests", "semgrep", "trivy")
+                ]
         preview["reviews"] = [dict(item) for item in db.execute(
             "SELECT id, decision, comment, created_at FROM preview_reviews WHERE preview_id = ? ORDER BY rowid", (row["id"],)
         ).fetchall()]
@@ -500,3 +532,75 @@ class Store:
         with self.connect() as db:
             row = db.execute("SELECT id, base_sha, candidate_sha, tree_sha, diff_digest FROM candidate_builds WHERE job_id = ? AND diff_digest = ?", (job_id, digest)).fetchone()
             return {**dict(row), "status": "PREPARED", "notice": "Candidate prepared; no validation has run."} if row else None
+
+    def candidate_record(self, job_id: str, digest: str) -> dict | None:
+        with self.connect() as db:
+            row = db.execute("SELECT * FROM candidate_builds WHERE job_id = ? AND diff_digest = ?", (job_id, digest)).fetchone()
+            return dict(row) if row else None
+
+    @staticmethod
+    def _validation_from_db(db: sqlite3.Connection, job_id: str, digest: str, sha: str) -> dict | None:
+        row = db.execute(
+            "SELECT * FROM validation_runs WHERE job_id = ? AND diff_digest = ? AND candidate_sha = ? ORDER BY rowid DESC LIMIT 1",
+            (job_id, digest, sha),
+        ).fetchone()
+        if not row:
+            return None
+        result = dict(row)
+        checks_json = result.pop("checks_json")
+        result["checks"] = json.loads(checks_json) if checks_json else []
+        return result
+
+    def validation(self, job_id: str, digest: str, sha: str) -> dict | None:
+        with self.connect() as db:
+            return self._validation_from_db(db, job_id, digest, sha)
+
+    def begin_validation(self, job: dict, version: int, diff_digest: str, candidate_sha: str, key: str) -> tuple[dict | None, dict | None, str | None]:
+        digest = hashlib.sha256(json.dumps([job["id"], version, diff_digest, candidate_sha]).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            prior = db.execute("SELECT request_digest, response_json FROM validation_requests WHERE request_key = ?", (key,)).fetchone()
+            if prior:
+                if prior["request_digest"] != digest:
+                    raise ValueError("Idempotency key was used for a different validation")
+                if prior["response_json"]:
+                    return json.loads(prior["response_json"]), None, None
+                raise ValueError("Validation is still running or was interrupted; inspect its status")
+            current = self._job_from_db(db, job["id"])
+            candidate = current and current["candidate"]
+            if not current or current["version"] != version or not candidate or candidate["diff_sha256"] != diff_digest:
+                raise ValueError("The proposal changed; confirm the current candidate")
+            build = db.execute(
+                "SELECT * FROM candidate_builds WHERE job_id = ? AND diff_digest = ? AND candidate_sha = ?",
+                (job["id"], diff_digest, candidate_sha),
+            ).fetchone()
+            if not build:
+                raise ValueError("The confirmed candidate commit is unavailable")
+            if db.execute("SELECT 1 FROM validation_runs WHERE job_id = ? AND status = 'RUNNING'", (job["id"],)).fetchone():
+                raise ValueError("Validation is already running for this job")
+            run_id = str(uuid.uuid4())
+            started = datetime.now(timezone.utc).isoformat()
+            db.execute("INSERT INTO validation_runs VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (run_id, job["id"], diff_digest, candidate_sha, "RUNNING", None, started, None))
+            db.execute("INSERT INTO validation_requests (request_key, request_digest, job_id, run_id) VALUES (?, ?, ?, ?)", (key, digest, job["id"], run_id))
+            return None, dict(build), run_id
+
+    def finish_validation(self, job: dict, version: int, diff_digest: str, candidate_sha: str, key: str, run_id: str, checks: list[dict]) -> dict:
+        digest = hashlib.sha256(json.dumps([job["id"], version, diff_digest, candidate_sha]).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            reservation = db.execute("SELECT request_digest, run_id, response_json FROM validation_requests WHERE request_key = ?", (key,)).fetchone()
+            current = self._job_from_db(db, job["id"])
+            if not reservation or reservation["request_digest"] != digest or reservation["run_id"] != run_id or reservation["response_json"]:
+                raise ValueError("Validation request is no longer reserved")
+            candidate = current and current["candidate"]
+            if not current or current["version"] != version or not candidate or candidate["diff_sha256"] != diff_digest:
+                checks = [{**item, "status": "STALE", "reason": "The proposal changed during validation."} for item in checks]
+            ended = datetime.now(timezone.utc).isoformat()
+            db.execute("UPDATE validation_runs SET status = 'COMPLETED', checks_json = ?, ended_at = ? WHERE id = ? AND status = 'RUNNING'", (json.dumps(checks), ended, run_id))
+            result = self._validation_from_db(db, job["id"], diff_digest, candidate_sha)
+            db.execute("UPDATE validation_requests SET response_json = ? WHERE request_key = ?", (json.dumps(result), key))
+            return result
+
+    def interrupt_validation(self, run_id: str) -> None:
+        with self.connect() as db:
+            db.execute("UPDATE validation_runs SET status = 'INTERRUPTED', ended_at = ? WHERE id = ? AND status = 'RUNNING'", (datetime.now(timezone.utc).isoformat(), run_id))

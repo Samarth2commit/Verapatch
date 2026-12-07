@@ -51,7 +51,7 @@ def _validate_diff(root: Path, diff: str) -> None:
     environment = {"PATH": os.environ.get("PATH", os.defpath), "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_COUNT": "0"}
     try:
         result = subprocess.run(
-            ["git", "-c", "core.hooksPath=/dev/null", "-C", str(sample), "apply", "--check", "-"],
+            ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-C", str(sample), "apply", "--check", "-"],
             input=diff, text=True, capture_output=True, timeout=10, env=environment,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:

@@ -45,7 +45,7 @@ def prepare_candidate(root: Path, base_sha: str, diff: str) -> dict[str, str]:
         }
         try:
             result = subprocess.run(
-                ["git", "-c", "core.hooksPath=/dev/null", "-C", str(candidate), "apply", "-"],
+                ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-C", str(candidate), "apply", "-"],
                 input=diff, text=True, capture_output=True, timeout=10, env=environment,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:

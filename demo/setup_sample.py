@@ -37,7 +37,7 @@ def _git(directory: Path, *args: str) -> str:
         }
     )
     completed = subprocess.run(
-        ["git", "-c", "core.hooksPath=/dev/null", "-C", str(directory), *args],
+        ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-C", str(directory), *args],
         check=True,
         capture_output=True,
         text=True,

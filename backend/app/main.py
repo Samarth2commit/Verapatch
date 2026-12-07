@@ -1,6 +1,7 @@
 """Local-only API: honest overview and CSRF-protected sample refresh."""
 
 import hashlib
+from contextlib import asynccontextmanager
 from pathlib import Path
 import secrets
 import shutil
@@ -15,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from backend.app.candidates import prepare_candidate
 from backend.app.local_model import ModelUnavailable, generate_local
 from backend.app.proposals import ProposalBlocked, context_for, replay_proposal
+from backend.app.runner import candidate_current, cleanup_interrupted, validate
 from backend.app.sample import SampleUnavailable, inspect_sample
 from backend.app.scanners import InvalidReport, load_replay
 from backend.app.store import Store
@@ -61,6 +63,10 @@ class CandidateRequest(PreviewRequest):
     candidate_id: str
 
 
+class ValidationRequest(PreviewRequest):
+    candidate_sha: str
+
+
 def create_app(project_root: Path = ROOT) -> FastAPI:
     root = project_root.resolve(strict=True)
     store = Store(root)
@@ -69,7 +75,14 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
     except SampleUnavailable:
         pass
     csrf_token = secrets.token_urlsafe(32)
-    app = FastAPI(title="VeraPatch local demo", docs_url=None, redoc_url=None)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        for interrupted_id in store.recover_interrupted():
+            cleanup_interrupted(interrupted_id)
+        yield
+
+    app = FastAPI(title="VeraPatch local demo", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.store = store
 
     def current_project() -> dict[str, str]:
@@ -274,6 +287,43 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
             raise HTTPException(status_code=404, detail="The current proposal has not been prepared.")
         return result
 
+    @app.post("/api/jobs/{job_id}/actions/validate")
+    def run_validation(job_id: str, body: ValidationRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
+        if not idempotency_key.strip() or len(idempotency_key) > 120:
+            raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
+        job = store.job(job_id, current_project())
+        if not job or not job["candidate"]:
+            raise HTTPException(status_code=404, detail="No proposal is available for this job.")
+        run_id = None
+        try:
+            previous, build, run_id = store.begin_validation(job, body.expected_version, body.diff_digest, body.candidate_sha, idempotency_key)
+            if previous:
+                return previous
+            checks = validate(root, build, run_id)
+            result = store.finish_validation(job, body.expected_version, body.diff_digest, body.candidate_sha, idempotency_key, run_id, checks)
+            run_id = None
+            return result
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        finally:
+            if run_id:
+                store.interrupt_validation(run_id)
+
+    @app.get("/api/jobs/{job_id}/validation")
+    def validation_detail(job_id: str):
+        job = store.job(job_id, current_project())
+        if not job or not job["candidate"]:
+            raise HTTPException(status_code=404, detail="No proposal is available for this job.")
+        build = store.candidate_record(job_id, job["candidate"]["diff_sha256"])
+        if not build:
+            raise HTTPException(status_code=404, detail="No prepared candidate is available.")
+        result = store.validation(job_id, job["candidate"]["diff_sha256"], build["candidate_sha"])
+        if not result:
+            raise HTTPException(status_code=404, detail="No validation has been requested.")
+        if result["status"] == "COMPLETED" and not candidate_current(root, build):
+            result["checks"] = [{**check, "status": "STALE", "reason": "Candidate or trusted reference identity changed."} for check in result["checks"]]
+        return result
+
     @app.post("/api/jobs/{job_id}/pr-preview")
     def create_preview(job_id: str, body: PreviewRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
         if not idempotency_key.strip() or len(idempotency_key) > 120:
@@ -298,6 +348,9 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
         preview = store.preview(job_id, job["candidate"]["diff_sha256"])
         if not preview:
             raise HTTPException(status_code=404, detail="No preview is available for this proposal.")
+        build = store.candidate_record(job_id, job["candidate"]["diff_sha256"])
+        if build and not candidate_current(root, build):
+            preview["checks"] = [{**check, "status": "STALE", "reason": "Candidate or trusted reference identity changed."} for check in preview["checks"]]
         return preview
 
     @app.post("/api/jobs/{job_id}/preview-review")
@@ -314,12 +367,20 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
 
     @app.get("/api/jobs/{job_id}/pr-eligibility")
     def pr_eligibility(job_id: str):
-        if not store.job(job_id, current_project()):
+        job = store.job(job_id, current_project())
+        if not job:
             raise HTTPException(status_code=404, detail="Job not found for this sample revision.")
-        return {
-            "eligible": False,
-            "blockers": ["REAL_PR_DISABLED", "LIVE_BASELINE_UNAVAILABLE", "BUILD_UNAVAILABLE", "TESTS_UNAVAILABLE", "SEMGREP_UNAVAILABLE", "TRIVY_UNAVAILABLE"],
-        }
+        blockers = ["REAL_PR_DISABLED", "LIVE_BASELINE_UNAVAILABLE"]
+        build = store.candidate_record(job_id, job["candidate"]["diff_sha256"]) if job["candidate"] else None
+        result = store.validation(job_id, job["candidate"]["diff_sha256"], build["candidate_sha"]) if build else None
+        checks = result["checks"] if result and result["status"] == "COMPLETED" else []
+        if build and not candidate_current(root, build):
+            checks = [{**check, "status": "STALE"} for check in checks]
+        for kind in ("build", "tests", "semgrep", "trivy"):
+            match = next((check for check in checks if check["kind"] == kind), None)
+            if not match or match["status"] != "PASS" or match.get("origin") != "live":
+                blockers.append(f"{kind.upper()}_{match['status'] if match else 'UNAVAILABLE'}")
+        return {"eligible": False, "blockers": blockers}
 
     @app.post("/api/jobs/{job_id}/provider-pr")
     def provider_pr_disabled(job_id: str):

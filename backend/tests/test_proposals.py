@@ -173,7 +173,38 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(len(copies), 1)
         self.assertIn('(username,)', (copies[0] / "src/search.py").read_text())
         self.assertEqual(self.source.read_bytes(), self.original)
+        with patch.dict("os.environ", {"VERAPATCH_RUNNER_IMAGE": ""}):
+            validation_body = {"expected_version": generated["version"], "diff_digest": body["diff_digest"], "candidate_sha": prepared.json()["candidate_sha"]}
+            validation_headers = {**self.headers, "Idempotency-Key": "validation"}
+            checked = self.client.post(f"/api/jobs/{job_id}/actions/validate", headers=validation_headers, json=validation_body)
+            self.assertEqual(checked.status_code, 200)
+            self.assertEqual([item["status"] for item in checked.json()["checks"]], ["UNAVAILABLE"] * 4)
+            self.assertEqual(self.client.post(f"/api/jobs/{job_id}/actions/validate", headers=validation_headers, json=validation_body).json(), checked.json())
+            self.assertEqual(self.client.get(f"/api/jobs/{job_id}/validation").json()["id"], checked.json()["id"])
+            copies[0].joinpath("src/search.py").write_text("# changed after validation\n")
+            stale = self.client.get(f"/api/jobs/{job_id}/validation").json()
+            self.assertEqual({item["status"] for item in stale["checks"]}, {"STALE"})
         self.assertEqual(self.client.post(f"/api/jobs/{job_id}/provider-pr", headers=self.headers).status_code, 403)
+
+    def test_interrupted_validation_never_becomes_a_pass(self):
+        job_id = self.create_job()
+        job = self.client.get("/api/jobs/" + job_id).json()
+        generated = self.client.post(
+            f"/api/jobs/{job_id}/actions/generate",
+            headers={**self.headers, "Idempotency-Key": "generate-interruption"},
+            json={"mode": "replay", "expected_version": job["version"], "context_digest": job["context"]["digest"]},
+        ).json()
+        body = {"expected_version": generated["version"], "candidate_id": generated["candidate"]["id"], "diff_digest": generated["candidate"]["diff_sha256"]}
+        prepared = self.client.post(
+            f"/api/jobs/{job_id}/actions/prepare-candidate", headers={**self.headers, "Idempotency-Key": "prepare-interruption"}, json=body,
+        ).json()
+        store = self.client.app.state.store
+        _, _, run_id = store.begin_validation(generated, generated["version"], body["diff_digest"], prepared["candidate_sha"], "interrupted")
+        self.assertEqual(store.recover_interrupted(), [run_id])
+        status = self.client.get(f"/api/jobs/{job_id}/validation").json()
+        self.assertEqual(status["status"], "INTERRUPTED")
+        self.assertEqual(status["checks"], [])
+        self.assertFalse(self.client.get(f"/api/jobs/{job_id}/pr-eligibility").json()["eligible"])
 
 
 if __name__ == "__main__":

@@ -66,7 +66,7 @@ Live actions and replayed evidence must always be distinguishable.
 - D12 partial implementation: the backend can create a local, blocked PR
   preview and record local review decisions against the proposal digest. All
   checks are `UNAVAILABLE`; the provider-PR endpoint is hard-disabled. No
-  restricted runner, actual checks or provider PR exist.
+  live container checks or provider PR have been demonstrated.
 - D13 partial implementation: the same workspace displays the blocked preview,
   all four unavailable checks, and local-review controls. The preview was
   verified in the browser. Review persistence was tested in an isolated test
@@ -76,6 +76,12 @@ Live actions and replayed evidence must always be distinguishable.
   original sample is unchanged; no candidate code is executed on the host.
   Twenty backend tests pass. The frontend control was verified in the browser;
   the current sample candidate begins `efd9a4371126`. This is not validation.
+- D10 partial implementation: build and trusted regression checks have a
+  restricted, no-network container runner requiring an explicitly configured
+  local image digest. Without it, all four checks report `UNAVAILABLE`.
+  Twenty-four backend and four fixture tests pass, including stubbed runner and
+  interruption cases. No actual container check has run; Semgrep and Trivy
+  execution are not implemented. Docker availability is awaiting user input.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
@@ -87,7 +93,8 @@ Live actions and replayed evidence must always be distinguishable.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
 3. Review D01's sample reset and isolation assumptions, verify D02–D08 and the
-   partial D12/D13 preview and D09, then continue D10 in `docs/IMPLEMENTATION_PLAN.md`.
+   partial D12/D13 preview, D09 and D10, then continue the runner and offline
+   scanner work in `docs/IMPLEMENTATION_PLAN.md`.
    Review is not a claimed
    approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
