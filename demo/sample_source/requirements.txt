@@ -1,0 +1,2 @@
+# Fixture input for dependency scanning. Setup does not install this package.
+requests==2.19.1

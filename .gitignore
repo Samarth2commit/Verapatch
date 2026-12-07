@@ -39,6 +39,16 @@ Thumbs.db
 *.sw?
 *.tmp
 
+# Local demo state and regenerable Genesis views
+.demo/
+.genesis/local/
+.genesis/index/
+.genesis/dashboard.html
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
 # Testing & Coverage
 coverage/
 .nyc_output/
