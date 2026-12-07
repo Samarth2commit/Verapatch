@@ -1,0 +1,30 @@
+{
+  "task": "D00",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "f7029f0b-7407-48d0-b2c0-767aaf252f94",
+  "command": "test -f state.md && test -f docs/IMPLEMENTATION_PLAN.md",
+  "started_at": "2026-12-07T14:20:10.501Z",
+  "observed_at": "2026-12-07T14:20:10.580Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "0eaf031769722ce03b7f81f885cf4bc0626aadbb",
+    "dirty": true
+  },
+  "source_hash": "b473620835f6dd97a9e73acd846f756f21e28bc0c4bab51f352ec03fdd1a5a3d",
+  "before_hash": "b473620835f6dd97a9e73acd846f756f21e28bc0c4bab51f352ec03fdd1a5a3d",
+  "config_hash": "d18f82ad89a9e353774a6e00f6344ce21c90665ecbbd177ba82f3c1acc1fa091",
+  "environment": {
+    "node": "v26.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "cbdddbf25e5ed5f3406b93881ae54f64d11a8c54f0bfe177d19d9d9946a6a971",
+    "variables": {}
+  },
+  "hash": "787972663d625dfc2beb29d7d995cc28746463f9b60e7f4125455e2e20bd6c79"
+}

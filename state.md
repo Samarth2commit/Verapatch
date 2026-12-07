@@ -1,0 +1,116 @@
+# VeraPatch demo — session state
+
+**Read this first.** Keep this file concise and update it at each handoff.
+
+## Goal and scope
+
+Build a controlled demo: sample project → real Semgrep and Trivy findings →
+bounded context → a human-requested AI proposal → isolated checks → labeled PR
+preview and human review. The user additionally requested an online demo that
+anyone can view, with execution restricted to approved users and free tiers
+where possible. `docs/ONLINE_DEMO_ADDENDUM.md` records this newer direction;
+`VERAPATCH_BUILD_SPEC.md` remains the detailed foundation where not superseded.
+Arbitrary repositories, real PR creation, automatic merge and production use
+are outside the demo. Live actions and replayed evidence must be distinct.
+
+## Current status
+
+- Branch: `demo-branch`, based on `main` at `0eaf031769722ce03b7f81f885cf4bc0626aadbb`.
+- Baseline: existing React/Vite frontend uses in-memory mock data; no backend
+  was present at that commit. Genesis adopted this existing repository.
+- D00 foundation and plan: verified. D01 implements the controlled sample,
+  records its actual base commit and provides separately stored reference
+  regressions; its independent review is pending in Genesis. D02 API work has
+  started while that review is pending; D02 is still queued in Genesis and is
+  not claimed as complete or reviewed.
+- On this machine, setup/reset ran twice with the same sample commit
+  `545b7a098e51f602f0f194a3c4de6aacf1fab0da`. Four setup/path-safety tests
+  passed. The intentionally vulnerable sample and its reference suite have
+  not been executed on the host.
+- Remote collaboration branch: `Durvankur4/Verapatch:demo-branch`, created at
+  the same base commit in the user's fork. The user has no write access to the
+  upstream repository. Direct Git network access is unavailable in this session;
+  the connected GitHub app can write to the fork. Never force-update the branch.
+- Tooling observed: Node, Python, Docker CLI, Ollama CLI and Genesis installed;
+  Semgrep and Trivy not on PATH, Docker daemon inaccessible, Ollama not running.
+  No live scan, model inference or isolated validation has been demonstrated.
+- D02: the local API reports the actual sample revision and SQLite-backed open
+  finding count, with loopback/host/origin and mutation-token guards. Five API
+  tests passed. A user-started backend returned the correct sample and empty
+  findings count in a browser; startup instructions are in `backend/README.md`.
+- D03 implementation: the frontend overview uses the local API and hides the
+  old mock routes; its build and browser navigation passed using user-started
+  servers. The session itself cannot bind a server port.
+- D04 implementation: the backend can explicitly replay two clearly synthetic
+  Semgrep/Trivy-shaped examples, persist distinct findings and deduplicate
+  requests. The Trivy example has no reported fixed version. Eight backend
+  tests pass; this is not a live scanner execution. D04 remains queued in
+  Genesis and requires its review/gates. Restart the backend to load this code.
+- D05 implementation: the findings screen explicitly loads the synthetic
+  examples, filters by scanner, and shows finding-specific details and the
+  no-fixed-version message. A browser test exposed a CORS preflight issue; the
+  idempotency header was added to the API's allowlist. Replay and both distinct
+  finding details now work in the browser after restarting the backend.
+- D06 implementation: an explicitly requested, finding-matched replay proposal
+  displays bounded context and a diff without changing the sample. A no-fix
+  dependency cannot receive the SQL patch; local-model generation remains
+  unavailable. Twelve backend tests pass. D05/D06 remain queued in Genesis.
+- D07 implementation: browser users can select the SQL example, inspect its
+  bounded context, explicitly request the replay diff and restore it after a
+  reload. It is labeled unvalidated; checks and PR preview are not connected.
+- D08 implementation: a loopback-only local-model adapter targets the already
+  installed `gemma4:12b` by default, with strict output/path checks and a
+  two-attempt limit. Sixteen backend tests pass, including stubbed HTTP success,
+  timeout, redirect and unsafe-diff cases. A live call returned an invalid
+  response; a revised call produced a diff that did not apply cleanly. Both
+  were rejected, so no live model proposal has been accepted. The existing
+  replay remains available, and the UI offers an explicit local-model choice.
+- D12 partial implementation: the backend can create a local, blocked PR
+  preview and record local review decisions against the proposal digest. All
+  checks are `UNAVAILABLE`; the provider-PR endpoint is hard-disabled. No
+  live container checks or provider PR have been demonstrated.
+- D13 partial implementation: the same workspace displays the blocked preview,
+  all four unavailable checks, and local-review controls. The preview was
+  verified in the browser. Review persistence was tested in an isolated test
+  database; no human or provider review is claimed for the live demo session.
+- D09 implementation: an explicit confirmation of proposal ID, version and
+  diff digest prepares a real Git commit in an owned disposable copy. The
+  original sample is unchanged; no candidate code is executed on the host.
+  Twenty backend tests pass. The frontend control was verified in the browser;
+  the current sample candidate begins `efd9a4371126`. This is not validation.
+- D10 partial implementation: build and trusted regression checks have a
+  restricted, no-network container runner requiring an explicitly configured
+  local image digest. Without it, all four checks report `UNAVAILABLE`.
+  Twenty-four backend and four fixture tests pass, including stubbed runner and
+  interruption cases. No actual container check has run; Semgrep and Trivy
+  execution are not implemented. Docker availability is awaiting user input.
+- Online demo requested: public read-only viewing, access-controlled execution,
+  real scans/model/checks on the sample, free tiers where feasible. Hosting,
+  authentication and model execution architecture are being decided. The
+  current loopback-only API is not ready to be publicly exposed.
+- Genesis still lists D01 active with independent review pending and D02/D03
+  queued; work continued at the owner's instruction without claiming these
+  tickets complete. New source changes make earlier source-bound proof stale;
+  rerun the relevant gates before review rather than relying on old receipts.
+
+## Resume
+
+1. Run `git status --short --branch` and read `AGENTS.md`.
+2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
+   `.genesis/project.json` is the authoritative tracker, not this summary.
+3. Review D01's sample reset and isolation assumptions, verify D02–D08 and the
+   partial D12/D13 preview, D09 and D10, then continue the runner and offline
+   scanner work in `docs/IMPLEMENTATION_PLAN.md`.
+   Review is not a claimed
+   approval; a queued Genesis task needs its own proof before completion.
+4. Record actual test outcomes and limitations here; checkpoint and commit.
+   Push the branch to the fork when the authorized connection is available.
+
+## Important decisions
+
+- Demo uses the provided spec's React + FastAPI direction and local persistence.
+- Use the provided worksheet sketches as design references, not final UX truth.
+- Local preview is not a provider PR; local acknowledgement is not approval.
+- A missing, replayed, failed, stale, or inconclusive required check never
+  authorizes a provider write. The demo ships with provider writes disabled.
+- A user must explicitly choose replay after an unavailable live integration.

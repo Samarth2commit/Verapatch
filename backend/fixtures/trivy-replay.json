@@ -1,0 +1,19 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "synthetic-demo-fixture",
+  "Results": [
+    {
+      "Target": "requirements.txt",
+      "Type": "pip",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "DEMO-SYNTHETIC-NO-FIX",
+          "PkgName": "synthetic-example-package",
+          "InstalledVersion": "0.0-demo",
+          "Severity": "UNKNOWN",
+          "Title": "Synthetic dependency advisory for the replay demo"
+        }
+      ]
+    }
+  ]
+}

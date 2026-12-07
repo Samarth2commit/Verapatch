@@ -1,0 +1,1535 @@
+{
+  "schema_version": 2,
+  "project": {
+    "name": "Verapatch",
+    "mode": "adopt",
+    "profile": "prototype",
+    "objective": "Build the local, single-user VeraPatch demo described in VERAPATCH_BUILD_SPEC.md, with truthful live and replay labels, independent verification, and human review.",
+    "constraints": [],
+    "non_goals": [],
+    "trust_boundary": "local repository",
+    "created_at": "2026-12-07T14:20:07.841Z",
+    "updated_at": "2026-12-07T15:39:36.179Z"
+  },
+  "policy": {
+    "ponytail": "full",
+    "autonomy": "human-in-the-loop",
+    "learned_rule_promotion": "human-required",
+    "cleanup": "propose-only",
+    "traces": {
+      "storage": "local",
+      "commit_raw": false,
+      "redact_secrets": true
+    }
+  },
+  "lifecycle": {
+    "phase": "build",
+    "status": "active",
+    "active_task": "D01",
+    "blocker": null,
+    "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."
+  },
+  "commands": {},
+  "workflow": null,
+  "artifacts": [],
+  "assumptions": [],
+  "invariants": [
+    {
+      "id": "INVARIANT-1ff98aec",
+      "text": "Demo handles only the controlled sample and must label real and replayed evidence accurately.",
+      "source": "VERAPATCH_BUILD_SPEC.md",
+      "recorded_at": "2026-12-07T14:20:10.185Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "INVARIANT-99719251",
+      "text": "Provider writes are disabled; missing, replayed, failed, stale or inconclusive checks never authorize a real PR.",
+      "source": "VERAPATCH_BUILD_SPEC.md",
+      "recorded_at": "2026-12-07T14:20:10.290Z",
+      "paths": [],
+      "tags": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DECISION-4c3aef13",
+      "title": "Separate frontend and backend tickets",
+      "text": "Each ticket has an observable outcome and explicit prerequisites; frontend and backend are separate tickets connected by contracts.",
+      "status": "accepted",
+      "source": "docs/IMPLEMENTATION_PLAN.md",
+      "recorded_at": "2026-12-07T14:20:10.395Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-591bc192",
+      "title": "Online demo extension",
+      "text": "User requested public read-only viewing and access-controlled execution of real sample scans, model remediation and validation; use free tiers where feasible. Authentication and infrastructure remain open.",
+      "status": "accepted",
+      "source": "docs/ONLINE_DEMO_ADDENDUM.md",
+      "recorded_at": "2026-12-07T15:39:35.842Z",
+      "paths": [],
+      "tags": []
+    }
+  ],
+  "knowledge": [],
+  "tasks": [
+    {
+      "id": "D00",
+      "outcome": "Capture the demo plan and contributor handoff",
+      "state": "done",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".gitignore",
+        "VERAPATCH_BUILD_SPEC.md",
+        "README.md"
+      ],
+      "dependencies": [],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "test -f state.md && test -f docs/IMPLEMENTATION_PLAN.md",
+          "mandatory": true,
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/D00-verify-f7029f0b-7407-48d0-b2c0-767aaf252f94.json",
+            "hash": "787972663d625dfc2beb29d7d995cc28746463f9b60e7f4125455e2e20bd6c79",
+            "source_hash": "b473620835f6dd97a9e73acd846f756f21e28bc0c4bab51f352ec03fdd1a5a3d",
+            "config_hash": "d18f82ad89a9e353774a6e00f6344ce21c90665ecbbd177ba82f3c1acc1fa091",
+            "observed_at": "2026-12-07T14:20:10.580Z"
+          }
+        }
+      ],
+      "next_action": "Read state.md and the D00 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.071Z",
+      "updated_at": "2026-12-07T14:20:10.792Z",
+      "base_manifest": {
+        ".gitignore": "f5365cdf01a648277ebeb5f487dd35bc960fed7373ebceae85d5c903aaafaad2",
+        "AGENTS.md": "3ea1806c822285fd13211af5ee4f002f9d12f6c321ce2064513fa3772dc31c5b",
+        "CLAUDE.md": "82e78486ec2e732829016817f57780f2df0e673f8aa21e7665a2b59d66762c17",
+        "README.md": "9e000d1dc298c2e328841180bb068d1fb9c1eaaa50aac445d01fd8f5d187a667",
+        "VERAPATCH_BUILD_SPEC.md": "226c98078b0f43e20b6939200ff7547822e1656a62837932d2993d675a793417",
+        "docs/IMPLEMENTATION_PLAN.md": "b7b2a84823c8e97580f8086b07540ecf45124802f386ea8f22d6129c689791cf",
+        "docs/design/DEMO_UI.md": "cf1727d5e614cb32096f2aae5c82f98a19f64b8aea0ec0b1d91b66125c3d743f",
+        "docs/design/VeraPatch_Worksheet.pdf": "7a1649c9f613b04ac8825ac7b7542991e3bfe3303fcbfda026c63ac2b1a5b4f5",
+        "frontend/.gitignore": "c1f0610c98dfc07724ca46d53253e4cc5d50f32e8c065a124cbd70bd778c5e18",
+        "frontend/.oxlintrc.json": "baf110c2270b2f0fad16898ae529b2cb3dd21108531a6122d5f2178559ca2b3a",
+        "frontend/README.md": "5306f20959d6f7d4f1ff59cc6898e712203feb185208601f3c0a869cb12f922f",
+        "frontend/index.html": "aac9c74905a364d495842879ca4821193c1f835bf88ec0d9618bebd1160a1077",
+        "frontend/package-lock.json": "e3198103cd9ec58281dca429f28d9c2e9596be38b1bfe2a5f4b33010c7c200dc",
+        "frontend/package.json": "9eed0432ba382252f7e96e1129ecc8a0b4b41dc29201d980857f96af5d469a17",
+        "frontend/public/_redirects": "3d031ae047fb3a727e188e96d5984f7fe384a9d3a1f3819be7b6e273c4648056",
+        "frontend/public/favicon.svg": "fe321ad1655d7dfcae28fc198a38a0db56e02c028e0c65af2346d294a554b265",
+        "frontend/public/icons.svg": "7b472e765389f3a46f0f22f62bce5a80eadda4d19157c437757868af6b78c06a",
+        "frontend/src/App.css": "902b6bf84ec0c77d677cac9784a142e5730e5fa9ef5d9e7d272231f0df501037",
+        "frontend/src/App.tsx": "eb07d3ed1e252274b1d129169adbdca72b34ea99f9d6e7c9e09971f5e9149f2c",
+        "frontend/src/assets/hero.png": "0944bd953e1a7fed173af738cba470b6d5e9df185337df4644c5bee8645cb9d4",
+        "frontend/src/assets/react.svg": "ccc20f81102cad6a6b65d9d556206b676ab2423cb43edeb625967266814fc97a",
+        "frontend/src/assets/vite.svg": "e23004bfba0e64f4cec6f44c36be1dd4b1e2b8160ed09b84e25ea3a1e9a2ccae",
+        "frontend/src/components/common/CodeDiffViewer.tsx": "83d8e2a04bfefbb5a1c370846cf377823426c9d556bf1ca5c10d335213f97a3c",
+        "frontend/src/components/common/InteractiveDemoBar.tsx": "9b31060b2e66f03222764ff0c280aa13ad6a25a138338930e5259adeb3effc0c",
+        "frontend/src/components/common/MetricStrip.tsx": "879cf63d8fb99a1ea6ab1eaa147e7b522082fb97173633bb88216760123ef1d7",
+        "frontend/src/components/common/PageHeader.tsx": "c68f87cd19ced22697db4c411befd848352e5a87def1f33aac921bf478c9a7ea",
+        "frontend/src/components/common/PipelineStepper.tsx": "52f21101cdbb87dd1682449522235c615bf4922770802082701100f8a0ce4992",
+        "frontend/src/components/common/ScannerBadge.tsx": "a521100f595a010b7b3a0293e08ae07fe39618b52be091d4b7aef386c984ffcf",
+        "frontend/src/components/common/SeverityBadge.tsx": "a082325efd655ba5ce88b8a83cd6e55285e022f608263ca6472eaa5d45409031",
+        "frontend/src/components/common/StatusBadge.tsx": "f7b32670039e84594e681aeb6ea556cb065900c591c552f540723cdc588efd5f",
+        "frontend/src/components/common/ValidationCheckRow.tsx": "d8a4843d1abc76780db1c403dbc466548b1737977abed755cce918e4284fbf2f",
+        "frontend/src/context/ThemeContext.tsx": "5b22f9995f2251a369471b923b03c67b66738c852591ce64d1cd248d875a5775",
+        "frontend/src/hooks/useVeraPatch.ts": "e87828dff96669b6ae012399832a7703c14601480ee20e7329331fced3b1ed75",
+        "frontend/src/index.css": "998fb541e5111cebfca4d2ae4acef49e9438ff01c7f4b2c0e81c7ca1494bd520",
+        "frontend/src/layouts/AppLayout.tsx": "e5a4dcfd7145b98ea3d087b5222cf3e0b28011e022e4bba327a7293ce44f2793",
+        "frontend/src/main.tsx": "9bbdf0d89e904b96c3ed873c332821a0d034d279bb7da66c39f67fbc3b14e6f6",
+        "frontend/src/mocks/data.ts": "94bd997caeed2c4afcd1f1538002baa81fdf3c5f27cb36c282d6b1820c095c97",
+        "frontend/src/pages/AuditPage.tsx": "4df8d40180d62ea74f3da58f134578f29b676a27e502cead34a1938f32b74d8d",
+        "frontend/src/pages/DashboardPage.tsx": "96c8b2e8c3d8decba54505855612b2b9abcf0890b66936c712db63a3e1647f62",
+        "frontend/src/pages/FindingDetailPage.tsx": "26d7fe5b6d0710145ccf821071adf215ceb6f794aeed55c60460a859a538b80e",
+        "frontend/src/pages/FindingsPage.tsx": "dfb57008c87ac3ad30c62c7e4c1f1562d78f88e7e3cefc6c7ec5c3e2770bbce4",
+        "frontend/src/pages/PoliciesPage.tsx": "44df8bd55fb536cc15eb61491bdb66f26f8875773fb3b969c10ad7fd086e360d",
+        "frontend/src/pages/ProjectDetailPage.tsx": "8f9d6194c7ccaaa742b0fa8ef93bedff894540caa27c15ebd85ff3c2aa1ad924",
+        "frontend/src/pages/ProjectsPage.tsx": "7c9f90da31d66518a508d1685e3b2345d0559f766c4dc7d5611637226b341b2a",
+        "frontend/src/pages/PullRequestDetailPage.tsx": "c78f95e373e8f4ed3e49686107e9fe4a20f6115bdf0b856d0c63585a13231965",
+        "frontend/src/pages/PullRequestsPage.tsx": "ccdb95176adb7f5fdfe44c6b4a1e43e0aea8a9badc047948528f5eafec0e4b20",
+        "frontend/src/pages/RemediationDetailPage.tsx": "dfff48d6dc0a78229139a7ff0ec86b44734ba474b58646f5b4235a0d2527c9b1",
+        "frontend/src/pages/RemediationsPage.tsx": "8098c252e4edc5dcd46638f3e14f24d638f79e50a9c96d99fb63ad3c88807dc0",
+        "frontend/src/pages/ValidationDetailPage.tsx": "6464caa4700346e610f8cf7789b56ee8bf260920ea48d3383fbb96cf14dbc7d3",
+        "frontend/src/pages/ValidationPage.tsx": "0c55fc4de0f7b7b11503347e99b8a26e86fb651e37152927c58ae9206a678c79",
+        "frontend/src/services/index.ts": "4ed713207978482e5c9c7631a749f11fe4313ca610ebcd416647127fc360ba69",
+        "frontend/src/types/index.ts": "ddd0740eda62a01d9ac2bc3b87c6186409ccd6dc2b90e44bf8b763a581572b5b",
+        "frontend/tsconfig.app.json": "37abdfbfaa4d6870821a8fab5cfc0d0036c465c28fc5927daa49f81eee3e90c6",
+        "frontend/tsconfig.json": "d40eb7bf604fe6b4fcaefdb709f8b05eadedbbb4d2c97cbf12b767549b1de5aa",
+        "frontend/tsconfig.node.json": "95995c2dfbd5252c3994d302710c15f78d21e25dcb0712fdddd36d511075c051",
+        "frontend/vite.config.ts": "3b75f29ffbb72fe110b0a02c6da7cefc2814ea5337fffc440314b97645f2b2d2",
+        "netlify.toml": "dbd27556eaf5886e8abdb25f99aa68a4c5618f962a5f9bf0bc40fb53ae771b6c",
+        "state.md": "23f309490a601d91cfd6eb43b7a798542693e60d02a485f54379aa575775efc7"
+      }
+    },
+    {
+      "id": "D01",
+      "outcome": "Create a controlled disposable sample with a known SQL injection",
+      "state": "active",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "demo",
+        "state.md"
+      ],
+      "dependencies": [
+        "D00"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s demo/tests -v",
+          "mandatory": true,
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/D01-verify-b5237680-3035-4c3d-9d0d-67b7ee10b971.json",
+            "hash": "034b18b2ab020c1b8728a11d00bf219c4d60ba673970850e6490a2ea804ef58e",
+            "source_hash": "ba54c3e67870c5f3d3472de691d3f58280407cb0773ab4e5b3c46c80f2ce4e9e",
+            "config_hash": "ae0f7bc767868d50af7cd12605796c90971f3352f888f8820953fa0bce6eb334",
+            "observed_at": "2026-12-07T14:27:17.477Z"
+          }
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately.",
+      "blocker": null,
+      "notes": [
+        "Fixture and reset tests passed; live runner and reference regression remain unexecuted.",
+        "D02 preparation has begun under the project owner instruction while D01 independent review remains pending; no completion or review is claimed.",
+        "D03 overview implementation uses the local API; D02 and D03 remain queued and require verification/review.",
+        "D04 replay intake was implemented and tested; all reports are synthetic, not live scanner evidence, and D04 remains queued pending review.",
+        "D05 finding list and details were implemented against explicitly synthetic replay data; browser verification awaits backend restart.",
+        "D06 added bounded context and a finding-matched replay proposal; a browser-discovered preflight issue was fixed and tested. D06 remains queued pending review.",
+        "D07 browser flow was verified through replayed finding, context, explicit proposal and reload; checks and preview are not connected.",
+        "D08 local-model adapter and two-attempt history were implemented; transport is stub-tested only and no live model result is claimed.",
+        "First live local-model call was rejected as invalid; output limit and reasoning settings were adjusted, and a second call is in progress.",
+        "A real local-model response produced a non-applicable diff and was safely rejected; replay remains available.",
+        "D12 partial preview and local review API implemented; all checks unavailable and provider PR creation hard-disabled.",
+        "D13 blocked preview UI verified in browser; local review persistence was tested only in an isolated test database.",
+        "D09 candidate admission implemented and tested in a disposable copy; no candidate code ran on the host and validation remains unavailable.",
+        "D09 frontend confirmation created a disposable candidate commit in browser; checks remain unavailable.",
+        "D10 partial restricted runner implemented; Docker/image and scanner assets remain unverified, so no live check is claimed.",
+        "Online scope was added after the local specification: public viewing and authorized sample runs are now planned as D19–D26."
+      ],
+      "failures": [],
+      "limitations": [
+        "The current session cannot bind a loopback server port.",
+        "Earlier source-bound proof must be rerun after subsequent changes."
+      ],
+      "created_at": "2026-12-07T14:20:08.185Z",
+      "updated_at": "2026-12-07T15:39:35.999Z",
+      "base_manifest": {
+        ".gitignore": "f5365cdf01a648277ebeb5f487dd35bc960fed7373ebceae85d5c903aaafaad2",
+        "AGENTS.md": "3ea1806c822285fd13211af5ee4f002f9d12f6c321ce2064513fa3772dc31c5b",
+        "CLAUDE.md": "82e78486ec2e732829016817f57780f2df0e673f8aa21e7665a2b59d66762c17",
+        "README.md": "9e000d1dc298c2e328841180bb068d1fb9c1eaaa50aac445d01fd8f5d187a667",
+        "VERAPATCH_BUILD_SPEC.md": "226c98078b0f43e20b6939200ff7547822e1656a62837932d2993d675a793417",
+        "docs/IMPLEMENTATION_PLAN.md": "b7b2a84823c8e97580f8086b07540ecf45124802f386ea8f22d6129c689791cf",
+        "docs/design/DEMO_UI.md": "cf1727d5e614cb32096f2aae5c82f98a19f64b8aea0ec0b1d91b66125c3d743f",
+        "docs/design/VeraPatch_Worksheet.pdf": "7a1649c9f613b04ac8825ac7b7542991e3bfe3303fcbfda026c63ac2b1a5b4f5",
+        "frontend/.gitignore": "c1f0610c98dfc07724ca46d53253e4cc5d50f32e8c065a124cbd70bd778c5e18",
+        "frontend/.oxlintrc.json": "baf110c2270b2f0fad16898ae529b2cb3dd21108531a6122d5f2178559ca2b3a",
+        "frontend/README.md": "5306f20959d6f7d4f1ff59cc6898e712203feb185208601f3c0a869cb12f922f",
+        "frontend/index.html": "aac9c74905a364d495842879ca4821193c1f835bf88ec0d9618bebd1160a1077",
+        "frontend/package-lock.json": "e3198103cd9ec58281dca429f28d9c2e9596be38b1bfe2a5f4b33010c7c200dc",
+        "frontend/package.json": "9eed0432ba382252f7e96e1129ecc8a0b4b41dc29201d980857f96af5d469a17",
+        "frontend/public/_redirects": "3d031ae047fb3a727e188e96d5984f7fe384a9d3a1f3819be7b6e273c4648056",
+        "frontend/public/favicon.svg": "fe321ad1655d7dfcae28fc198a38a0db56e02c028e0c65af2346d294a554b265",
+        "frontend/public/icons.svg": "7b472e765389f3a46f0f22f62bce5a80eadda4d19157c437757868af6b78c06a",
+        "frontend/src/App.css": "902b6bf84ec0c77d677cac9784a142e5730e5fa9ef5d9e7d272231f0df501037",
+        "frontend/src/App.tsx": "eb07d3ed1e252274b1d129169adbdca72b34ea99f9d6e7c9e09971f5e9149f2c",
+        "frontend/src/assets/hero.png": "0944bd953e1a7fed173af738cba470b6d5e9df185337df4644c5bee8645cb9d4",
+        "frontend/src/assets/react.svg": "ccc20f81102cad6a6b65d9d556206b676ab2423cb43edeb625967266814fc97a",
+        "frontend/src/assets/vite.svg": "e23004bfba0e64f4cec6f44c36be1dd4b1e2b8160ed09b84e25ea3a1e9a2ccae",
+        "frontend/src/components/common/CodeDiffViewer.tsx": "83d8e2a04bfefbb5a1c370846cf377823426c9d556bf1ca5c10d335213f97a3c",
+        "frontend/src/components/common/InteractiveDemoBar.tsx": "9b31060b2e66f03222764ff0c280aa13ad6a25a138338930e5259adeb3effc0c",
+        "frontend/src/components/common/MetricStrip.tsx": "879cf63d8fb99a1ea6ab1eaa147e7b522082fb97173633bb88216760123ef1d7",
+        "frontend/src/components/common/PageHeader.tsx": "c68f87cd19ced22697db4c411befd848352e5a87def1f33aac921bf478c9a7ea",
+        "frontend/src/components/common/PipelineStepper.tsx": "52f21101cdbb87dd1682449522235c615bf4922770802082701100f8a0ce4992",
+        "frontend/src/components/common/ScannerBadge.tsx": "a521100f595a010b7b3a0293e08ae07fe39618b52be091d4b7aef386c984ffcf",
+        "frontend/src/components/common/SeverityBadge.tsx": "a082325efd655ba5ce88b8a83cd6e55285e022f608263ca6472eaa5d45409031",
+        "frontend/src/components/common/StatusBadge.tsx": "f7b32670039e84594e681aeb6ea556cb065900c591c552f540723cdc588efd5f",
+        "frontend/src/components/common/ValidationCheckRow.tsx": "d8a4843d1abc76780db1c403dbc466548b1737977abed755cce918e4284fbf2f",
+        "frontend/src/context/ThemeContext.tsx": "5b22f9995f2251a369471b923b03c67b66738c852591ce64d1cd248d875a5775",
+        "frontend/src/hooks/useVeraPatch.ts": "e87828dff96669b6ae012399832a7703c14601480ee20e7329331fced3b1ed75",
+        "frontend/src/index.css": "998fb541e5111cebfca4d2ae4acef49e9438ff01c7f4b2c0e81c7ca1494bd520",
+        "frontend/src/layouts/AppLayout.tsx": "e5a4dcfd7145b98ea3d087b5222cf3e0b28011e022e4bba327a7293ce44f2793",
+        "frontend/src/main.tsx": "9bbdf0d89e904b96c3ed873c332821a0d034d279bb7da66c39f67fbc3b14e6f6",
+        "frontend/src/mocks/data.ts": "94bd997caeed2c4afcd1f1538002baa81fdf3c5f27cb36c282d6b1820c095c97",
+        "frontend/src/pages/AuditPage.tsx": "4df8d40180d62ea74f3da58f134578f29b676a27e502cead34a1938f32b74d8d",
+        "frontend/src/pages/DashboardPage.tsx": "96c8b2e8c3d8decba54505855612b2b9abcf0890b66936c712db63a3e1647f62",
+        "frontend/src/pages/FindingDetailPage.tsx": "26d7fe5b6d0710145ccf821071adf215ceb6f794aeed55c60460a859a538b80e",
+        "frontend/src/pages/FindingsPage.tsx": "dfb57008c87ac3ad30c62c7e4c1f1562d78f88e7e3cefc6c7ec5c3e2770bbce4",
+        "frontend/src/pages/PoliciesPage.tsx": "44df8bd55fb536cc15eb61491bdb66f26f8875773fb3b969c10ad7fd086e360d",
+        "frontend/src/pages/ProjectDetailPage.tsx": "8f9d6194c7ccaaa742b0fa8ef93bedff894540caa27c15ebd85ff3c2aa1ad924",
+        "frontend/src/pages/ProjectsPage.tsx": "7c9f90da31d66518a508d1685e3b2345d0559f766c4dc7d5611637226b341b2a",
+        "frontend/src/pages/PullRequestDetailPage.tsx": "c78f95e373e8f4ed3e49686107e9fe4a20f6115bdf0b856d0c63585a13231965",
+        "frontend/src/pages/PullRequestsPage.tsx": "ccdb95176adb7f5fdfe44c6b4a1e43e0aea8a9badc047948528f5eafec0e4b20",
+        "frontend/src/pages/RemediationDetailPage.tsx": "dfff48d6dc0a78229139a7ff0ec86b44734ba474b58646f5b4235a0d2527c9b1",
+        "frontend/src/pages/RemediationsPage.tsx": "8098c252e4edc5dcd46638f3e14f24d638f79e50a9c96d99fb63ad3c88807dc0",
+        "frontend/src/pages/ValidationDetailPage.tsx": "6464caa4700346e610f8cf7789b56ee8bf260920ea48d3383fbb96cf14dbc7d3",
+        "frontend/src/pages/ValidationPage.tsx": "0c55fc4de0f7b7b11503347e99b8a26e86fb651e37152927c58ae9206a678c79",
+        "frontend/src/services/index.ts": "4ed713207978482e5c9c7631a749f11fe4313ca610ebcd416647127fc360ba69",
+        "frontend/src/types/index.ts": "ddd0740eda62a01d9ac2bc3b87c6186409ccd6dc2b90e44bf8b763a581572b5b",
+        "frontend/tsconfig.app.json": "37abdfbfaa4d6870821a8fab5cfc0d0036c465c28fc5927daa49f81eee3e90c6",
+        "frontend/tsconfig.json": "d40eb7bf604fe6b4fcaefdb709f8b05eadedbbb4d2c97cbf12b767549b1de5aa",
+        "frontend/tsconfig.node.json": "95995c2dfbd5252c3994d302710c15f78d21e25dcb0712fdddd36d511075c051",
+        "frontend/vite.config.ts": "3b75f29ffbb72fe110b0a02c6da7cefc2814ea5337fffc440314b97645f2b2d2",
+        "netlify.toml": "dbd27556eaf5886e8abdb25f99aa68a4c5618f962a5f9bf0bc40fb53ae771b6c",
+        "state.md": "23f309490a601d91cfd6eb43b7a798542693e60d02a485f54379aa575775efc7"
+      }
+    },
+    {
+      "id": "D02",
+      "outcome": "Persist and serve a sample project and an honest empty overview",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D01"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D02 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.291Z",
+      "updated_at": "2026-12-07T14:20:08.291Z"
+    },
+    {
+      "id": "D03",
+      "outcome": "Show the real local sample and empty overview",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D02"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D03 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.397Z",
+      "updated_at": "2026-12-07T14:20:08.397Z"
+    },
+    {
+      "id": "D04",
+      "outcome": "Normalize explicitly replayed scanner findings",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D01",
+        "D02"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D04 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.503Z",
+      "updated_at": "2026-12-07T14:20:08.503Z"
+    },
+    {
+      "id": "D05",
+      "outcome": "Triage distinct scanner findings with provenance",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D03",
+        "D04"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D05 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.617Z",
+      "updated_at": "2026-12-07T14:20:08.617Z"
+    },
+    {
+      "id": "D06",
+      "outcome": "Show bounded context and request a matched replay proposal",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D04"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D06 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.730Z",
+      "updated_at": "2026-12-07T14:20:08.731Z"
+    },
+    {
+      "id": "D07",
+      "outcome": "Review and explicitly request a proposal on one page",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D05",
+        "D06"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D07 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.847Z",
+      "updated_at": "2026-12-07T14:20:08.848Z"
+    },
+    {
+      "id": "D08",
+      "outcome": "Request and safely parse proposals from a local model",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D06"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D08 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:08.964Z",
+      "updated_at": "2026-12-07T14:20:08.964Z"
+    },
+    {
+      "id": "D09",
+      "outcome": "Admit only a digest-confirmed scoped candidate",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D06"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D09 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.078Z",
+      "updated_at": "2026-12-07T14:20:09.079Z"
+    },
+    {
+      "id": "D10",
+      "outcome": "Run independent checks in a restricted disposable runner",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D01",
+        "D04",
+        "D09"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D10 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.193Z",
+      "updated_at": "2026-12-07T14:20:09.193Z"
+    },
+    {
+      "id": "D11",
+      "outcome": "Inspect individual validation checks",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D07",
+        "D10"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D11 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.309Z",
+      "updated_at": "2026-12-07T14:20:09.309Z"
+    },
+    {
+      "id": "D12",
+      "outcome": "Create a labeled local preview with a fail-closed PR gate",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D04",
+        "D09",
+        "D10"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D12 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.419Z",
+      "updated_at": "2026-12-07T14:20:09.420Z"
+    },
+    {
+      "id": "D13",
+      "outcome": "Review the preview and record a local decision",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D11",
+        "D12"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D13 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.527Z",
+      "updated_at": "2026-12-07T14:20:09.528Z"
+    },
+    {
+      "id": "D14",
+      "outcome": "Recover interrupted jobs and avoid duplicate attempts",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D02",
+        "D06",
+        "D10",
+        "D12"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D14 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.647Z",
+      "updated_at": "2026-12-07T14:20:09.647Z"
+    },
+    {
+      "id": "D15",
+      "outcome": "Recover or stop an interrupted workflow from the UI",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D13",
+        "D14"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D15 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.754Z",
+      "updated_at": "2026-12-07T14:20:09.754Z"
+    },
+    {
+      "id": "D16",
+      "outcome": "Run pinned live scanners on the controlled sample",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D04",
+        "D10"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D16 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.861Z",
+      "updated_at": "2026-12-07T14:20:09.861Z"
+    },
+    {
+      "id": "D17",
+      "outcome": "Start scans and distinguish live from replay evidence",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D05",
+        "D16"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D17 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:09.968Z",
+      "updated_at": "2026-12-07T14:20:09.969Z"
+    },
+    {
+      "id": "D18",
+      "outcome": "Rehearse and document the complete demo",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md",
+        "README.md"
+      ],
+      "dependencies": [
+        "D08",
+        "D13",
+        "D15",
+        "D17"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "git diff --check",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D18 contract in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T14:20:10.074Z",
+      "updated_at": "2026-12-07T14:20:10.074Z"
+    },
+    {
+      "id": "D19",
+      "outcome": "Define the online demo's access, hosting and worker boundaries",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md"
+      ],
+      "dependencies": [
+        "D00"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "test -f docs/ONLINE_DEMO_ADDENDUM.md",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D19 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:34.585Z",
+      "updated_at": "2026-12-07T15:39:34.585Z"
+    },
+    {
+      "id": "D20",
+      "outcome": "Provide a public read-only demo view",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D19"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D20 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:34.751Z",
+      "updated_at": "2026-12-07T15:39:34.752Z"
+    },
+    {
+      "id": "D21",
+      "outcome": "Restrict execution to approved signed-in users",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D19"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D21 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:34.908Z",
+      "updated_at": "2026-12-07T15:39:34.908Z"
+    },
+    {
+      "id": "D22",
+      "outcome": "Run real sample scans and checks in an isolated remote worker",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D10",
+        "D16",
+        "D19",
+        "D21"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D22 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.065Z",
+      "updated_at": "2026-12-07T15:39:35.065Z"
+    },
+    {
+      "id": "D23",
+      "outcome": "Let authorized users start and follow one online run",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D20",
+        "D21",
+        "D22"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D23 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.220Z",
+      "updated_at": "2026-12-07T15:39:35.220Z"
+    },
+    {
+      "id": "D24",
+      "outcome": "Connect an approved real model execution boundary",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D08",
+        "D19"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D24 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.377Z",
+      "updated_at": "2026-12-07T15:39:35.377Z"
+    },
+    {
+      "id": "D25",
+      "outcome": "Deploy the authorized public-view and restricted-run demo",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md"
+      ],
+      "dependencies": [
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "git diff --check",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D25 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.532Z",
+      "updated_at": "2026-12-07T15:39:35.532Z"
+    },
+    {
+      "id": "D26",
+      "outcome": "Rehearse the deployed online demo and document handoff",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md"
+      ],
+      "dependencies": [
+        "D25"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "git diff --check",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D26 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.686Z",
+      "updated_at": "2026-12-07T15:39:35.687Z"
+    }
+  ],
+  "learning_proposals": [],
+  "cleanup_proposals": [],
+  "controls": [],
+  "attempts": [
+    {
+      "id": "f7029f0b-7407-48d0-b2c0-767aaf252f94",
+      "task": "D00",
+      "kind": "gate",
+      "command": "test -f state.md && test -f docs/IMPLEMENTATION_PLAN.md",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 4112,
+      "child_pid": 4133,
+      "started_at": "2026-12-07T14:20:10.501Z",
+      "status": "passed",
+      "before_hash": "b473620835f6dd97a9e73acd846f756f21e28bc0c4bab51f352ec03fdd1a5a3d",
+      "config_hash": "d18f82ad89a9e353774a6e00f6344ce21c90665ecbbd177ba82f3c1acc1fa091",
+      "environment": {
+        "node": "v26.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "cbdddbf25e5ed5f3406b93881ae54f64d11a8c54f0bfe177d19d9d9946a6a971",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-07T14:20:10.580Z"
+    },
+    {
+      "id": "b5237680-3035-4c3d-9d0d-67b7ee10b971",
+      "task": "D01",
+      "kind": "gate",
+      "command": "python3 -m unittest discover -s demo/tests -v",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 7874,
+      "child_pid": 7900,
+      "started_at": "2026-12-07T14:27:17.260Z",
+      "status": "passed",
+      "before_hash": "ba54c3e67870c5f3d3472de691d3f58280407cb0773ab4e5b3c46c80f2ce4e9e",
+      "config_hash": "ae0f7bc767868d50af7cd12605796c90971f3352f888f8820953fa0bce6eb334",
+      "environment": {
+        "node": "v26.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "cbdddbf25e5ed5f3406b93881ae54f64d11a8c54f0bfe177d19d9d9946a6a971",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-07T14:27:17.477Z"
+    }
+  ],
+  "authorizations": [],
+  "experiments": [],
+  "incidents": [],
+  "discovery": {
+    "files": 58,
+    "languages": [
+      "javascript/typescript"
+    ],
+    "extensions": {
+      ".css": 2,
+      ".gitignore": 2,
+      ".html": 1,
+      ".json": 6,
+      ".md": 8,
+      ".pdf": 1,
+      ".png": 1,
+      ".svg": 4,
+      ".toml": 1,
+      ".ts": 5,
+      ".tsx": 26,
+      "[none]": 1
+    },
+    "commands": {},
+    "legacy_genesis": false,
+    "revision": {
+      "commit": "0eaf031769722ce03b7f81f885cf4bc0626aadbb",
+      "dirty": true,
+      "source_hash": "b473620835f6dd97a9e73acd846f756f21e28bc0c4bab51f352ec03fdd1a5a3d"
+    }
+  },
+  "checkpoint": {
+    "at": "2026-12-07T15:39:36.155Z",
+    "revision": {
+      "commit": "a122641821c0cea8a62cd9cf409e5d7c032ace34",
+      "dirty": true,
+      "source_hash": "3ef5081f5b58082130f05d5417869310e4f1d8f5def1155b97696497eb80c86e"
+    },
+    "active_task": "D01",
+    "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."
+  },
+  "legacy": null
+}

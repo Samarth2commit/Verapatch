@@ -1,0 +1,1017 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 16 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 4222 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 451.438 809.89 Tm (TEAM DISCUSSION GUIDE) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (01) Tj ET
+BT /F2 8.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 744.89 Tm (DISCUSS TOGETHER  /  ONE BUILD SPEC AFTERWARDS) Tj ET
+BT /F2 37 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 703.89 Tm (VeraPatch) Tj ET
+BT /F2 22 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 674.89 Tm (Deeper Team Worksheet) Tj ET
+2 w 0.11 0.34 0.36 RG 48 654.89 m 547.28 654.89 l S
+BT /F2 10.5 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 620.39 Tm (5 layers | 20 questions each | one meeting transcript) Tj ET
+BT /F1 10 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 596.89 Tm (Explore product, user experience, architecture, AI safety, and reliability. Use the discussion to create one) Tj ET
+BT /F1 10 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 582.49 Tm (build-ready PRD and engineering specification for a presentable demo.) Tj ET
+0.945 0.963 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 513.29 499.28 57.8 re B
+0.11 0.34 0.36 rg 48 513.29 3 57.8 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 58 553.09 Tm (HOW TO USE) Tj ET
+BT /F1 9.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 58 539.69 Tm (Discuss in any order. Say the question number when convenient. Capture agreements, assumptions, alternatives,) Tj ET
+BT /F1 9.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 58 526.29 Tm (and open points in the meeting transcript. You do not need to create a separate artifact after each layer.) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 494.29 Tm (WHAT THIS WORKBOOK IS BASED ON) Tj ET
+BT /F2 8.9 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 473.39 Tm (-) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 473.39 Tm (Project brief: Semgrep and Trivy findings, project context, an AI-proposed patch, build/tests and security rescans, PR) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 460.99 Tm (preparation after required checks pass, and human approval.) Tj ET
+BT /F2 8.9 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 446.59 Tm (-) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 446.59 Tm (Existing frontend source: dashboard metrics, finding filters, remediation attempts, validation evidence, PR review, policies,) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 434.19 Tm (and audit are represented. Its service layer and some labels use sample or hard-coded data.) Tj ET
+BT /F2 8.9 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 419.79 Tm (-) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 419.79 Tm (The supplied dashboard URL returned a 404. The frontend code was inspected as context; the deployed UI and backend) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 407.39 Tm (behavior were not verified.) Tj ET
+0.96 0.965 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 345.09 499.28 53.8 re B
+0.11 0.34 0.36 rg 48 345.09 3 53.8 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 57 381.89 Tm (SUGGESTED UI, NOT A FINAL DESIGN) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 57 369.49 Tm (The next two pages propose screen layouts. They are discussion aids based on the product brief and frontend source, not) Tj ET
+BT /F1 8.9 Tf 0.09 0.15 0.19 rg 1 0 0 1 57 357.09 Tm (screenshots or agreed requirements.) Tj ET
+BT /F2 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 327.09 Tm (Team / participants) Tj ET
+0.7 w 0.77 0.81 0.81 RG 139.026 325.09 m 547.28 325.09 l S
+BT /F2 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 305.09 Tm (Meeting date) Tj ET
+0.7 w 0.77 0.81 0.81 RG 112.008 303.09 m 547.28 303.09 l S
+BT /F2 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 283.09 Tm (Transcript link) Tj ET
+0.7 w 0.77 0.81 0.81 RG 119.019 281.09 m 547.28 281.09 l S
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 256.09 Tm (CONTENTS) Tj ET
+BT /F2 8.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 235.29 Tm (UI sketches 2-3 | Product 4-5 | User journey 6-7) Tj ET
+BT /F2 8.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 220.89 Tm (Architecture 8-9 | AI and security 10-11 | Reliability 12-13) Tj ET
+BT /F2 8.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 206.49 Tm (Build handoff and transcript prompt 14-16) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 5345 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 436.017 809.89 Tm (PROPOSED UI  /  DASHBOARD) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (02) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (UI IDEA 01  /  ILLUSTRATIVE WIREFRAME) Tj ET
+BT /F2 20 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.89 Tm (A dashboard that starts with action) Tj ET
+BT /F1 9.4 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 717.49 Tm (Keep the existing security-workspace idea, but make the main decision clear: which finding needs attention next?) Tj ET
+BT /F1 9.4 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 704.19 Tm (Everything shown below is sample content.) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 48 375.29 499.28 314 re B
+0.965 0.975 0.972 rg 0.8 0.84 0.84 RG 0.6 w 48 661.29 499.28 28 re B
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 59 671.29 Tm (VERAPATCH  /  SECURITY WORKSPACE) Tj ET
+0.9 0.935 0.93 rg 0.8 0.84 0.84 RG 0.6 w 464.28 667.29 53.174 15 re B
+BT /F2 6.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 470.28 671.29 Tm (DEMO DATA) Tj ET
+0.98 0.985 0.982 rg 0.8 0.84 0.84 RG 0.6 w 48 375.29 94 286 re B
+0.9 0.935 0.93 rg 54 632.29 82 20 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 60 638.29 Tm (Overview) Tj ET
+BT /F1 8 Tf 0.09 0.15 0.19 rg 1 0 0 1 60 610.29 Tm (Findings) Tj ET
+BT /F1 8 Tf 0.09 0.15 0.19 rg 1 0 0 1 60 582.29 Tm (Remediations) Tj ET
+BT /F1 8 Tf 0.09 0.15 0.19 rg 1 0 0 1 60 554.29 Tm (Pull Requests) Tj ET
+BT /F1 8 Tf 0.09 0.15 0.19 rg 1 0 0 1 60 526.29 Tm (Validation) Tj ET
+BT /F1 8 Tf 0.09 0.15 0.19 rg 1 0 0 1 60 498.29 Tm (Policies and Audit) Tj ET
+BT /F2 11.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 154 639.29 Tm (Overview) Tj ET
+BT /F1 7.6 Tf 0.34 0.39 0.41 rg 1 0 0 1 154 624.29 Tm (Example repository  /  demo mode) Tj ET
+0.11 0.34 0.36 rg 430.28 627.29 105 19 re f
+BT /F2 7.8 Tf 1 1 1 rg 1 0 0 1 454.825 633.29 Tm (Triage findings) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 154 565.29 122.427 43 re B
+BT /F2 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 161 595.29 Tm (Open findings) Tj ET
+BT /F2 11 Tf 0.09 0.15 0.19 rg 1 0 0 1 161 576.29 Tm (--) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 283.427 565.29 122.427 43 re B
+BT /F2 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 290.427 595.29 Tm (In progress) Tj ET
+BT /F2 11 Tf 0.09 0.15 0.19 rg 1 0 0 1 290.427 576.29 Tm (--) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 412.853 565.29 122.427 43 re B
+BT /F2 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 419.853 595.29 Tm (Awaiting review) Tj ET
+BT /F2 11 Tf 0.09 0.15 0.19 rg 1 0 0 1 419.853 576.29 Tm (--) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 154 465.29 381.28 88 re B
+BT /F2 7.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 162 539.29 Tm (FINDINGS NEEDING ATTENTION) Tj ET
+BT /F2 7.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 500.496 539.29 Tm (View all) Tj ET
+0.5 w 0.8 0.84 0.84 RG 161 533.29 m 528.28 533.29 l S
+BT /F2 7 Tf 0.53 0.32 0.11 rg 1 0 0 1 162 519.29 Tm (HIGH) Tj ET
+BT /F2 8 Tf 0.09 0.15 0.19 rg 1 0 0 1 204 519.29 Tm (SQL injection) Tj ET
+BT /F1 7.1 Tf 0.34 0.39 0.41 rg 1 0 0 1 468.087 519.29 Tm (Semgrep  /  Ready) Tj ET
+0.5 w 0.8 0.84 0.84 RG 161 510.29 m 528.28 510.29 l S
+BT /F2 7 Tf 0.53 0.32 0.11 rg 1 0 0 1 162 495.29 Tm (HIGH) Tj ET
+BT /F2 8 Tf 0.09 0.15 0.19 rg 1 0 0 1 204 495.29 Tm (Dependency issue) Tj ET
+BT /F1 7.1 Tf 0.34 0.39 0.41 rg 1 0 0 1 481.911 495.29 Tm (Trivy  /  Triage) Tj ET
+BT /F3 6.7 Tf 0.34 0.39 0.41 rg 1 0 0 1 162 476.29 Tm (Examples for discussion; no real findings implied.) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 154 400.29 187.14 53 re B
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 348.14 400.29 187.14 53 re B
+BT /F2 7 Tf 0.11 0.34 0.36 rg 1 0 0 1 161 440.29 Tm (REMEDIATION) Tj ET
+BT /F1 7.7 Tf 0.09 0.15 0.19 rg 1 0 0 1 161 425.29 Tm (Candidate in progress) Tj ET
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 161 412.29 Tm (View status and evidence) Tj ET
+BT /F2 7 Tf 0.11 0.34 0.36 rg 1 0 0 1 355.14 440.29 Tm (REVIEW QUEUE) Tj ET
+BT /F1 7.7 Tf 0.09 0.15 0.19 rg 1 0 0 1 355.14 425.29 Tm (Changes awaiting review) Tj ET
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 355.14 412.29 Tm (Open PRs or preview) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 349.29 Tm (WHY THIS DIRECTION HELPS) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 328.19 Tm (-) Tj ET
+BT /F1 9.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 328.19 Tm (Lead with a prioritized finding list and a clear action; the current source points "Triage Findings" to one sample) Tj ET
+BT /F1 9.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 315.49 Tm (remediation, so its destination needs a decision.) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 298.79 Tm (-) Tj ET
+BT /F1 9.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 298.79 Tm (Keep severity, source, status, and next action visible together; link every count and row to real underlying data or mark) Tj ET
+BT /F1 9.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 286.09 Tm (it as demo data.) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 269.39 Tm (-) Tj ET
+BT /F1 9.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 269.39 Tm (Use a restrained engineering style: calm surfaces, one accent color, readable type, and color plus text for security and) Tj ET
+BT /F1 9.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 256.69 Tm (status.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 5119 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 432.26 809.89 Tm (PROPOSED UI  /  REMEDIATION) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (03) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (UI IDEA 02  /  ILLUSTRATIVE WIREFRAME) Tj ET
+BT /F2 20 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.89 Tm (A workspace that earns trust) Tj ET
+BT /F1 9.4 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 717.49 Tm (Place the proposed change next to the evidence a reviewer needs. This example shows a blocked PR because a) Tj ET
+BT /F1 9.4 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 704.19 Tm (required scan is unavailable.) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 48 370.29 499.28 320 re B
+0.965 0.975 0.972 rg 0.8 0.84 0.84 RG 0.6 w 48 663.29 499.28 27 re B
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 58 672.29 Tm (FINDINGS  /  SQL INJECTION) Tj ET
+0.9 0.935 0.93 rg 0.8 0.84 0.84 RG 0.6 w 464.28 668.29 53.174 15 re B
+BT /F2 6.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 470.28 672.29 Tm (DEMO DATA) Tj ET
+BT /F2 11.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 60 642.29 Tm (Proposed fix) Tj ET
+BT /F1 7.6 Tf 0.34 0.39 0.41 rg 1 0 0 1 60 628.29 Tm (Semgrep  /  example repository  /  example revision) Tj ET
+0.98 0.94 0.86 rg 0.8 0.84 0.84 RG 0.6 w 439.28 636.29 74.33 15 re B
+BT /F2 6.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 445.28 640.29 Tm (CHECKS BLOCKED) Tj ET
+0.9 0.935 0.93 rg 0.8 0.84 0.84 RG 0.4 w 60 598.29 92.056 19 re B
+BT /F2 6.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 65 604.29 Tm (1 Finding) Tj ET
+0.9 0.935 0.93 rg 0.8 0.84 0.84 RG 0.4 w 155.056 598.29 92.056 19 re B
+BT /F2 6.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 160.056 604.29 Tm (2 Context) Tj ET
+0.9 0.935 0.93 rg 0.8 0.84 0.84 RG 0.4 w 250.112 598.29 92.056 19 re B
+BT /F2 6.8 Tf 0.11 0.34 0.36 rg 1 0 0 1 255.112 604.29 Tm (3 Patch) Tj ET
+0.96 0.965 0.96 rg 0.8 0.84 0.84 RG 0.4 w 345.168 598.29 92.056 19 re B
+BT /F2 6.8 Tf 0.34 0.39 0.41 rg 1 0 0 1 350.168 604.29 Tm (4 Checks) Tj ET
+0.96 0.965 0.96 rg 0.8 0.84 0.84 RG 0.4 w 440.224 598.29 92.056 19 re B
+BT /F2 6.8 Tf 0.34 0.39 0.41 rg 1 0 0 1 445.224 604.29 Tm (5 Review) Tj ET
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 60 427.29 275.662 158 re B
+1 1 1 rg 0.8 0.84 0.84 RG 0.8 w 343.662 427.29 191.618 158 re B
+BT /F2 7.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 69 569.29 Tm (PROPOSED CHANGE) Tj ET
+BT /F1 7.3 Tf 0.34 0.39 0.41 rg 1 0 0 1 69 551.29 Tm (Example diff  /  src/query) Tj ET
+0.96 0.965 0.96 rg 68 480.29 259.662 61 re f
+BT /F1 7.4 Tf 0.09 0.15 0.19 rg 1 0 0 1 74 523.29 Tm (- combine input into a query) Tj ET
+BT /F2 7.4 Tf 0.11 0.34 0.36 rg 1 0 0 1 74 506.29 Tm (+ use parameter binding) Tj ET
+BT /F2 7.8 Tf 0.09 0.15 0.19 rg 1 0 0 1 69 465.29 Tm (Why this change?) Tj ET
+BT /F1 7.2 Tf 0.34 0.39 0.41 rg 1 0 0 1 69 451.29 Tm (Short explanation + caveats) Tj ET
+BT /F2 7.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 351.662 569.29 Tm (CHECK EVIDENCE) Tj ET
+BT /F1 7.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 351.662 548.29 Tm (Build) Tj ET
+BT /F2 7.2 Tf 0.11 0.34 0.36 rg 1 0 0 1 507.674 548.29 Tm (PASS) Tj ET
+BT /F1 7.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 351.662 527.29 Tm (Tests) Tj ET
+BT /F2 7.2 Tf 0.11 0.34 0.36 rg 1 0 0 1 507.674 527.29 Tm (PASS) Tj ET
+BT /F1 7.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 351.662 506.29 Tm (Security scan) Tj ET
+BT /F2 7.2 Tf 0.53 0.32 0.11 rg 1 0 0 1 475.685 506.29 Tm (UNAVAILABLE) Tj ET
+0.5 w 0.8 0.84 0.84 RG 351.662 496.29 m 527.28 496.29 l S
+BT /F2 7.1 Tf 0.53 0.32 0.11 rg 1 0 0 1 351.662 479.29 Tm (PR blocked: scan unavailable) Tj ET
+BT /F2 7.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 351.662 462.29 Tm (View logs   /   Retry check) Tj ET
+0.96 0.965 0.96 rg 0.8 0.84 0.84 RG 0.6 w 60 387.29 475.28 26 re B
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 68 396.29 Tm (Prepare PR: disabled until required checks pass) Tj ET
+BT /F2 7 Tf 0.11 0.34 0.36 rg 1 0 0 1 453.759 396.29 Tm (Human review follows) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 345.29 Tm (DETAILS WORTH KEEPING) Tj ET
+BT /F2 9 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 324.29 Tm (-) Tj ET
+BT /F1 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 324.29 Tm (Show the finding, proposed diff, explanation, check results, and current action together. Let reviewers expand detailed) Tj ET
+BT /F1 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 311.69 Tm (logs without losing context.) Tj ET
+BT /F2 9 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 295.09 Tm (-) Tj ET
+BT /F1 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 295.09 Tm (Give failed, unavailable, skipped, and stale checks distinct labels. Explain why the PR is blocked and how the user can) Tj ET
+BT /F1 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 282.49 Tm (continue.) Tj ET
+BT /F2 9 Tf 0.11 0.34 0.36 rg 1 0 0 1 49 265.89 Tm (-) Tj ET
+BT /F1 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 265.89 Tm (When real checks pass, show a PR or clearly labeled preview with source revision, evidence, and human-review status;) Tj ET
+BT /F1 9 Tf 0.09 0.15 0.19 rg 1 0 0 1 63 253.29 Tm (never imply AI approval.) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 4539 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 431.007 809.89 Tm (LAYER 01  /  TEAM DISCUSSION) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (04) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 01  /  20 QUESTIONS) Tj ET
+BT /F2 20.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.39 Tm (Product, Users, and Demo) Tj ET
+0.945 0.963 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 683.39 499.28 43 re B
+0.11 0.34 0.36 rg 48 683.39 3 43 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 57 709.39 Tm (DISCUSSION FOCUS) Tj ET
+BT /F1 10 Tf 0.09 0.15 0.19 rg 1 0 0 1 57 695.39 Tm (What problem should VeraPatch solve, and what must the first demo prove?) Tj ET
+BT /F1 9 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 666.39 Tm (Discuss in any order. Say the question number when convenient. Unknowns can remain open in the transcript.) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 641.59 Tm (A.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 641.59 Tm (Users and the real problem) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 617.49 Tm (Q1.1) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 617.49 Tm (Who is the first person expected to use VeraPatch: an application developer, security engineer, or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 602.99 Tm (someone else? What are they responsible for?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 579.49 Tm (Q1.2) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 579.49 Tm (After Semgrep or Trivy reports an issue today, which steps take that person the most time or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 564.99 Tm (create the most confusion?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 541.49 Tm (Q1.3) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 541.49 Tm (What does VeraPatch need to do better than a scanner dashboard or a developer asking an AI) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 526.99 Tm (assistant for a fix?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 503.49 Tm (Q1.4) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 503.49 Tm (Who decides whether a finding deserves a fix, and who is accountable for approving the proposed) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 488.99 Tm (change?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 465.49 Tm (Q1.5) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 465.49 Tm (What would make a developer distrust an AI-generated security patch, even if the interface says) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 450.99 Tm (the checks passed?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 417.59 Tm (B.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 417.59 Tm (The demo story) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 393.49 Tm (Q1.6) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 393.49 Tm (What single Semgrep finding and sample repository would make the demo easy for an audience to) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 378.99 Tm (understand?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 355.49 Tm (Q1.7) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 355.49 Tm (What Trivy dependency example should the demo show, and how will it handle a report with no) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 340.99 Tm (known fixed version?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 317.49 Tm (Q1.8) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 317.49 Tm (What should the audience see between selecting a finding and a person reviewing the resulting) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 302.99 Tm (PR or PR preview?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 279.49 Tm (Q1.9) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 279.49 Tm (Which steps of that story need to actually execute, and which may use clearly labeled sample data) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 264.99 Tm (or simulations?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 241.49 Tm (Q1.10) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 241.49 Tm (If the demo cannot call an AI provider or source-control service, what fallback would still show the) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 226.99 Tm (product honestly?) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 3942 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 435.575 809.89 Tm (LAYER 01  /  QUESTIONS 11-20) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (05) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 01  /  CONTINUED) Tj ET
+BT /F2 17.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 738.39 Tm (Product, Users, and Demo) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 714.39 Tm (C.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 714.39 Tm (Boundaries and priorities) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 690.29 Tm (Q1.11) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 690.29 Tm (Which finding categories, languages, and repository types are realistic for the first demo, and) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 675.79 Tm (which can wait?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 652.29 Tm (Q1.12) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 652.29 Tm (Should the first demo start from an uploaded scanner report, a built-in finding, or a connected) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 637.79 Tm (repository? Why?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 614.29 Tm (Q1.13) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 614.29 Tm (What existing frontend elements should we reuse, redesign, or leave out of the first) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 599.79 Tm (demonstration?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 576.29 Tm (Q1.14) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 576.29 Tm (What must a human still decide or approve, and what can VeraPatch do automatically within the) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 561.79 Tm (demo?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 538.29 Tm (Q1.15) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 538.29 Tm (What should be explicitly outside the first demo even if it appears in the current prototype, such as) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 523.79 Tm (policies or audit history?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 490.39 Tm (D.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 490.39 Tm (Success, constraints, and growth) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 466.29 Tm (Q1.16) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 466.29 Tm (What observable result would convince the audience that VeraPatch saves useful work rather than) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 451.79 Tm (only producing a dashboard?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 428.29 Tm (Q1.17) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 428.29 Tm (How would the team compare the time and effort to prepare a reviewable fix with and without) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 413.79 Tm (VeraPatch?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 390.29 Tm (Q1.18) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 390.29 Tm (What demo deadline, available skills, credentials, and budget constrain the first build?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 366.79 Tm (Q1.19) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 366.79 Tm (What evidence or user feedback should determine whether to develop the demo into a full) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 352.29 Tm (application?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 328.79 Tm (Q1.20) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 328.79 Tm (What assumptions are we making about users or security workflows that should be validated) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 314.29 Tm (before a real rollout?) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Length 4560 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 431.007 809.89 Tm (LAYER 02  /  TEAM DISCUSSION) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (06) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 02  /  20 QUESTIONS) Tj ET
+BT /F2 20.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.39 Tm (User Journey and UI) Tj ET
+0.945 0.963 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 683.39 499.28 43 re B
+0.11 0.34 0.36 rg 48 683.39 3 43 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 57 709.39 Tm (DISCUSSION FOCUS) Tj ET
+BT /F1 10 Tf 0.09 0.15 0.19 rg 1 0 0 1 57 695.39 Tm (How should a developer move from a finding to a trustworthy review?) Tj ET
+BT /F1 9 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 666.39 Tm (Discuss in any order. Say the question number when convenient. Unknowns can remain open in the transcript.) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 641.59 Tm (A.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 641.59 Tm (Dashboard and triage) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 617.49 Tm (Q2.1) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 617.49 Tm (When a developer first opens VeraPatch, what decision should the dashboard help them make) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 602.99 Tm (immediately?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 579.49 Tm (Q2.2) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 579.49 Tm (The prototype includes dashboard metrics, recent findings, activity, and a pipeline. Which of these) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 564.99 Tm (deserve the most attention in a demo?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 541.49 Tm (Q2.3) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 541.49 Tm (What should the findings list show for each Semgrep or Trivy item so someone can choose what to) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 526.99 Tm (work on?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 503.49 Tm (Q2.4) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 503.49 Tm (The current source links "Triage Findings" to one sample remediation. Where should that action) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 488.99 Tm (lead in the intended experience?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 465.49 Tm (Q2.5) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 465.49 Tm (How should the UI make it obvious when counts, pipeline health, or findings are sample data) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 450.99 Tm (instead of live results?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 417.59 Tm (B.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 417.59 Tm (Finding detail and remediation) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 393.49 Tm (Q2.6) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 393.49 Tm (On a finding detail screen, which evidence explains the risk without forcing a developer to read raw) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 378.99 Tm (scanner output?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 355.49 Tm (Q2.7) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 355.49 Tm (How should the screen show the repository, branch or revision, affected code, scanner, severity,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 340.99 Tm (and known uncertainty?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 317.49 Tm (Q2.8) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 317.49 Tm (What should happen after a developer chooses "Propose fix," and how should the interface explain) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 302.99 Tm (each stage?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 279.49 Tm (Q2.9) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 279.49 Tm (How should the remediation screen compare an earlier failed attempt with a new candidate without) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 264.99 Tm (overwhelming the user?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 241.49 Tm (Q2.10) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 241.49 Tm (What should the diff view show alongside the AI explanation so a reviewer can understand why the) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 226.99 Tm (proposed change may help?) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 16 0 R >>
+endobj
+18 0 obj
+<< /Length 4108 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 435.575 809.89 Tm (LAYER 02  /  QUESTIONS 11-20) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (07) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 02  /  CONTINUED) Tj ET
+BT /F2 17.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 738.39 Tm (User Journey and UI) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 714.39 Tm (C.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 714.39 Tm (Validation, failure, and review) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 690.29 Tm (Q2.11) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 690.29 Tm (How should build, test, Semgrep, and Trivy results appear when a check passed, failed, is running,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 675.79 Tm (or is unavailable?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 652.29 Tm (Q2.12) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 652.29 Tm (If a required scan is unavailable, what should replace an enabled "Prepare PR" action and what) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 637.79 Tm (next step should be offered?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 614.29 Tm (Q2.13) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 614.29 Tm (What should the user see when an issue is a false positive, the AI cannot propose a safe patch, or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 599.79 Tm (no fixed dependency version is known?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 576.29 Tm (Q2.14) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 576.29 Tm (What information should a PR preview contain before the user opens it in the actual source-control) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 561.79 Tm (provider?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 538.29 Tm (Q2.15) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 538.29 Tm (How should a person approve, reject, or request changes while keeping that action distinct from) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 523.79 Tm (the AI proposal?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 490.39 Tm (D.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 490.39 Tm (Usability and design decisions) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 466.29 Tm (Q2.16) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 466.29 Tm (Which prototype sections should remain in primary navigation, and which could move into a) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 451.79 Tm (secondary menu until needed?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 428.29 Tm (Q2.17) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 428.29 Tm (How should the UI distinguish a genuine approved PR from an illustrative review state in demo) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 413.79 Tm (mode?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 390.29 Tm (Q2.18) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 390.29 Tm (What should empty, loading, permission-denied, and connection-error screens tell a first-time user) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 375.79 Tm (to do next?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 352.29 Tm (Q2.19) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 352.29 Tm (How will the interface remain usable with keyboard navigation, smaller screens, readable contrast,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 337.79 Tm (and status labels beyond color?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 314.29 Tm (Q2.20) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 314.29 Tm (What is the simplest end-to-end screen sequence we can demonstrate without making users visit a) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 299.79 Tm (separate page for every step?) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 18 0 R >>
+endobj
+20 0 obj
+<< /Length 4413 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 431.007 809.89 Tm (LAYER 03  /  TEAM DISCUSSION) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (08) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 03  /  20 QUESTIONS) Tj ET
+BT /F2 20.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.39 Tm (Architecture, Data, and Integrations) Tj ET
+0.945 0.963 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 683.39 499.28 43 re B
+0.11 0.34 0.36 rg 48 683.39 3 43 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 57 709.39 Tm (DISCUSSION FOCUS) Tj ET
+BT /F1 10 Tf 0.09 0.15 0.19 rg 1 0 0 1 57 695.39 Tm (How should the product components share trustworthy data and coordinate work?) Tj ET
+BT /F1 9 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 666.39 Tm (Discuss in any order. Say the question number when convenient. Unknowns can remain open in the transcript.) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 641.59 Tm (A.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 641.59 Tm (Existing code and component boundaries) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 617.49 Tm (Q3.1) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 617.49 Tm (The inspected frontend uses React, TypeScript, and a mock-backed service. Which parts should) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 602.99 Tm (the first real build reuse or replace?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 579.49 Tm (Q3.2) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 579.49 Tm (What existing repository, documentation, and deployment constraints should a coding agent) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 564.99 Tm (inspect before choosing a stack?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 541.49 Tm (Q3.3) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 541.49 Tm (What responsibilities belong in the UI, API, job worker, AI adapter, scanner adapters, and) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 526.99 Tm (validation runner?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 503.49 Tm (Q3.4) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 503.49 Tm (Which parts can run together in the demo without making later isolation and scaling difficult?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 479.99 Tm (Q3.5) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 479.99 Tm (What should happen if the browser refreshes while a remediation job is running?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 446.59 Tm (B.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 446.59 Tm (Scanner inputs and data model) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 422.49 Tm (Q3.6) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 422.49 Tm (What information is essential for accepting a Semgrep code finding, including its repository,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 407.99 Tm (revision, rule, file, and location?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 384.49 Tm (Q3.7) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 384.49 Tm (What additional fields does a Trivy dependency finding need, such as package, installed version,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 369.99 Tm (advisory, and any known fix?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 346.49 Tm (Q3.8) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 346.49 Tm (How should we identify the same finding across repeated scans when file lines or package) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 331.99 Tm (versions change?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 308.49 Tm (Q3.9) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 308.49 Tm (Which data records should represent a project, finding, remediation attempt, validation run, and) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 293.99 Tm (PR?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 270.49 Tm (Q3.10) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 270.49 Tm (How should a finding, candidate diff, check results, and PR be tied to the exact source revision) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 255.99 Tm (they describe?) Tj ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 20 0 R >>
+endobj
+22 0 obj
+<< /Length 4096 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 435.575 809.89 Tm (LAYER 03  /  QUESTIONS 11-20) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (09) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 03  /  CONTINUED) Tj ET
+BT /F2 17.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 738.39 Tm (Architecture, Data, and Integrations) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 714.39 Tm (C.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 714.39 Tm (Services, access, and storage) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 690.29 Tm (Q3.11) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 690.29 Tm (How will a scanner report reach VeraPatch, and how will the system reject malformed or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 675.79 Tm (unauthorized submissions?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 652.29 Tm (Q3.12) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 652.29 Tm (Where will findings, status, diffs, check outputs, and audit events be stored for the demo and later) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 637.79 Tm (product?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 614.29 Tm (Q3.13) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 614.29 Tm (Which repository provider and AI model service are available, and what should happen when) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 599.79 Tm (either is unavailable?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 576.29 Tm (Q3.14) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 576.29 Tm (What minimum permissions are needed to read code, create a branch, and prepare a PR in an) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 561.79 Tm (authorized repository?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 538.29 Tm (Q3.15) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 538.29 Tm (How will the service prevent one user or project from accessing another project's findings, code, or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 523.79 Tm (results?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 490.39 Tm (D.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 490.39 Tm (Orchestration and recovery) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 466.29 Tm (Q3.16) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 466.29 Tm (What states and transitions should a remediation job have from finding selection to review, failure,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 451.79 Tm (or cancellation?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 428.29 Tm (Q3.17) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 428.29 Tm (How will the UI receive progress from a long-running job without treating a disconnected browser) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 413.79 Tm (as a completed job?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 390.29 Tm (Q3.18) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 390.29 Tm (If the same finding is submitted twice or a worker retries, how will the system avoid duplicate work) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 375.79 Tm (or duplicate PRs?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 352.29 Tm (Q3.19) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 352.29 Tm (If a worker crashes after a branch is created, how can a later worker discover what already) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 337.79 Tm (happened and continue safely?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 314.29 Tm (Q3.20) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 314.29 Tm (What explicit boundary will let the demo switch between real integrations and simulated adapters) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 299.79 Tm (without confusing their results?) Tj ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 22 0 R >>
+endobj
+24 0 obj
+<< /Length 4419 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 431.007 809.89 Tm (LAYER 04  /  TEAM DISCUSSION) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (10) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 04  /  20 QUESTIONS) Tj ET
+BT /F2 20.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.39 Tm (AI Remediation and Security) Tj ET
+0.945 0.963 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 683.39 499.28 43 re B
+0.11 0.34 0.36 rg 48 683.39 3 43 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 57 709.39 Tm (DISCUSSION FOCUS) Tj ET
+BT /F1 10 Tf 0.09 0.15 0.19 rg 1 0 0 1 57 695.39 Tm (How can the agent propose a useful patch without bypassing verification or human review?) Tj ET
+BT /F1 9 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 666.39 Tm (Discuss in any order. Say the question number when convenient. Unknowns can remain open in the transcript.) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 641.59 Tm (A.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 641.59 Tm (Context and candidate patches) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 617.49 Tm (Q4.1) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 617.49 Tm (What code, scan evidence, dependency information, and test context does the agent actually need) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 602.99 Tm (for a given finding?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 579.49 Tm (Q4.2) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 579.49 Tm (What source files, secrets, or customer data must never be sent to an external model provider?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 555.99 Tm (Q4.3) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 555.99 Tm (Which model or provider constraints, such as privacy, cost, or availability, matter for the demo?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 532.49 Tm (Q4.4) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 532.49 Tm (What format should the agent return for its proposed change and explanation so the system can) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 517.99 Tm (validate both?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 494.49 Tm (Q4.5) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 494.49 Tm (Which files and change types may the agent edit, and who decides whether a larger or riskier) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 479.99 Tm (change is allowed?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 446.59 Tm (B.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 446.59 Tm (Security and hard cases) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 422.49 Tm (Q4.6) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 422.49 Tm (How should the system treat repository comments or scan text that tell the agent to ignore its) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 407.99 Tm (instructions or reveal secrets?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 384.49 Tm (Q4.7) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 384.49 Tm (Where and with what permissions should repository builds and tests run when scripts or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 369.99 Tm (dependencies may be untrusted?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 346.49 Tm (Q4.8) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 346.49 Tm (What should happen when the model cannot create a safe patch or proposes changes outside the) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 331.99 Tm (permitted paths?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 308.49 Tm (Q4.9) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 308.49 Tm (If Trivy reports a vulnerable package with no fixed version, what assistance can VeraPatch offer) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 293.99 Tm (without claiming a fix exists?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 270.49 Tm (Q4.10) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 270.49 Tm (How should VeraPatch handle a suspected false positive or a finding that cannot be reproduced on) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 255.99 Tm (the selected revision?) Tj ET
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 24 0 R >>
+endobj
+26 0 obj
+<< /Length 4083 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 435.575 809.89 Tm (LAYER 04  /  QUESTIONS 11-20) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (11) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 04  /  CONTINUED) Tj ET
+BT /F2 17.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 738.39 Tm (AI Remediation and Security) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 714.39 Tm (C.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 714.39 Tm (Validation and retry decisions) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 690.29 Tm (Q4.11) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 690.29 Tm (Which build, test, and scanner checks are required before VeraPatch may prepare a real PR for a) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 675.79 Tm (candidate patch?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 652.29 Tm (Q4.12) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 652.29 Tm (How will the system tell whether the original finding disappeared, new findings appeared, or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 637.79 Tm (unrelated issues were already present?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 614.29 Tm (Q4.13) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 614.29 Tm (What happens when a required check fails, times out, is skipped, or produces an inconclusive) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 599.79 Tm (result?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 576.29 Tm (Q4.14) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 576.29 Tm (If a check fails, should the agent attempt another patch? What limits should apply to attempts,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 561.79 Tm (time, and cost?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 538.29 Tm (Q4.15) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 538.29 Tm (If the repository or candidate changes after validation, what evidence becomes stale and which) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 523.79 Tm (checks must run again?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 490.39 Tm (D.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 490.39 Tm (Reviewer confidence) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 466.29 Tm (Q4.16) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 466.29 Tm (What evidence should a reviewer receive about the finding, code change, checks, source revision,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 451.79 Tm (and remaining uncertainty?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 428.29 Tm (Q4.17) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 428.29 Tm (How should the product distinguish a PR preview, an opened PR, a human-approved change, and) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 413.79 Tm (a merged change?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 390.29 Tm (Q4.18) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 390.29 Tm (Who can approve or reject a proposed fix, and how is that decision recorded without the agent) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 375.79 Tm (impersonating a reviewer?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 352.29 Tm (Q4.19) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 352.29 Tm (What happens if a reviewer requests changes or discovers the AI patch introduces a different) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 337.79 Tm (security risk?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 314.29 Tm (Q4.20) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 314.29 Tm (What red-team or adversarial examples should demonstrate that a passing-looking interface) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 299.79 Tm (cannot bypass a missing required check?) Tj ET
+endstream
+endobj
+27 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 26 0 R >>
+endobj
+28 0 obj
+<< /Length 4389 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 431.007 809.89 Tm (LAYER 05  /  TEAM DISCUSSION) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (12) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 05  /  20 QUESTIONS) Tj ET
+BT /F2 20.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.39 Tm (Reliability, Delivery, and Growth) Tj ET
+0.945 0.963 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 683.39 499.28 43 re B
+0.11 0.34 0.36 rg 48 683.39 3 43 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 57 709.39 Tm (DISCUSSION FOCUS) Tj ET
+BT /F1 10 Tf 0.09 0.15 0.19 rg 1 0 0 1 57 695.39 Tm (How do we build a repeatable demo and grow it into a reliable application?) Tj ET
+BT /F1 9 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 666.39 Tm (Discuss in any order. Say the question number when convenient. Unknowns can remain open in the transcript.) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 641.59 Tm (A.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 641.59 Tm (Demo implementation) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 617.49 Tm (Q5.1) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 617.49 Tm (What ordered tasks will turn the current mock-backed interface into an end-to-end demo, and what) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 602.99 Tm (does done mean for each task?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 579.49 Tm (Q5.2) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 579.49 Tm (Which sample repository, Semgrep input, Trivy input, and test fixtures must be available to repeat) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 564.99 Tm (the demo?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 541.49 Tm (Q5.3) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 541.49 Tm (How should someone start the demo in a clean environment, including any required accounts or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 526.99 Tm (credentials?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 503.49 Tm (Q5.4) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 503.49 Tm (What should the presenter do if a real model call, scan, or PR integration is unavailable during the) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 488.99 Tm (demo?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 465.49 Tm (Q5.5) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 465.49 Tm (How will the demonstration clearly show what actually ran, what was simulated, and what a person) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 450.99 Tm (still needs to approve?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 417.59 Tm (B.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 417.59 Tm (Testing and evaluation) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 393.49 Tm (Q5.6) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 393.49 Tm (What end-to-end test proves the intended path from a Semgrep finding to a reviewable PR or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 378.99 Tm (labeled preview?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 355.49 Tm (Q5.7) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 355.49 Tm (What test proves a Trivy report with no known fixed version is handled without inventing a patch?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 331.99 Tm (Q5.8) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 331.99 Tm (Which tests prove that failed, missing, or stale required checks block a real PR?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 308.49 Tm (Q5.9) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 308.49 Tm (How will the team test that different findings and remediation jobs display their own data rather) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 293.99 Tm (than the same hard-coded example?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 270.49 Tm (Q5.10) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 270.49 Tm (How will people judge patch usefulness, regressions, review effort, and time to a reviewable) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 255.99 Tm (change? Mark target values provisional.) Tj ET
+endstream
+endobj
+29 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 28 0 R >>
+endobj
+30 0 obj
+<< /Length 4023 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 435.575 809.89 Tm (LAYER 05  /  QUESTIONS 11-20) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (13) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (LAYER 05  /  CONTINUED) Tj ET
+BT /F2 17.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 738.39 Tm (Reliability, Delivery, and Growth) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 714.39 Tm (C.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 714.39 Tm (Operations and incident response) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 690.29 Tm (Q5.11) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 690.29 Tm (What logs should connect the finding, job, model call, validation results, and PR without exposing) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 675.79 Tm (source secrets?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 652.29 Tm (Q5.12) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 652.29 Tm (Which basic metrics or alerts would reveal stuck jobs, scanner outages, excessive retries, or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 637.79 Tm (unexpected cost?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 614.29 Tm (Q5.13) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 614.29 Tm (What timeouts and recovery actions should apply when an AI service, scanner, worker, or) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 599.79 Tm (repository provider stops responding?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 576.29 Tm (Q5.14) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 576.29 Tm (How should the team diagnose and recover from a bad deployment or compromised validation) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 561.79 Tm (runner?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 538.29 Tm (Q5.15) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 538.29 Tm (How will configuration, credentials, access controls, and retention differ between the demo and a) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 523.79 Tm (real pilot?) Tj ET
+BT /F2 11.3 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 490.39 Tm (D.) Tj ET
+BT /F2 11.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 73 490.39 Tm (Milestones and the full application) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 466.29 Tm (Q5.16) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 466.29 Tm (What must be working before the demo is presented, and who makes the go/no-go decision?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 442.79 Tm (Q5.17) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 442.79 Tm (Which improvements should be prioritized after approval: stronger isolation, real integrations,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 428.29 Tm (access control, persistence, monitoring, or something else?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 404.79 Tm (Q5.18) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 404.79 Tm (What technical or security evidence is required before real user repositories or sensitive code can) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 390.29 Tm (be processed?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 366.79 Tm (Q5.19) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 366.79 Tm (What are the main unresolved decisions, risks, owners, and milestones for moving from demo to) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 352.29 Tm (pilot?) Tj ET
+BT /F2 9.1 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 328.79 Tm (Q5.20) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 328.79 Tm (How will feedback from the demo update the product requirements, architecture, reliability plan,) Tj ET
+BT /F1 10.1 Tf 0.09 0.15 0.19 rg 1 0 0 1 103 314.29 Tm (and next implementation tasks?) Tj ET
+endstream
+endobj
+31 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 30 0 R >>
+endobj
+32 0 obj
+<< /Length 4693 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 409.347 809.89 Tm (AFTER THE MEETING  /  ONE OUTPUT) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (14) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (FROM DISCUSSION TO IMPLEMENTATION) Tj ET
+BT /F2 20 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 735.89 Tm (Create one build-ready document) Tj ET
+BT /F1 9.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 717.39 Tm (After your discussion, give the transcript, project description, any repository context, and the UI ideas to an LLM. It) Tj ET
+BT /F1 9.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 703.89 Tm (should create one Markdown handoff: VERAPATCH_BUILD_SPEC.md. The screen sketches are suggestions; the) Tj ET
+BT /F1 9.5 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 690.39 Tm (team can change them.) Tj ET
+0.945 0.963 0.96 rg 0.84 0.89 0.88 RG 0.6 w 48 619.99 499.28 57.4 re B
+0.11 0.34 0.36 rg 48 619.99 3 57.4 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 58 659.39 Tm (THE OUTCOME) Tj ET
+BT /F1 9.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 58 646.19 Tm (A coherent PRD, architecture, security and reliability plan, and implementation guide for a coding agent. It should) Tj ET
+BT /F1 9.3 Tf 0.09 0.15 0.19 rg 1 0 0 1 58 632.99 Tm (support a presentable demo now and a path to a fuller application if the demo is approved.) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 599.99 Tm (WHAT THE HANDOFF SHOULD CONTAIN) Tj ET
+0.89 0.925 0.92 rg 0.77 0.81 0.81 RG 0.6 w 48 565.99 499.28 22 re B
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 54 573.99 Tm (Section) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 191 573.99 Tm (Content) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 587.99 m 185 565.99 l S
+1 1 1 rg 0.77 0.81 0.81 RG 0.6 w 48 542.29 499.28 23.7 re B
+BT /F2 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 54 551.39 Tm (Product and demo) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 551.39 Tm (Users, core problem, scope, success criteria, demo story, and later-phase work.) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 565.99 m 185 542.29 l S
+1 1 1 rg 0.77 0.81 0.81 RG 0.6 w 48 518.59 499.28 23.7 re B
+BT /F2 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 54 527.69 Tm (User experience) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 527.69 Tm (Chosen screens, actions, real versus simulated states, failure messages, and review flow.) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 542.29 m 185 518.59 l S
+1 1 1 rg 0.77 0.81 0.81 RG 0.6 w 48 494.89 499.28 23.7 re B
+BT /F2 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 54 503.99 Tm (Architecture and data) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 503.99 Tm (Components, interfaces, finding formats, job states, revision linkage, and integrations.) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 518.59 m 185 494.89 l S
+1 1 1 rg 0.77 0.81 0.81 RG 0.6 w 48 459.49 499.28 35.4 re B
+BT /F2 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 54 480.29 Tm (AI, safety, and checks) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 480.29 Tm (Agent inputs and outputs, isolation, required checks, evidence, PR gate, and human) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 468.59 Tm (approval.) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 494.89 m 185 459.49 l S
+1 1 1 rg 0.77 0.81 0.81 RG 0.6 w 48 435.79 499.28 23.7 re B
+BT /F2 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 54 444.89 Tm (Reliability and operations) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 444.89 Tm (Logs, failures, retries, configuration, security, recovery, and demo limitations.) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 459.49 m 185 435.79 l S
+1 1 1 rg 0.77 0.81 0.81 RG 0.6 w 48 412.09 499.28 23.7 re B
+BT /F2 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 54 421.19 Tm (Build and verification) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 421.19 Tm (Ordered tasks, dependencies, acceptance criteria, tests, setup needs, and demo steps.) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 435.79 m 185 412.09 l S
+1 1 1 rg 0.77 0.81 0.81 RG 0.6 w 48 388.39 499.28 23.7 re B
+BT /F2 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 54 397.49 Tm (Next phase) Tj ET
+BT /F1 8.6 Tf 0.09 0.15 0.19 rg 1 0 0 1 191 397.49 Tm (Risks, unresolved decisions, and priorities for moving toward real users.) Tj ET
+0.5 w 0.77 0.81 0.81 RG 185 412.09 m 185 388.39 l S
+BT /F1 9 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 369.39 Tm (The prompt on the following pages is retained from the previous worksheet. Treat the existing UI and these wireframes as) Tj ET
+BT /F1 9 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 356.39 Tm (guidance, not a final design.) Tj ET
+endstream
+endobj
+33 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 32 0 R >>
+endobj
+34 0 obj
+<< /Length 4970 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 352.678 809.89 Tm (COPYABLE PROMPT  /  TRANSCRIPT TO BUILD SPEC) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (15) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (AFTER THE MEETING  /  GIVE THIS PROMPT TO AN LLM) Tj ET
+BT /F2 19 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 736.89 Tm (Turn the transcript into the build spec) Tj ET
+BT /F1 9.4 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 718.49 Tm (Provide the meeting transcript with this prompt. Also provide the project description and any existing repository or) Tj ET
+BT /F1 9.4 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 705.29 Tm (documentation available to that LLM.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 682.29 Tm (You are a senior product manager, software architect, SRE, and engineering lead. Use the attached VeraPatch meeting) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 669.29 Tm (transcript, project description, and any supplied repository documentation to create one implementation-ready Markdown) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 656.29 Tm (document named VERAPATCH_BUILD_SPEC.md. The document will be given to a coding agent to build a presentable) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 643.29 Tm (demo and guide future development.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 623.29 Tm (Read the whole transcript, including questions, discussion, disagreements, and later corrections. Treat a statement as a) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 610.29 Tm (team decision only when the conversation supports it. For each important decision, cite the question number or transcript) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 597.29 Tm (timestamp if available; never invent a citation. Clearly distinguish confirmed facts, agreed decisions, provisional demo) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 584.29 Tm (assumptions, unresolved conflicts, and unknowns. Do not invent findings, metrics, team members, existing integrations, or) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 571.29 Tm (completed work.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 551.29 Tm (If an implementation detail is missing, choose a reasonable, reversible demo default only when necessary to make) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 538.29 Tm (progress and label it PROVISIONAL. Record alternatives, evidence needed, and an owner only if one was actually named.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 525.29 Tm (Flag genuine blockers and ask only questions required to resolve them. Inspect any supplied repository before describing) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 512.29 Tm (its existing files, dependencies, commands, or capabilities.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 492.29 Tm (The product brief states: VeraPatch accepts Semgrep and Trivy findings, adds project context, asks an AI remediation) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 479.29 Tm (agent to propose a patch, runs build/tests and security rescans, and prepares a PR when required checks pass. A person) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 466.29 Tm (reviews and approves the change. Keep this core journey and distinguish a real PR from a simulated PR preview. A) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 453.29 Tm (simulated check must never be presented as proof that a real check passed.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 431.29 Tm (Write these sections in one coherent, buildable document:) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 411.29 Tm (1. Product and users: problem, target user, goal, demo story, explicit scope, non-goals, and later-phase opportunities.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 392.29 Tm (2. Product requirements and user journey: screens and actions, scan intake, finding selection, progress, patch view,) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 379.29 Tm (failure states, checks, PR preparation, and human review. Give each important requirement a stable ID and a testable) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 366.29 Tm (acceptance criterion.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 347.29 Tm (3. Architecture and data: a simple component and data-flow diagram, responsibilities, interfaces or API contracts, data) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 334.29 Tm (fields for both scanners, persisted records, job states, repository revision and result provenance, integration choices, and) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 321.29 Tm (clearly labeled demo mocks or fixtures.) Tj ET
+endstream
+endobj
+35 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 34 0 R >>
+endobj
+36 0 obj
+<< /Length 3539 >>
+stream
+1 1 1 rg 0 0 595.28 841.89 re f
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 809.89 Tm (VERAPATCH  /  ENGINEERING WORKBOOK) Tj ET
+BT /F2 7.5 Tf 0.34 0.39 0.41 rg 1 0 0 1 416.435 809.89 Tm (COPYABLE PROMPT  /  CONTINUED) Tj ET
+0.6 w 0.77 0.81 0.81 RG 48 800.89 m 547.28 800.89 l S
+0.6 w 0.77 0.81 0.81 RG 48 39 m 547.28 39 l S
+BT /F1 7 Tf 0.34 0.39 0.41 rg 1 0 0 1 48 25 Tm (TEAM WORKING DOCUMENT  |  REVIEW ASSUMPTIONS BEFORE RELYING ON THEM) Tj ET
+BT /F2 8 Tf 0.11 0.34 0.36 rg 1 0 0 1 538.384 25 Tm (16) Tj ET
+BT /F2 8.6 Tf 0.11 0.34 0.36 rg 1 0 0 1 48 767.89 Tm (PROMPT CONTINUED) Tj ET
+BT /F2 18 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 737.89 Tm (The build specification sections) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 718.69 Tm (4. AI and security: allowed context, model input/output contract, limited patch scope, handling of untrusted repository) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 705.69 Tm (text, credential protection, isolated execution, and behavior when no safe fix exists. Define which checks are required) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 692.69 Tm (and ensure failed, missing, or stale required evidence blocks a real PR.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 673.69 Tm (5. Reliability and operations: configuration and secrets, timeout and retry behavior, useful logs and metrics without) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 660.69 Tm (secrets, failure handling, recovery, deployment assumptions, and a short incident or rollback plan appropriate to the) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 647.69 Tm (demo. Identify additional controls needed before real users or sensitive repositories.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 628.69 Tm (6. Demo build plan: ordered, reviewable tasks with dependencies and acceptance checks; test coverage for Semgrep,) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 615.69 Tm (Trivy, an unavailable or failed check, and human review; necessary sample data; setup requirements; and exact) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 602.69 Tm (run/demo steps only where supported by an inspected implementation. Label proposed commands as unverified.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 583.69 Tm (7. Readiness and next phase: a demo go/no-go checklist, what is real versus simulated, known limitations and risks,) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 570.69 Tm (open decisions with evidence and named owners if available, and a prioritized path from approved demo to a secure,) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 56 557.69 Tm (reliable application.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 538.69 Tm (End the document with short instructions to the coding agent: inspect the repository; implement the agreed demo; make) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 525.69 Tm (safe provisional choices where needed; run available tests; report exactly what worked, what was simulated, and what) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 512.69 Tm (remains open. Preserve the checks-pass PR gate and human review. Do not claim a production-ready system without) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 499.69 Tm (evidence.) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 479.69 Tm (Return the complete Markdown file content, not just an outline. Do not invent transcript answers. If the transcript is absent) Tj ET
+BT /F1 9.2 Tf 0.09 0.15 0.19 rg 1 0 0 1 48 466.69 Tm (or incomplete, say so and keep the missing decisions open.) Tj ET
+endstream
+endobj
+37 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 36 0 R >>
+endobj
+38 0 obj
+<< /Title (Engineering Worksheet: VeraPatch) /Author (VeraPatch team workbook) /Subject (Artifact-driven product and engineering design) >>
+endobj
+xref
+0 39
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000226 00000 n 
+0000000323 00000 n 
+0000000425 00000 n 
+0000000530 00000 n 
+0000004803 00000 n 
+0000004955 00000 n 
+0000010351 00000 n 
+0000010503 00000 n 
+0000015674 00000 n 
+0000015828 00000 n 
+0000020419 00000 n 
+0000020573 00000 n 
+0000024567 00000 n 
+0000024721 00000 n 
+0000029333 00000 n 
+0000029487 00000 n 
+0000033647 00000 n 
+0000033801 00000 n 
+0000038266 00000 n 
+0000038420 00000 n 
+0000042568 00000 n 
+0000042722 00000 n 
+0000047193 00000 n 
+0000047347 00000 n 
+0000051482 00000 n 
+0000051636 00000 n 
+0000056077 00000 n 
+0000056231 00000 n 
+0000060306 00000 n 
+0000060460 00000 n 
+0000065205 00000 n 
+0000065359 00000 n 
+0000070381 00000 n 
+0000070535 00000 n 
+0000074126 00000 n 
+0000074280 00000 n 
+trailer
+<< /Size 39 /Root 1 0 R /Info 38 0 R >>
+startxref
+74436
+%%EOF
+1 1 obj
+<< /Type /Catalog /Pages 2 0 R  /AF [40 0 R] /Names << /EmbeddedFiles << /Names [(Content Credentials) 40 0 R] >> >> >>
+endobj
+39 0 obj
+<< /Length 24294 /Type /EmbeddedFile /Subtype /application#2Fc2pa >>
+stream
+  ^Êjumb   jumdc2pa  Ä  ™ 8õqc2pa   ^¿jumb   Gjumdc2ma  Ä  ™ 8õqurn:c2pa:9b578916-b423-492e-9526-393d58e3643e   ∞jumb   )jumdc2as  Ä  ™ 8õqc2pa.assertions   	πjumb   #jumd@À2ªäHùß*÷ÙCic2pa.icon    bfdb image/svg+xml   	wbidb<svg width="716" height="716" viewBox="0 0 716 716" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z" fill="black"/>
+</svg>
+   jumb   )jumdcbor  Ä  ™ 8õqc2pa.actions.v2    Ôcbor¢gactionsÅ§factionlc2pa.createdqdigitalSourceTypexFhttp://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMediamsoftwareAgent¢dnamemgpt-6.1-terragversionmgpt-6.1-terradwhenx2026-12-05T15:15:08.746821ZrallActionsIncludedÙ   ¶jumb   (jumdcbor  Ä  ™ 8õqc2pa.hash.data    vcbor•jexclusionsÅ¢estart &¸flength^Êdnamenjumbf manifestcalgfsha256dhashX VP≤„¿Z˘“úÊ|_>ÏA€ò@ŸkXµÁ≠
+	]Öq◊cpad@  âjumb   'jumdc2cl  Ä  ™ 8õqc2pa.claim.v2   Zcbor¶jinstanceIDx,xmp:iid:dd039e9b-7e78-4d3d-a33c-65ee039ed031tclaim_generator_info£dnamegChatGPTdicon¢curlx$self#jumbf=c2pa.assertions/c2pa.icondhashX u>=W1í≥®NÎL˚¡åt∑'w÷–6«e6„ÒkspecVersione2.2.0isignaturexMself#jumbf=/c2pa/urn:c2pa:9b578916-b423-492e-9526-393d58e3643e/c2pa.signaturercreated_assertionsÉ¢curlx$self#jumbf=c2pa.assertions/c2pa.icondhashX u>=W1í≥®NÎL˚¡åt∑'w÷–6«e6„Ò¢curlx*self#jumbf=c2pa.assertions/c2pa.actions.v2dhashX ±ëç«)áiHXø?öôvç†ú}!∑$ÅÈT1hsK≤È¢curlx)self#jumbf=c2pa.assertions/c2pa.hash.datadhashX x]oD3£≠ö˙¢–≈•§ÕÍøØBL¬s!Íf∆Õhdc:titleiimage.pdfcalgfsha256  P8jumb   (jumdc2cs  Ä  ™ 8õqc2pa.signature   Pcbor“ÑYË¢8$!ÇYà0ÇÑ0Çl†•¸ÈpåÚÄ1ÓDds0	*ÜHÜ˜ 0J1!0USSL.com C2PA ICA R1 202510U
+SSL Corporation10	UUS0260422155105Z270423155104Z0G10	UUS10U
+OpenAI OpCo, LLC10UOpenAI Media Service0Ç"0	*ÜHÜ˜ Ç 0Ç
+Ç ù∫jLMóÍÅâ∂—æ^XNr°ôﬂiq|Â!#”Å¢5úL£J<Ôn+øÊdÆ◊ÑKi$ZcœÍv
+ê≤e€|<ç·˛¡3wØ'ﬁ; :¥cáòÕMúø¥3D™T07F∏˝öyDsWU£c|›¨X/ÊzÆﬁ•ò√ìNHZ¯‡|§íK’l∫ ¬*»íæu‘îgµW™jöm00,◊Uaåj“S∂ x^ECûNí£ÄÒØ[—≤Î˛ãÔ∫◊7	ï´d-ô…áö¯ø.–ÁcÄñöy†7ì6£5…H…,òcÈDõ5¨πßSlúhs»
+9ÃIÛ £Çg0Çc0Uˇ0 0U#0Ä9=G‹óèØà{MsÕÂÓ§•*0o+c0a09+0Ü-http://crt-c2pa.ssl.com/SSL.com-C2PA-I-R1.cer0$+0Ühttp://ocsp-c2pa.ssl.com0U 00
++ÉË^0)U%"0 ++$
++ÉË^0UÛùM‘Àùr¯F
+vG•hOt0Uˇ¿0	+ÉË^
++ÉË^
+03	+ÉË^&$019bc403-5cd7-7669-afe6-fdb17177d4280	*ÜHÜ˜ Ç Ç8óle°7 Ò˘Ìt∫’¶[5ıglœ+fi@Õı¸“rVﬂ ï(Í¯fﬁBC=¯x†h(â≠µÓ¸ı2“å∏_ÁlÄnÎ[|ó[0Á.B∏∆pö˛˛ 	¨5F’†åIEÄ√∫íU«Zùo“Îÿyõñ:ºDê44}ÙA•3ó/.lQR
+m=I∞À«ÜXÃ‹Óû.È∆9∏3\ ⁄Ó W3T.p(J%)Oí|.“˙›g.zËPx9Q∫É:⁄à~ê#êíıbXöÂ¬®sÜû≈ÿqÈÔ\d{ëÓ7/vòxVdÁoB—}íºÖjomdÖÿˇ"ñÌπÔ≤–\Ñ}h]5[K±≈iHyÊhé†ƒaò:L¯¿$yÂ¶h‡Ô˝÷ê÷.-AduV_ìî∂°úä<∂¿ËmÛ≈CÁv,h§ÚÊÀãàïË{*r$Å=!∆cm/%Ä£ô[™)•˝GÍ·˜kÂ˚[P&m+°Ç]1ı›b®|2‹L«•,r0PÄWìÇ‚ËÆ≥ßØY4ÆrÔ*ùÆx¨‚3ÏSµ…ô“(®*7°N´¸Ã~Xõ'mE·¥*úΩ0W°1. .…‚»T€°íOæ$5ò˛/i‹∏M„ﬁ/Ëlı¡ä‚”˛rw”®+‘WóÆáÿ æì∂âYS0ÇO0Ç7†'+c»ÃM-õÑQrlÙú^2QÆﬁ0	*ÜHÜ˜ 0O1&0$USSL.com C2PA RSA Root CA 202510U
+SSL Corporation10	UUS0251222181730Z301221181730Z0J1!0USSL.com C2PA ICA R1 202510U
+SSL Corporation10	UUS0Ç"0	*ÜHÜ˜ Ç 0Ç
+Ç À:¥Õ∏úÀ)V∏yß¯kˆ˘ÿèr√¶ò≠*A⁄a.GRΩtQæ]ÏzÇ∂¿˚˙Ë'•ãË˛bÛ`Ò_H ssï‰NnÃNz5ﬁX·◊Ç‹“GCwõﬂHàyü£9§YN^‡NGóÚuB◊v=∂§"‹Ì∆o‘rFå÷Q«µ∑zÚì˘#'’ÄPuäp†hÈÁºÑ(|ú*Í)©¿/˛…vFU∞/cÍ}ûÙ∞D§@ﬁ@6\DäTkWHˇªo§’Íé¬◊|ÿºŒiø† MìE;ô.y“œûü)ªFŸxc0ñ3Qú^ìm˙Â4JXx≥)l]|∏uï<ôw!{ÿ¥JÎ⁄Õ«
+÷…¢ﬁÆó≥∂Qñ⁄íõ√≤ªPƒ˛∂§Lï]-íjObÂ‡*˜i†ú’πì ⁄—ª^O∆Ø˘)L–…ÏÎÛ≤qP{v'hë˘Pà∏w5ÿÕ°·◊”)ÁJ∆áTY$¬g≤m	5€∫Œ∏F•‡ã⁄·ßüjŒ`“ƒ˜¡ﬁsyU‡p¥ÔÍÃ«˛vâNf
+ià-Ì√F¢*‰å‘úWF-Xb’ ®˙~¯¬ŸajÀ5]†ì£≤e®/ÌÔòÁ¸~∫HÙ™°q¸ìØÍßNsài’B¿˘ÑíÖOÀT≥=:¯›)ey Cûñ∏áXñ!Ô—ë{ £Ç&0Ç"0Uˇ0ˇ 0Uˇ0)U%"0 ++$
++ÉË^0U9=G‹óèØà{MsÕÂÓ§•*0U 00
++ÉË^0U#0Ä¸*Ju:Ä˙ôcìsWÏæì∞}√{0x+l0j0$+0Ühttp://ocsp-c2pa.ssl.com0B+0Ü6http://crt-c2pa.ssl.com/SSL.com-C2PA-Root-2025-RSA.cer0	*ÜHÜ˜ Ç Œ6˙>Ôñ6-éØUfˇ{+ kVıÀ≠Ω*Å≠•¶–M£>ì‰ìi’‰å®nÊ7T‚%úÏef(<3=¢ö¢ªÕgdJÁæt!°n√´&ƒ;,⁄Uπ˝GN‡çxõ7Éƒt;≈GaÔmAr§€]CS…ñNÂ‡:ﬂ®›.—ØXó÷ÁÙ_r#<kœΩ9´åì®èßvY>·íı˜Ÿ˚Fb´nn‘àF†≥/*j_•N⁄¯‘¸ÃŸ£<©wE
+¡˘òπ9ÀÃ°q¿*Çq”‰ˆ%‚Q!m÷ﬂ‰SçoJ}é^¿∫’wy!ÅzŒÌ˜õé∂≤äBVùèkA*˛kúãÓ£(œ_ÛÈ–d÷Ó¬âKÎíœıØ¬'M∏ë°7%ôÊ˝Ä‹Ùº«7{æ¥-gX/Á√≥ãqÂDz0∂•≤u>[#~;”T¶:π«Ã3’j5zÅv/˛W⁄i¯>?ÔTèã{F√cû˙Ìƒ/pÑ+ˆVÇÙßÀ$◊l^${:Ω©X;i≥úè“ptˇãn&ª√´E«SñúGµ∆F´^ı¸àãh£5Â|jïeµ´Îπˇ∫∏‡õJG≤ŒÏ/â}ÓØúMƒ…Œı2=è˜&4˛"ãzÌ˘^^g_Q[€$V˚—Y°∑ﬁöf	∂—Ü.˙}~ïyõDf|6Öˆı£gsigTst2°itstTokensÅ°cvalYå0Çà	*ÜHÜ˜†Çy0Çu10	`ÜHe 0Åà*ÜHÜ˜	†yw0u
++Éø0010	`ÜHe  ÷Âaì} m)π∏C…BJ˝Ë~ÀM$+3tûü¢vfﬁû	 ö-≈r˛–FC20261205151509.135243Z0Ä	 √Özæ·a˝^†Çf0Çˆ0Ç^†a€F(2äåçJ∑ø˛`„l?q∑0	*ÜHÜ˜ 0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CA0260408174626Z370709174626Z0u10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Leaf0Ç¢0	*ÜHÜ˜ Çè 0ÇäÇÅ Í ≈≠î˝˝'ü«xßa ˇ)a*˚°àÕ_®¢óùâ/ãë»º∞ñê=UÇ¡ñé6j≠âiËê€,D2É®
+ÕwÂ5ËÓ®d[˛∏‡éùÁ °(√5›ß7È"˜	Móö¥Ñs¿.|©PG(†¥i∞á)zY˛5B˘ŸiRJ 7ÚhÃÒ-∑Çñ KF\=§Ü∏KEf8¢NM' ï∫uÃNájüt√ $_ƒ~\Æ˛ÛïÌ ëﬂ<ıÜõ*^÷–›…˙»M√…ÑZI,‰8s`R∏LÓ∆Û∑∂ÿ›j©Œ ∫]÷ƒ\5dÚ#S?bée]p+‘…k	ÅERËWÌZF]⁄]vú%yhÉQ§òÑuëròUˇÿ„Cb±Ìig'Aº≈èÚj+ÉIË·-4ª9ØgΩ¥ï»≤ΩEgÕràî_UK,≠ØÌ•Ù$Øw>ÉädQèëå9ñK∞=Æ˙ô°>å=æ6°.ıcµ £x0v0Uˇ0 0Uˇ¿0U%ˇ0
++0U§'TÇ¢äÄ{=≈ÜÕ?pŸ¬ÉôQx0U#0ÄÚ∞«T=#CÖ‹ s–rÄ=∏®0	*ÜHÜ˜ ÇÅ  ˚$OA¿¿ºò≤2 ç ôH5OƒFV~ß>?∂•#˘*H>‡QùE@x¡ªÉNìP…õ'ñhﬂMŒÚˆ“y´ÔÍ¡⁄?ıòYÊpÕâÙÓGã™ÀÏˇå~·FÿëÊú∏‰4Fˇa“x¯}89„RÌ_fËs¿ r;‰®´éÜ*£7!˘;ﬂ{\TÿL«j*KœCt`Äs£…—wØá©˝µ±Ñjnøà*Œö°ö´¢ûÇH7≈cQó€R|og…iB’œı˚≠^ãê‚‡y<.Éjû•Ë%AèÖÌ‰¡†:ç˛ùRPÔáﬁ·dÕU˘! ﬂ∂)Ôü'n—∫4F´J"OÁbw›E#›a-¬1)èƒπ~y´¥W‘¡Ïœ·\{eI∞ÎM´§«'@N¶¥µèœ|√¥Cßv”^0cÓ®Æ5(td´Z5„[/:>N
+a÷0MCõˇN.∆!π>:, W0ujédK¢–	—◊†g&Amg¯pv∏%&V˘ë&'√KI0Ç~0Çf†ç ∆≈≈⁄∞ºÒNï•Íº0	*ÜHÜ˜ 0x10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Root CA0 260408174626Z21260409174626Z0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CA0Ç¢0	*ÜHÜ˜ Çè 0ÇäÇÅ âº‘π‚»°æaªﬁ<df~ßæúm”©0&<Ù‡k 9ﬂï4Ì©¢eH€7Ü2ÉéÃ
+J†¿Û4l†¿òÕ+ü•ÙÀ|Ÿ&ﬁ~…M¢Ôc[ëÊˆY®“˙N˘Ÿ8+ZÕ`ZòÅò®◊S∆„÷.H¨CW	ÈîÚG˘lEä`∑˜Æ/^¢5NÖ8Öiü4ù–MÿC=Õ4m¸cì¸”pªJËvËjNfI†Ì¸¯æÔö∑®w¨Ô∑8Ãπ‘*3ƒv÷@wÀ˛«]-@”ﬁã<¿÷@AôÀî?,} kR¸û P∑	GE·#U˙±OoTòïÙ}∫¯h·"z‹äëCã∂.C±b†æ $é.Ôø§—MË∏?1œ&=≈ PÍÚŸ$ dÌ’sû.px™ﬁV<˘‘Ä¢Ë≠Øˆ˚®£\Àh´D€0wÚƒ4tkUm∆á˚Ú2<ûqE˜ÏP˚˛÷1&ª–ƒMa‚B€Ø√+n_+Ê‚∞Ôç\DÕ¿s}è¢ÈΩmÇº%eÑ0iÌ £{0y0Uˇ0ˇ 0Uˇ0U%0
++0UÚ∞«T=#CÖ‹ s–rÄ=∏®0U#0ÄX¬@†<Gv+®Ên®ëñéñ»∑Ÿ‰0	*ÜHÜ˜ Ç íÏ7\ﬁlÎd⁄Æ°	0rÆ‹rı;ºz=÷∆·/ˆÉ3}ËW@NLô™k‘ôŸã€k÷L¯ –Y3”°†8\#àD$˚á·ˆì'º°ÌL_g]ˇ5´1“Ï{‘@C7O¬Ñú∫d»∞¢~ö6¯·–Ç≥PC≤‡UΩÄî»YRNJtﬁ]«EXõ∑˙0™;‹Gº’.,π8c,yZ∑›U≠=BﬂàœÒh˛s ‘Z∑ﬁ$óë¿Ág˛‹¶
+Û•F≥QœçØ_„»∏@∆Ω„˘÷Kq–d]Âd¬K¿^w—=«[ûœ{˝îîÁKQ⁄˚dÙ´5îÒˆæ~+›≤ö=P›P√ñdém´sü(;w–óÌoEO±3._FÎÉ∂©aº◊ÇÆ¯Äo¬„i0Êm|:Dí+ò-Ø‹4¡æ•*HÁá»ﬁ8µ3 „ÑPpÒ≤KﬁçOˆë‹_Ö˙ÒÊ—◊ ßÓ¥üˆ!x)Å„pXwÜ§:KóÉFË⁄¬jv…©À!Eæe±†Ü.ÄºYKMõCm¥◊Ñ‡¸’»aêCéjù√Ò!<Ñ]˛;÷ÿ#9E_q˙2˝†ÄïDµO Â√t˝‚NárÜÙQáΩ‘µ+5lí§;kjù∫˝¿;úv¬’9I⁄„î>Pj◊L‚âaùÔÎœ≈√@npz80ÇÊ0ÇŒ†P;lâå$3,è˜Oé˚}ÇÏ0	*ÜHÜ˜ 0x10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Root CA0 260408174625Z21260409174625Z0x10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Root CA0Ç"0	*ÜHÜ˜ Ç 0Ç
+Ç ˆíÈ“∫≠û·¨u®Vÿ™±≥jí_ñyıí∑-$¯ø¿Ø`æ¡öÕyö‹lö˛6ö¡ò§?‰,ù∫••Ps≥
+¬˘ÛƒI/xΩ“ÏºÁ?Ùõ—Ú†a¢,â% Q˘%ú“∆/ÙâƒA˛&”m5ÕÏª5`@®ÖQæˆÓêòÒ*ÿùzkjŸ.ŸcÛÂ\)≈Ü"¡ähÕÎ8û©Pñ[#C˚8ˇB|;:°Q/%…H‹1ˇPrÓ|°wÕoÅaÛ?ønË“±¶6‰k2˚˛w®^õ\››1êLéeˇÅÀAŒ(1S CŒHn}÷d≥)‰¥.:∑TZrVWÛ®j}ÔÊa›e»H	Iô2t
+¢Ã›ì S¨#ΩÇÖ ±ÔæÌ°w Ó:F3¢ûÏØÈ1f¥fo≤âì†~ï!ŒA¯^éÈÕπ¿’3]x––'1œP0rs⁄j¬¿ìœ≠‹dáˆ˚Nàvı>Ôˇí,ôw.ˆ‹ò∂ù	:˝Ù	«è_ZÈ~H	+µäÉÚ[<,Øë¢ùA∑Rh—ø∞¿⁄O`ΩÓ)™Ìáçq\(åçà£%cEÿ¸{aèlFT;\…∞ÇØÉ»±#?ü[Ó¢◊Tµ*SÆªÖ€¶˙óûÏÑârÛz@…∂ÖXG[Ò$a9¢Lﬁÿ∆®"Úûø[L,À £f0d0Uˇ0ˇ0Uˇ0UX¬@†<Gv+®Ên®ëñéñ»∑Ÿ‰0U#0ÄX¬@†<Gv+®Ên®ëñéñ»∑Ÿ‰0	*ÜHÜ˜ Ç X¯ÅëòÚla˛»Ü÷[Ñ¶÷æ∏¶]]IÀ∏°)Õ-ù∏X˘Ñâ=<¯o’j¥*¢UígÅô^µT˚öFÄ„Q S¿¡àWﬁÔÇU~„Ù}Î&¸Éˇ!®¡¨ﬁ€ì´Õ–0v:ìùŒ™g9.Ätﬂm~v/ÈÍPAã8=lÂ‡>Ó/€dT6^æbE∂—!¥Ä<åÎ⁄ú÷J©’Te[k—X~¿IáÎÎK_í;î◊öÜˆ°YŒG8¨√∞td—¿R;°±{(k·ió¯(;'ˇÆ§û˜eÀ†ÙÍπΩîŒD‚ò±
+HhÓU©!•`è˛ ÷}—{Ü úÛ®x–∆⁄@.»Å\b®*¡˚VÁyéØÏÂ€”p˛FÃc®dÒ<ÈØ•dº^øÖ-∞Œ„π”§◊RªpãÜù˚.ø
+ˆ“U+#B+C\Ï°Ça?œqÌ∞˜óÈ‰À¬<¸¨w∑∂‹ ¡LÈâ≤≤/√~ídúµÑﬁÃñ˝â∞KµC}“È≠Ü˝Ÿ-üΩ Ó¿¥GV#|HëNgâ {b¡…^UÒˆ∆Q#WoÔáæ Fyæî±» (ùïäà&UfRÔŸK∫®ZÈ¬,≠ü√\BÛ°ı'dyqå
+Zû˝π˘Eyp·jµ7ñéX˝EøT%åÉ=Ÿ&3#–Xw¶∏1Çh0Çd0Åì0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CAa€F(2äåçJ∑ø˛`„l?q∑0	`ÜHe †Ç%0	*ÜHÜ˜	1*ÜHÜ˜	0/	*ÜHÜ˜	1" ¥øéK[¸Ú8:∏¿rJxs[%6Ã;ØeﬁßØ›0Å’*ÜHÜ˜	/1Å≈0Å¬0Åø0Åº ΩOπ≤êLÅ6gànÔA·m˛Ÿ"ùø[íJ–¢ƒ`F"z0Åó0§}0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CAa€F(2äåçJ∑ø˛`„l?q∑0	*ÜHÜ˜ ÇÄzìÕ•QI(⁄¡r£:P‘‡Œ!±]PﬁbfY≈Xìà≈v-…òòÖéYı◊‰+\··∑gmŒÅÔæ¬?ñ:„}§◊QÔ+Øà¶HÊÙ6ÿ@M"õf¬≈àÙ8Å{ËÑ´⁄Ù…G≤9>:W6Nà¯Ü% cr3ó&∆Y|ZÓä˙√–é=ª»]˚ø˝çıo?~<»Ëìñ‰¶¨ÄegçÄ±'ÔË_åvêíA(√Ö'a“;Xvíµ∂Ê„?ù'<UÓïÌÂøª«y∂dçÆˆi˙v•öt9ùllïÆ[ñ$)ò˝•I[;Xl≈û⁄('ayÉçıZ›F‡Ì€Ø"{éêPT≤…c[öTòì¿g$óQ}ëâY6–cBíTÖjê@FO„5«ÍÇˇ¢dn¯vaóBbAqr–*Í	Ö˚'¯Waaﬁ¿óÛ~´ãâ∑GË∏ò<«≥>'JFî`‹Ω«·:¢=ÍØƒA9zŸqã‘«bQ/%’Iàø≠erVals°hocspValsÅY◊0Ç”
+ †ÇÃ0Ç»	+0Çπ0Çµ0ÅÈ¢-“Ä3óç∂û¸∏5A“§:÷20261204172317Z0Åò0Åï0I0	+ ﬂÇ7S^Sÿ3±‡=$5ÒuÊ·
+9=G‹óèØà{MsÕÂÓ§•*•¸ÈpåÚÄ1ÓDdsÄ 20261204172317Z†20261211172316Z°"0 0	+020161206172317Z°#0!0	+0õû]>Ø˝Cü◊ h~oâ.0	*ÜHÜ˜ ÇÅ bHÍÁë2\œÕ?Ëö—ÒbY<∏ÚAfaí_ˆ≈vN"r¶>PæÙ¡Ü¿∑Ë‡R†µw
+a§+ë—{äçWY8<¸{í›>Å¿Wt’“’WGÏé¥
+N’–x®\À≈cÙ	OÇì÷FåõÇNÔÕCè-8òª˘do#Zfduıc´d·`òõgç¶~∞\mü«ˆÃ±NÃ}â÷ªv≥J/f`HRX,¶˙Fs≠ŒÚ‚”ûLN‚ÿ©Sr…)≤=êäˇ.‚˘ı÷⁄!∫»™‚≥•ïß'Ç—wÔöu’Zi.œ
+z˛}^ÿÁ&◊òóù¶_˙B3æc$sõÖsØı˜l£%⁄É*ÕÛ•Ójáó6€,ríêüD3”‘„›ˇjÕµ¬ΩwÅbíäïŸbÕ8é@©›hOS4Â„ª˙çm∆,Z·	©…û‚Ç>ázm%í´È ÉÑ†©íUH8IΩ˘âû/ªO“´c¬ﬂE1\í¨⁄Cvãí∏Ç/!Vmà[†Ç10Ç-0Ç)0Ç†S!22y[<W3◊;]0	*ÜHÜ˜ 0J1!0USSL.com C2PA ICA R1 202510U
+SSL Corporation10	UUS0261104111800Z271104111759Z0M10	UUS10U
+SSL Corp1+0)U"SSL.com C2PA ICA R1 OCSP Responder0Ç¢0	*ÜHÜ˜ Çè 0ÇäÇÅ ∫#è05p!"ﬁ-3•.h€ﬁXB´8;˛Õæ9÷åo¿ÆsXè•vÃqmÔL»/”†|lH)Aƒ§y«êæÖ∆ZztOÓ0[õ:í›ïCÊü¨›6çú ïàäÜ:Âœ£Jˆ8µíˆï[”rç`\F∞˘˘¥€,8’é  0QÂ¢ìã¯,êÒ{å’é`ÏHÏŒ£/≠¥àcgˇΩn*Ó´Dk–x•-y„˛£4 ‡îÚ/:jXf˚J◊›vù≤ﬁy‰™√à`6OqÂêÂZ/^•DïÒ§!fmSªÿv. ·‘a⁄™»¬∏ãL])[ÌVÉÈ;€≠}º!œX…‹<1pﬂqâä~æ>Ü^ﬁL›‹ÃÙÁÅ>Û»m˛ìrÆ‹Ú€Æ_√ q≤$Axﬂ?Q!¨Û≤<PÌ1ƒ≠(èÇf ø7#‹c÷|ËzÆgÌ∆π¯ã¨ÈîäXMπ)P—bXØ^ÜR ˚~åOC⁄Dípê~°øò„ £Åá0ÅÑ0Uˇ0 0U#0Ä9=G‹óèØà{MsÕÂÓ§•*0	+0 0U%0
++	0U-“Ä3óç∂û¸∏5A“§:÷0UˇÄ0	*ÜHÜ˜ Ç √ú‹U‰qú/ﬁz˛Aõ‘9†e8§–J=‡≤¶#{v(iOíênaΩˆœËÅÏ
+ˆép˛‹Ÿ7∂g	ÆcÒ¸í∫A"ZDi…4’Æ)[ÿ3ó®bb'R˘;6ï"cf√e+‰rf;=A»sòßØ{òejæX˚æN “_˘ßæˆT8“÷˝F•'üê“–âjp^ºYìÄZM;Háº3°Ô@~ˆÛäµ[ﬁ~Æ$75â§!—VÔp§Ï€‘<@ºC«√%Bç˜˙?·;;Dﬁõ1Xá#‰Ë”K£àóKÿ¶©ø/´N‹˛Gs	n)M# ÈIlK0äOÌ„ﬁFGÎ |Î“âÇÜ˙‹ D†T†Û–+â∞ﬂZ∞8Y`Ú@JÕ_œ¨’†¨Ms√¶Ïø°a#ﬂ9ækﬂTÓ…ÑÏAvôa÷®ù“['©PäÈ_Ò¡ï1≈˙|bˇÏÓ—Z	]ò÷+Qôßmô{~&”}?üÈ’∑©‡ iß‡*»$bï0j/dê—Ò4£©u
+Ò*Óî|v$˚npÃ€…È§ñ>Qßá?}„îe`K}∑Ïß÷Ωòö¥™¸GËx«éTı≤À˝9ìª4%À‘≈∂OÆ•)äHaâ∑PàˆxQ‘®5Œ1v¿•∞ìüÙ≠?≠R¯Ÿ\ó∏ÌLª&cpadY&t                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ˆY .~+ fL[‚ƒ‘“aVÕ´¿ı‹<∏√|≤¨†{!2vóÆ»éyêÓ’‰πr÷Wè‚—Xh·%ﬁ !F˛˛–aO˚B"ä±(√RÅÏ´-ÌJM¶wıolØbãÛ#RoÓ´F$nƒáíäxNi◊YYyVFC†Íp‰e
+RùüÍY
+Ä≠‹à6Ωï»ÅYíäËgÏcñ§c1û@s0©ãÁG$∫Íú5t «‚€.íot	2’„fŸo¥Fê¬.Ñ1@◊≠ˇbº‹†yfÍ≈@ÁﬁΩµhS—ÜÓÌ¶.Ö◊≤dõ¥1Tƒh»¥≥◊ç™›„Ã≠úh„2Àr0‚º—˙
+endstream
+endobj
+40 0 obj
+<< /AFRelationship /C2PA_Manifest /Desc (Content Credentials) /F (Content Credentials) /EF << /F 39 0 R >> /Subtype (application/c2pa) /Type /Filespec /UF (Content Credentials) >>
+endobj
+xref
+1 1
+0000075296 00001 n 
+39 2
+0000075431 00000 n 
+0000099828 00000 n 
+trailer
+<< /Size 41 /Root 1 1 R /Prev 74436 >>
+startxref
+100024
+%%EOF
