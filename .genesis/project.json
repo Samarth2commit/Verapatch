@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-07T15:09:32.680Z"
+    "updated_at": "2026-12-07T15:11:12.023Z"
   },
   "policy": {
     "ponytail": "full",
@@ -225,7 +225,8 @@
         "D06 added bounded context and a finding-matched replay proposal; a browser-discovered preflight issue was fixed and tested. D06 remains queued pending review.",
         "D07 browser flow was verified through replayed finding, context, explicit proposal and reload; checks and preview are not connected.",
         "D08 local-model adapter and two-attempt history were implemented; transport is stub-tested only and no live model result is claimed.",
-        "First live local-model call was rejected as invalid; output limit and reasoning settings were adjusted, and a second call is in progress."
+        "First live local-model call was rejected as invalid; output limit and reasoning settings were adjusted, and a second call is in progress.",
+        "A real local-model response produced a non-applicable diff and was safely rejected; replay remains available."
       ],
       "failures": [],
       "limitations": [
@@ -233,7 +234,7 @@
         "Earlier source-bound proof must be rerun after subsequent changes."
       ],
       "created_at": "2026-12-07T14:20:08.185Z",
-      "updated_at": "2026-12-07T15:09:32.386Z",
+      "updated_at": "2026-12-07T15:11:11.823Z",
       "base_manifest": {
         ".gitignore": "f5365cdf01a648277ebeb5f487dd35bc960fed7373ebceae85d5c903aaafaad2",
         "AGENTS.md": "3ea1806c822285fd13211af5ee4f002f9d12f6c321ce2064513fa3772dc31c5b",
@@ -1122,11 +1123,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-07T15:09:32.644Z",
+    "at": "2026-12-07T15:11:11.997Z",
     "revision": {
-      "commit": "3e4fcd1f6ddd8f88e65571f8524ad1c6e21c7d5e",
+      "commit": "6c2c62dad8251b75f944252b8c0a500c02f7d2d4",
       "dirty": true,
-      "source_hash": "f9f4198995e977f125c35e6bc70fc38d760955074ea86658689606507fca39eb"
+      "source_hash": "676c80aa9410a246bc2e7cca583eb5546154c3617200ac714fe0cc4714a79e05"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."

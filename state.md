@@ -60,8 +60,9 @@ Live actions and replayed evidence must always be distinguishable.
   installed `gemma4:12b` by default, with strict output/path checks and a
   two-attempt limit. Sixteen backend tests pass, including stubbed HTTP success,
   timeout, redirect and unsafe-diff cases. A live call returned an invalid
-  response and was rejected; a revised request is being tested. No live model
-  proposal has yet been accepted. The existing replay remains available.
+  response; a revised call produced a diff that did not apply cleanly. Both
+  were rejected, so no live model proposal has been accepted. The existing
+  replay remains available, and the UI offers an explicit local-model choice.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;

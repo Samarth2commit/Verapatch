@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, FileSearch, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { generateReplay, getFindings, prepareContext, replayExamples, type Finding, type Job } from '../api/client';
+import { generateProposal, getFindings, prepareContext, replayExamples, type Finding, type Job } from '../api/client';
 
 type ViewState =
   | { status: 'loading' }
@@ -18,6 +18,7 @@ export const FindingsPage = () => {
   const [actionError, setActionError] = useState('');
   const [job, setJob] = useState<Job | null>(null);
   const [jobBusy, setJobBusy] = useState(false);
+  const [generatingMode, setGeneratingMode] = useState<'local' | 'replay' | null>(null);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setView({ status: 'loading' });
@@ -63,16 +64,18 @@ export const FindingsPage = () => {
     }
   }
 
-  async function requestProposal() {
+  async function requestProposal(mode: 'local' | 'replay') {
     if (!job) return;
     setJobBusy(true);
+    setGeneratingMode(mode);
     setActionError('');
     try {
-      setJob(await generateReplay(job));
+      setJob(await generateProposal(job, mode));
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not generate the replay proposal.');
     } finally {
       setJobBusy(false);
+      setGeneratingMode(null);
     }
   }
 
@@ -183,22 +186,28 @@ export const FindingsPage = () => {
                             </div>
                           ))}
                         </div>
-                        {!job.candidate && (
+                        {job.attemptCount < 2 && (
                           <div>
-                            <button type="button" disabled={jobBusy} onClick={() => void requestProposal()} className="rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] disabled:opacity-50">
-                              {jobBusy ? 'Preparing proposal…' : 'Generate replay proposal'}
-                            </button>
-                            <p className="mt-2 text-xs leading-5 text-slate-500">Replay uses a saved example. The local model is not connected yet.</p>
+                            <div className="flex flex-wrap gap-2">
+                              <button type="button" disabled={jobBusy} onClick={() => void requestProposal('local')} className="rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] disabled:opacity-50">
+                                {generatingMode === 'local' ? 'Waiting for local model…' : job.candidate ? 'Try local model' : 'Generate with local model'}
+                              </button>
+                              <button type="button" disabled={jobBusy} onClick={() => void requestProposal('replay')} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                                {generatingMode === 'replay' ? 'Preparing replay…' : job.candidate ? 'Try replay again' : 'Generate replay proposal'}
+                              </button>
+                            </div>
+                            <p className="mt-2 text-xs leading-5 text-slate-500">The local model receives only the displayed sample context. Replay uses a saved example. Up to two explicit attempts are allowed.</p>
                           </div>
                         )}
                         {job.candidate && (
                           <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">2 · Proposed change</p>
-                              <span className="rounded bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">Replayed · not validated</span>
+                              <span className="rounded bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">{job.candidate.origin === 'model' ? 'Local model' : 'Replayed'} · not validated</span>
                             </div>
                             <h3 className="mt-3 font-semibold">{job.candidate.summary}</h3>
                             <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{job.candidate.rationale}</p>
+                            {job.candidate.actual_model && <p className="mt-2 text-xs text-slate-500">Model: {job.candidate.actual_model}</p>}
                             <pre className="mt-3 max-h-72 overflow-auto rounded bg-slate-950 p-3 text-xs leading-5 text-slate-100"><code>{job.candidate.unified_diff}</code></pre>
                             {job.candidate.limitations.map(note => <p key={note} className="mt-3 text-xs leading-5 text-slate-500">{note}</p>)}
                             <p className="mt-3 text-xs text-slate-500">Checks and PR preview are not connected yet.</p>

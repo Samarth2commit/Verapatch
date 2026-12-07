@@ -33,7 +33,8 @@ export type Job = {
   version: number;
   base_sha: string;
   context: { digest: string; files: { path: string; content: string; sha256: string }[] };
-  candidate: { origin: string; summary: string; rationale: string; limitations: string[]; unified_diff: string; diff_sha256: string } | null;
+  candidate: { origin: string; summary: string; rationale: string; limitations: string[]; unified_diff: string; diff_sha256: string; actual_model?: string | null } | null;
+  attemptCount: number;
 };
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -87,11 +88,13 @@ function parseJob(value: unknown): Job {
     candidate = {
       origin: item.origin, summary: item.summary, rationale: item.rationale,
       unified_diff: item.unified_diff, diff_sha256: item.diff_sha256, limitations: item.limitations,
+      actual_model: typeof item.actual_model === 'string' ? item.actual_model : null,
     };
   }
   return {
     id: value.id, finding_id: value.finding_id, state: value.state, version: value.version,
     base_sha: value.base_sha, context: { digest: value.context.digest, files }, candidate,
+    attemptCount: Math.max(Array.isArray(value.history) ? value.history.length : 0, candidate ? 1 : 0),
   };
 }
 
@@ -107,9 +110,9 @@ export async function prepareContext(finding: Finding): Promise<Job> {
   return getJob(result.job_id);
 }
 
-export async function generateReplay(job: Job): Promise<Job> {
-  return parseJob(await action(`/jobs/${encodeURIComponent(job.id)}/actions/generate`, `proposal-${job.id}`, {
-    mode: 'replay', expected_version: job.version, context_digest: job.context.digest,
+export async function generateProposal(job: Job, mode: 'local' | 'replay'): Promise<Job> {
+  return parseJob(await action(`/jobs/${encodeURIComponent(job.id)}/actions/generate`, `proposal-${job.id}-${job.version}-${mode}`, {
+    mode, expected_version: job.version, context_digest: job.context.digest,
   }));
 }
 
