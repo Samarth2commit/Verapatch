@@ -104,6 +104,22 @@ class Store:
                     review_id TEXT NOT NULL REFERENCES preview_reviews(id),
                     response_json TEXT
                 );
+                CREATE TABLE IF NOT EXISTS candidate_builds (
+                    id TEXT PRIMARY KEY,
+                    job_id TEXT NOT NULL REFERENCES jobs(id),
+                    diff_digest TEXT NOT NULL,
+                    base_sha TEXT NOT NULL,
+                    candidate_sha TEXT NOT NULL,
+                    tree_sha TEXT NOT NULL,
+                    relative_directory TEXT NOT NULL,
+                    UNIQUE(job_id, diff_digest)
+                );
+                CREATE TABLE IF NOT EXISTS candidate_requests (
+                    request_key TEXT PRIMARY KEY,
+                    request_digest TEXT NOT NULL,
+                    job_id TEXT NOT NULL REFERENCES jobs(id),
+                    response_json TEXT
+                );
                 """
             )
             columns = {row[1] for row in db.execute("PRAGMA table_info(findings)")}
@@ -262,6 +278,10 @@ class Store:
         result["context"] = json.loads(result.pop("context_json"))
         candidate = result.pop("candidate_json")
         result["candidate"] = json.loads(candidate) if candidate else None
+        if result["candidate"] and not result["candidate"].get("id"):
+            result["candidate"]["id"] = hashlib.sha256(
+                (job_id + ":" + result["candidate"]["diff_sha256"]).encode()
+            ).hexdigest()[:24]
         result["history"] = [json.loads(item["candidate_json"]) for item in db.execute(
             "SELECT candidate_json FROM candidate_attempts WHERE job_id = ? ORDER BY attempt_number", (job_id,)
         ).fetchall()]
@@ -348,6 +368,11 @@ class Store:
         preview = json.loads(row["snapshot_json"])
         preview["id"] = row["id"]
         preview["created_at"] = row["created_at"]
+        build = db.execute(
+            "SELECT candidate_sha FROM candidate_builds WHERE job_id = ? AND diff_digest = ?", (job_id, digest)
+        ).fetchone()
+        if build:
+            preview["candidate_sha"] = build["candidate_sha"]
         preview["reviews"] = [dict(item) for item in db.execute(
             "SELECT id, decision, comment, created_at FROM preview_reviews WHERE preview_id = ? ORDER BY rowid", (row["id"],)
         ).fetchall()]
@@ -414,3 +439,64 @@ class Store:
             snapshot = self._preview_from_db(db, job["id"], digest)
             db.execute("INSERT INTO review_requests VALUES (?, ?, ?, ?)", (key, request_digest, review_id, json.dumps(snapshot)))
             return snapshot
+
+    @staticmethod
+    def _candidate_digest(job_id: str, version: int, candidate_id: str, diff_digest: str) -> str:
+        return hashlib.sha256(json.dumps([job_id, version, candidate_id, diff_digest]).encode()).hexdigest()
+
+    def begin_candidate(self, job: dict, version: int, candidate_id: str, diff_digest: str, key: str) -> dict | None:
+        request_digest = self._candidate_digest(job["id"], version, candidate_id, diff_digest)
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            prior = db.execute("SELECT request_digest, response_json FROM candidate_requests WHERE request_key = ?", (key,)).fetchone()
+            if prior:
+                if prior["request_digest"] != request_digest:
+                    raise ValueError("Idempotency key was already used for a different candidate")
+                if prior["response_json"]:
+                    return json.loads(prior["response_json"])
+                raise ValueError("Candidate preparation is still running or was interrupted")
+            current = self._job_from_db(db, job["id"])
+            candidate = current and current["candidate"]
+            if not current or current["version"] != version or not candidate or candidate["id"] != candidate_id or candidate["diff_sha256"] != diff_digest:
+                raise ValueError("The proposal changed; confirm the current candidate")
+            existing = db.execute(
+                "SELECT id, base_sha, candidate_sha, tree_sha, diff_digest FROM candidate_builds WHERE job_id = ? AND diff_digest = ?",
+                (job["id"], diff_digest),
+            ).fetchone()
+            if existing:
+                result = {**dict(existing), "status": "PREPARED", "notice": "Candidate prepared; no validation has run."}
+                db.execute("INSERT INTO candidate_requests VALUES (?, ?, ?, ?)", (key, request_digest, job["id"], json.dumps(result)))
+                return result
+            if db.execute("SELECT 1 FROM candidate_requests WHERE job_id = ? AND response_json IS NULL", (job["id"],)).fetchone():
+                raise ValueError("Another candidate preparation is running or was interrupted")
+            db.execute("INSERT INTO candidate_requests (request_key, request_digest, job_id) VALUES (?, ?, ?)", (key, request_digest, job["id"]))
+            return None
+
+    def finish_candidate(self, job: dict, version: int, candidate_id: str, diff_digest: str, key: str, build: dict) -> dict:
+        request_digest = self._candidate_digest(job["id"], version, candidate_id, diff_digest)
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            reserved = db.execute("SELECT request_digest, response_json FROM candidate_requests WHERE request_key = ?", (key,)).fetchone()
+            current = self._job_from_db(db, job["id"])
+            candidate = current and current["candidate"]
+            if not reserved or reserved["request_digest"] != request_digest or reserved["response_json"]:
+                raise ValueError("Candidate request is not reserved")
+            if not current or current["version"] != version or not candidate or candidate["id"] != candidate_id or candidate["diff_sha256"] != diff_digest:
+                raise ValueError("The proposal changed during candidate preparation")
+            build_id = str(uuid.uuid4())
+            db.execute("INSERT INTO candidate_builds VALUES (?, ?, ?, ?, ?, ?, ?)", (
+                build_id, job["id"], diff_digest, build["base_sha"], build["candidate_sha"], build["tree_sha"], build["relative_directory"],
+            ))
+            result = {"id": build_id, "base_sha": build["base_sha"], "candidate_sha": build["candidate_sha"], "tree_sha": build["tree_sha"], "diff_digest": diff_digest, "status": "PREPARED", "notice": "Candidate prepared; no validation has run."}
+            db.execute("UPDATE candidate_requests SET response_json = ? WHERE request_key = ?", (json.dumps(result), key))
+            return result
+
+    def cancel_candidate(self, job_id: str, version: int, candidate_id: str, diff_digest: str, key: str) -> None:
+        digest = self._candidate_digest(job_id, version, candidate_id, diff_digest)
+        with self.connect() as db:
+            db.execute("DELETE FROM candidate_requests WHERE request_key = ? AND request_digest = ? AND response_json IS NULL", (key, digest))
+
+    def candidate_build(self, job_id: str, digest: str) -> dict | None:
+        with self.connect() as db:
+            row = db.execute("SELECT id, base_sha, candidate_sha, tree_sha, diff_digest FROM candidate_builds WHERE job_id = ? AND diff_digest = ?", (job_id, digest)).fetchone()
+            return {**dict(row), "status": "PREPARED", "notice": "Candidate prepared; no validation has run."} if row else None

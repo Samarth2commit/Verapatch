@@ -1,7 +1,9 @@
 """Local-only API: honest overview and CSRF-protected sample refresh."""
 
+import hashlib
 from pathlib import Path
 import secrets
+import shutil
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -10,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.app.candidates import prepare_candidate
 from backend.app.local_model import ModelUnavailable, generate_local
 from backend.app.proposals import ProposalBlocked, context_for, replay_proposal
 from backend.app.sample import SampleUnavailable, inspect_sample
@@ -52,6 +55,10 @@ class ReviewRequest(PreviewRequest):
     preview_id: str
     decision: Literal["LOCAL_ACKNOWLEDGED", "LOCAL_REJECTED", "LOCAL_CHANGES_REQUESTED"]
     comment: str = Field(default="", max_length=1_000)
+
+
+class CandidateRequest(PreviewRequest):
+    candidate_id: str
 
 
 def create_app(project_root: Path = ROOT) -> FastAPI:
@@ -222,6 +229,50 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
         finally:
             if reserved:
                 store.cancel_generation(job_id, body.expected_version, body.context_digest, origin, idempotency_key)
+
+    @app.post("/api/jobs/{job_id}/actions/prepare-candidate")
+    def create_candidate(job_id: str, body: CandidateRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
+        if not idempotency_key.strip() or len(idempotency_key) > 120:
+            raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
+        job = store.job(job_id, current_project())
+        if not job or not job["candidate"]:
+            raise HTTPException(status_code=404, detail="No proposal is available for this job.")
+        candidate = job["candidate"]
+        actual_digest = hashlib.sha256(candidate["unified_diff"].encode()).hexdigest()
+        if actual_digest != body.diff_digest:
+            raise HTTPException(status_code=409, detail="The proposal digest changed; review it again.")
+        reserved = False
+        build = None
+        try:
+            previous = store.begin_candidate(job, body.expected_version, body.candidate_id, body.diff_digest, idempotency_key)
+            if previous:
+                return previous
+            reserved = True
+            build = prepare_candidate(root, job["base_sha"], candidate["unified_diff"])
+            result = store.finish_candidate(job, body.expected_version, body.candidate_id, body.diff_digest, idempotency_key, build)
+            build = None
+            return result
+        except ProposalBlocked as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        finally:
+            if build:
+                candidate_path = root / build["relative_directory"]
+                if candidate_path.parent == root / ".demo/candidates" and not candidate_path.is_symlink():
+                    shutil.rmtree(candidate_path, ignore_errors=True)
+            if reserved:
+                store.cancel_candidate(job_id, body.expected_version, body.candidate_id, body.diff_digest, idempotency_key)
+
+    @app.get("/api/jobs/{job_id}/candidate")
+    def get_candidate(job_id: str):
+        job = store.job(job_id, current_project())
+        if not job or not job["candidate"]:
+            raise HTTPException(status_code=404, detail="No candidate is available for this job.")
+        result = store.candidate_build(job_id, job["candidate"]["diff_sha256"])
+        if not result:
+            raise HTTPException(status_code=404, detail="The current proposal has not been prepared.")
+        return result
 
     @app.post("/api/jobs/{job_id}/pr-preview")
     def create_preview(job_id: str, body: PreviewRequest, idempotency_key: str = Header(alias="Idempotency-Key")):

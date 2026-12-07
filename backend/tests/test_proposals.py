@@ -146,6 +146,35 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(direct.json()["detail"], "REAL_PR_DISABLED")
         self.assertEqual(self.source.read_bytes(), self.original)
 
+    def test_confirmed_candidate_is_a_disposable_commit_without_host_execution(self):
+        job_id = self.create_job()
+        job = self.client.get("/api/jobs/" + job_id).json()
+        generated = self.client.post(
+            f"/api/jobs/{job_id}/actions/generate",
+            headers={**self.headers, "Idempotency-Key": "generate-candidate"},
+            json={"mode": "replay", "expected_version": job["version"], "context_digest": job["context"]["digest"]},
+        ).json()
+        body = {
+            "expected_version": generated["version"], "candidate_id": generated["candidate"]["id"],
+            "diff_digest": generated["candidate"]["diff_sha256"],
+        }
+        url = f"/api/jobs/{job_id}/actions/prepare-candidate"
+        headers = {**self.headers, "Idempotency-Key": "prepare-candidate"}
+        self.assertEqual(self.client.post(url, headers=headers, json={**body, "diff_digest": "wrong"}).status_code, 409)
+        self.assertEqual(self.client.post(url, headers=headers, json={**body, "candidate_id": "wrong"}).status_code, 409)
+        prepared = self.client.post(url, headers=headers, json=body)
+        self.assertEqual(prepared.status_code, 200)
+        self.assertEqual(prepared.json()["status"], "PREPARED")
+        self.assertEqual(prepared.json()["base_sha"], self.sample["base_sha"])
+        self.assertNotEqual(prepared.json()["candidate_sha"], self.sample["base_sha"])
+        self.assertEqual(self.client.post(url, headers=headers, json=body).json(), prepared.json())
+        self.assertEqual(self.client.get(f"/api/jobs/{job_id}/candidate").json(), prepared.json())
+        copies = list((self.root / ".demo/candidates").glob("candidate-*"))
+        self.assertEqual(len(copies), 1)
+        self.assertIn('(username,)', (copies[0] / "src/search.py").read_text())
+        self.assertEqual(self.source.read_bytes(), self.original)
+        self.assertEqual(self.client.post(f"/api/jobs/{job_id}/provider-pr", headers=self.headers).status_code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()

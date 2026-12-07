@@ -26,6 +26,11 @@ runner exists. Local acknowledgements, rejections and change requests are
 stored against the exact proposal; they are not provider reviews. The provider
 PR endpoint is hard-disabled and makes no external writes.
 
+After an explicit confirmation of proposal ID, version and diff digest, the
+backend can prepare a real candidate commit in an owned `.demo/candidates/`
+copy. It never executes that code on the host. Preparation alone is not a
+validation result, and a candidate commit cannot authorize a provider PR.
+
 Run the API tests from the root with:
 
 ```sh
