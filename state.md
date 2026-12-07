@@ -37,9 +37,13 @@ Live actions and replayed evidence must always be distinguishable.
   tests passed. A user-started backend returned the correct sample and empty
   findings count in a browser; startup instructions are in `backend/README.md`.
 - D03 implementation: the frontend overview uses the local API and hides the
-  old mock routes; finding details and scanning remain unavailable. Its build
-  passed. Browser verification is pending a user-started frontend server. The
-  session itself cannot bind a server port.
+  old mock routes; its build and browser navigation passed using user-started
+  servers. The session itself cannot bind a server port.
+- D04 implementation: the backend can explicitly replay two clearly synthetic
+  Semgrep/Trivy-shaped examples, persist distinct findings and deduplicate
+  requests. The Trivy example has no reported fixed version. Eight backend
+  tests pass; this is not a live scanner execution. D04 remains queued in
+  Genesis and requires its review/gates. Restart the backend to load this code.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
@@ -50,8 +54,8 @@ Live actions and replayed evidence must always be distinguishable.
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Review D01's sample reset and isolation assumptions, verify D02/D03, then
-   continue D04 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
+3. Review D01's sample reset and isolation assumptions, verify D02–D04, then
+   continue D05 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
    approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
    Push the branch to the fork when the authorized connection is available.

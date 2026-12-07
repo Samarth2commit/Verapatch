@@ -2,19 +2,35 @@
 
 from pathlib import Path
 import secrets
+from typing import Literal
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from backend.app.sample import SampleUnavailable, inspect_sample
+from backend.app.scanners import InvalidReport, load_replay
 from backend.app.store import Store
 
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173"}
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+class ReplayRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: Literal["replay"]
+    scanners: list[Literal["semgrep", "trivy"]]
+
+    @field_validator("scanners")
+    @classmethod
+    def unique_scanners(cls, value):
+        if not value or len(value) != len(set(value)):
+            raise ValueError("Choose one or both distinct scanners")
+        return value
 
 
 def create_app(project_root: Path = ROOT) -> FastAPI:
@@ -27,6 +43,15 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
     csrf_token = secrets.token_urlsafe(32)
     app = FastAPI(title="VeraPatch local demo", docs_url=None, redoc_url=None)
     app.state.store = store
+
+    def current_project() -> dict[str, str]:
+        try:
+            observed = inspect_sample(root)
+        except SampleUnavailable as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        if store.project() != observed:
+            raise HTTPException(status_code=409, detail="Refresh the sample before continuing.")
+        return observed
 
     @app.middleware("http")
     async def local_request_guard(request: Request, call_next):
@@ -76,7 +101,7 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
             "mode": "local_demo",
             "project": project,
             "counts": {"open_findings": store.open_findings(project)},
-            "message": "No scan has been started from this API yet.",
+            "message": "Stored replay examples are synthetic and are not live scanner results.",
         }
 
     @app.post("/api/project/refresh")
@@ -87,6 +112,38 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
             return JSONResponse({"detail": str(exc)}, status_code=409)
         store.sync_project(project)
         return {"project": project}
+
+    @app.post("/api/projects/controlled-sample/scans", status_code=202)
+    def replay_scans(body: ReplayRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
+        if not idempotency_key.strip() or len(idempotency_key) > 120:
+            raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
+        project = current_project()
+        try:
+            reports = [(name, *load_replay(name)) for name in body.scanners]
+            scan_ids = store.save_replays(project, reports, idempotency_key)
+        except InvalidReport as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"scan_run_ids": scan_ids, "origin": "replay", "notice": "Synthetic examples, not a live scan."}
+
+    @app.get("/api/scans/{scan_id}")
+    def scan_detail(scan_id: str):
+        scan = store.scan(scan_id, current_project())
+        if not scan:
+            raise HTTPException(status_code=404, detail="Scan not found for this sample revision.")
+        return scan
+
+    @app.get("/api/findings")
+    def findings():
+        return {"findings": store.list_findings(current_project())}
+
+    @app.get("/api/findings/{finding_id}")
+    def finding_detail(finding_id: str):
+        matches = [item for item in store.list_findings(current_project()) if item["id"] == finding_id]
+        if not matches:
+            raise HTTPException(status_code=404, detail="Finding not found for this sample revision.")
+        return matches[0]
 
     return app
 

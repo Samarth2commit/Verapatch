@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 import tempfile
 import unittest
@@ -38,11 +39,12 @@ class DemoApiTests(unittest.TestCase):
         initial = self.client.get("/api/overview").json()
         self.assertEqual(initial["project"]["base_sha"], sample["base_sha"])
         self.assertEqual(initial["counts"]["open_findings"], 0)
-        with sqlite3.connect(self.root / ".demo/verapatch.sqlite3") as db:
-            db.execute(
-                "INSERT INTO findings VALUES (?, ?, ?, ?, ?)",
-                ("test-only", "controlled-sample", sample["base_sha"], "open", "replay"),
-            )
+        with closing(sqlite3.connect(self.root / ".demo/verapatch.sqlite3")) as db:
+            with db:
+                db.execute(
+                    "INSERT INTO findings (id, project_id, base_sha, state, origin) VALUES (?, ?, ?, ?, ?)",
+                    ("test-only", "controlled-sample", sample["base_sha"], "open", "replay"),
+                )
         second_client = TestClient(create_app(self.root), headers={"host": "127.0.0.1:8000"})
         self.addCleanup(second_client.close)
         after = second_client.get("/api/overview").json()

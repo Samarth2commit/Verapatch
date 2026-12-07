@@ -9,10 +9,12 @@ python3 -m venv .venv
 .venv/bin/python -m backend
 ```
 
-The launcher binds only to `127.0.0.1:8000`. The initial API provides a local
-session token, sample identity and real counts from SQLite. It does not scan,
-call a model, validate a patch, or create a PR. A browser on the configured
-Vite origins must include the session token with state-changing requests.
+The launcher binds only to `127.0.0.1:8000`. The API provides a local session
+token, sample identity and real counts from SQLite. The replay endpoint accepts
+only an explicit request for the bundled **synthetic** Semgrep/Trivy examples;
+it does not run scanners. It also does not call a model, validate a patch, or
+create a PR. A browser on the configured Vite origins must include the session
+token and an idempotency key with replay requests.
 
 Run the API tests from the root with:
 
