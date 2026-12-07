@@ -26,8 +26,91 @@ export type Finding = {
   dependency: { package: string; installed_version: string; fixed_version: string | null } | null;
 };
 
+export type Job = {
+  id: string;
+  finding_id: string;
+  state: string;
+  version: number;
+  base_sha: string;
+  context: { digest: string; files: { path: string; content: string; sha256: string }[] };
+  candidate: { origin: string; summary: string; rationale: string; limitations: string[]; unified_diff: string; diff_sha256: string } | null;
+};
+
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+async function sessionToken(): Promise<string> {
+  const response = await fetch(`${API_URL}/session`);
+  if (!response.ok) throw new Error('Could not start a local session.');
+  const body: unknown = await response.json();
+  if (!record(body) || typeof body.csrf_token !== 'string') throw new Error('The local session was invalid.');
+  return body.csrf_token;
+}
+
+async function action(path: string, key: string, body?: object): Promise<unknown> {
+  const token = await sessionToken();
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token, 'Idempotency-Key': key },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const result: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(record(result) && typeof result.detail === 'string' ? result.detail : 'The local action failed.');
+  }
+  return result;
+}
+
+function parseJob(value: unknown): Job {
+  if (!record(value) || !record(value.context) || !Array.isArray(value.context.files) ||
+      typeof value.id !== 'string' || typeof value.finding_id !== 'string' ||
+      typeof value.state !== 'string' || typeof value.version !== 'number' ||
+      typeof value.base_sha !== 'string' || typeof value.context.digest !== 'string') {
+    throw new Error('The job response was invalid.');
+  }
+  const files = value.context.files.map((file: unknown) => {
+    if (!record(file) || typeof file.path !== 'string' || typeof file.content !== 'string' || typeof file.sha256 !== 'string') {
+      throw new Error('The context response was invalid.');
+    }
+    return { path: file.path, content: file.content, sha256: file.sha256 };
+  });
+  let candidate: Job['candidate'] = null;
+  if (value.candidate !== null) {
+    const item = value.candidate;
+    if (!record(item) || typeof item.origin !== 'string' || typeof item.summary !== 'string' ||
+        typeof item.rationale !== 'string' || typeof item.unified_diff !== 'string' ||
+        typeof item.diff_sha256 !== 'string' || !Array.isArray(item.limitations) ||
+        !item.limitations.every((entry: unknown) => typeof entry === 'string')) {
+      throw new Error('The proposal response was invalid.');
+    }
+    candidate = {
+      origin: item.origin, summary: item.summary, rationale: item.rationale,
+      unified_diff: item.unified_diff, diff_sha256: item.diff_sha256, limitations: item.limitations,
+    };
+  }
+  return {
+    id: value.id, finding_id: value.finding_id, state: value.state, version: value.version,
+    base_sha: value.base_sha, context: { digest: value.context.digest, files }, candidate,
+  };
+}
+
+async function getJob(id: string): Promise<Job> {
+  const response = await fetch(`${API_URL}/jobs/${encodeURIComponent(id)}`);
+  if (!response.ok) throw new Error('Could not load the remediation job.');
+  return parseJob(await response.json());
+}
+
+export async function prepareContext(finding: Finding): Promise<Job> {
+  const result = await action(`/findings/${encodeURIComponent(finding.id)}/jobs`, `job-${finding.id}`);
+  if (!record(result) || typeof result.job_id !== 'string') throw new Error('The job response was invalid.');
+  return getJob(result.job_id);
+}
+
+export async function generateReplay(job: Job): Promise<Job> {
+  return parseJob(await action(`/jobs/${encodeURIComponent(job.id)}/actions/generate`, `proposal-${job.id}`, {
+    mode: 'replay', expected_version: job.version, context_digest: job.context.digest,
+  }));
 }
 
 export async function getOverview(signal?: AbortSignal): Promise<Overview> {
@@ -60,15 +143,10 @@ export async function getOverview(signal?: AbortSignal): Promise<Overview> {
 }
 
 export async function refreshSample(): Promise<void> {
-  const session = await fetch(`${API_URL}/session`);
-  if (!session.ok) throw new Error('Could not start a local session.');
-  const body: unknown = await session.json();
-  if (!record(body) || typeof body.csrf_token !== 'string') {
-    throw new Error('The local API returned an invalid session.');
-  }
+  const token = await sessionToken();
   const response = await fetch(`${API_URL}/project/refresh`, {
     method: 'POST',
-    headers: { 'X-CSRF-Token': body.csrf_token },
+    headers: { 'X-CSRF-Token': token },
   });
   if (!response.ok) {
     const detail: unknown = await response.json().catch(() => null);
@@ -114,20 +192,5 @@ export async function getFindings(signal?: AbortSignal): Promise<Finding[]> {
 }
 
 export async function replayExamples(): Promise<void> {
-  const session = await fetch(`${API_URL}/session`);
-  if (!session.ok) throw new Error('Could not start a local session.');
-  const body: unknown = await session.json();
-  if (!record(body) || typeof body.csrf_token !== 'string') throw new Error('The local session was invalid.');
-  const response = await fetch(`${API_URL}/projects/controlled-sample/scans`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json', 'X-CSRF-Token': body.csrf_token,
-      'Idempotency-Key': crypto.randomUUID(),
-    },
-    body: JSON.stringify({ mode: 'replay', scanners: ['semgrep', 'trivy'] }),
-  });
-  if (!response.ok) {
-    const error: unknown = await response.json().catch(() => null);
-    throw new Error(record(error) && typeof error.detail === 'string' ? error.detail : 'Could not load synthetic examples.');
-  }
+  await action('/projects/controlled-sample/scans', crypto.randomUUID(), { mode: 'replay', scanners: ['semgrep', 'trivy'] });
 }

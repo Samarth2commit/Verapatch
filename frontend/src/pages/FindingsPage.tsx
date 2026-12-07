@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, FileSearch, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getFindings, replayExamples, type Finding } from '../api/client';
+import { generateReplay, getFindings, prepareContext, replayExamples, type Finding, type Job } from '../api/client';
 
 type ViewState =
   | { status: 'loading' }
@@ -16,6 +16,8 @@ export const FindingsPage = () => {
   const [scanner, setScanner] = useState<'all' | 'semgrep' | 'trivy'>('all');
   const [replaying, setReplaying] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [job, setJob] = useState<Job | null>(null);
+  const [jobBusy, setJobBusy] = useState(false);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setView({ status: 'loading' });
@@ -49,6 +51,31 @@ export const FindingsPage = () => {
     }
   }
 
+  async function reviewContext(finding: Finding) {
+    setJobBusy(true);
+    setActionError('');
+    try {
+      setJob(await prepareContext(finding));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not prepare context.');
+    } finally {
+      setJobBusy(false);
+    }
+  }
+
+  async function requestProposal() {
+    if (!job) return;
+    setJobBusy(true);
+    setActionError('');
+    try {
+      setJob(await generateReplay(job));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not generate the replay proposal.');
+    } finally {
+      setJobBusy(false);
+    }
+  }
+
   const findings = view.status === 'ready' ? view.findings : [];
   const visible = scanner === 'all' ? findings : findings.filter(item => item.scanner === scanner);
   const detail = findings.find(item => item.id === selected);
@@ -61,7 +88,7 @@ export const FindingsPage = () => {
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Findings</h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Inspect evidence for the controlled sample.</p>
         </div>
-        <button type="button" onClick={() => void loadExamples()} disabled={replaying} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50">
+        <button type="button" onClick={() => void loadExamples()} disabled={replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50">
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           {replaying ? 'Loading examples…' : 'Load synthetic examples'}
         </button>
@@ -101,7 +128,7 @@ export const FindingsPage = () => {
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {visible.map(item => (
                   <li key={item.id}>
-                    <button type="button" onClick={() => setSelected(item.id)} aria-pressed={item.id === selected} className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-teal-700 ${item.id === selected ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
+                    <button type="button" disabled={jobBusy} onClick={() => { setSelected(item.id); setJob(null); setActionError(''); }} aria-pressed={item.id === selected} className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-teal-700 ${item.id === selected ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{item.description}</span>
                         <span className="mt-1 block truncate text-xs text-slate-500">{item.location.path} · {item.rule_id}</span>
@@ -137,6 +164,50 @@ export const FindingsPage = () => {
                   )}
                 </dl>
                 <p className="mt-6 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800">This is a synthetic example, not a scanner result or a verified vulnerability.</p>
+                {detail.scanner === 'semgrep' && (
+                  <div className="mt-5 space-y-4">
+                    {!job && (
+                      <button type="button" disabled={jobBusy} onClick={() => void reviewContext(detail)} className="rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] disabled:opacity-50">
+                        {jobBusy ? 'Preparing…' : 'Review context'}
+                      </button>
+                    )}
+                    {job && (
+                      <>
+                        <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">1 · Context</p>
+                          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Review the selected sample file before requesting a proposal.</p>
+                          {job.context.files.map(file => (
+                            <div key={file.path} className="mt-3">
+                              <p className="break-all font-mono text-xs font-semibold">{file.path}</p>
+                              <pre className="mt-2 max-h-52 overflow-auto rounded bg-slate-50 p-3 text-xs leading-5 text-slate-700 dark:bg-slate-900 dark:text-slate-300"><code>{file.content}</code></pre>
+                            </div>
+                          ))}
+                        </div>
+                        {!job.candidate && (
+                          <div>
+                            <button type="button" disabled={jobBusy} onClick={() => void requestProposal()} className="rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] disabled:opacity-50">
+                              {jobBusy ? 'Preparing proposal…' : 'Generate replay proposal'}
+                            </button>
+                            <p className="mt-2 text-xs leading-5 text-slate-500">Replay uses a saved example. The local model is not connected yet.</p>
+                          </div>
+                        )}
+                        {job.candidate && (
+                          <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">2 · Proposed change</p>
+                              <span className="rounded bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">Replayed · not validated</span>
+                            </div>
+                            <h3 className="mt-3 font-semibold">{job.candidate.summary}</h3>
+                            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{job.candidate.rationale}</p>
+                            <pre className="mt-3 max-h-72 overflow-auto rounded bg-slate-950 p-3 text-xs leading-5 text-slate-100"><code>{job.candidate.unified_diff}</code></pre>
+                            {job.candidate.limitations.map(note => <p key={note} className="mt-3 text-xs leading-5 text-slate-500">{note}</p>)}
+                            <p className="mt-3 text-xs text-slate-500">Checks and PR preview are not connected yet.</p>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
               </>
             ) : (
               <div className="py-10 text-center text-sm text-slate-500">

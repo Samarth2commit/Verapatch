@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-07T14:54:36.417Z"
+    "updated_at": "2026-12-07T14:58:30.409Z"
   },
   "policy": {
     "ponytail": "full",
@@ -222,7 +222,8 @@
         "D03 overview implementation uses the local API; D02 and D03 remain queued and require verification/review.",
         "D04 replay intake was implemented and tested; all reports are synthetic, not live scanner evidence, and D04 remains queued pending review.",
         "D05 finding list and details were implemented against explicitly synthetic replay data; browser verification awaits backend restart.",
-        "D06 added bounded context and a finding-matched replay proposal; a browser-discovered preflight issue was fixed and tested. D06 remains queued pending review."
+        "D06 added bounded context and a finding-matched replay proposal; a browser-discovered preflight issue was fixed and tested. D06 remains queued pending review.",
+        "D07 browser flow was verified through replayed finding, context, explicit proposal and reload; checks and preview are not connected."
       ],
       "failures": [],
       "limitations": [
@@ -230,7 +231,7 @@
         "Earlier source-bound proof must be rerun after subsequent changes."
       ],
       "created_at": "2026-12-07T14:20:08.185Z",
-      "updated_at": "2026-12-07T14:54:36.231Z",
+      "updated_at": "2026-12-07T14:58:30.206Z",
       "base_manifest": {
         ".gitignore": "f5365cdf01a648277ebeb5f487dd35bc960fed7373ebceae85d5c903aaafaad2",
         "AGENTS.md": "3ea1806c822285fd13211af5ee4f002f9d12f6c321ce2064513fa3772dc31c5b",
@@ -1119,11 +1120,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-07T14:54:36.393Z",
+    "at": "2026-12-07T14:58:30.379Z",
     "revision": {
-      "commit": "e74d4629c931241c29d5cbf71a1ae054d7336de0",
+      "commit": "dc359ddf256a55fee73a0f25637b4d3b98db4bae",
       "dirty": true,
-      "source_hash": "fe24f03c6cea6b7a00cb4e7a8ae67a6e914db74b5531d6a6314e3197e0587a24"
+      "source_hash": "314ed053f248cec7d7748cf09bcdd92a506d48325fdf1bd3ebe7065923cac390"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."
