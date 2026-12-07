@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-07T15:22:23.138Z"
+    "updated_at": "2026-12-07T15:24:50.187Z"
   },
   "policy": {
     "ponytail": "full",
@@ -229,7 +229,8 @@
         "A real local-model response produced a non-applicable diff and was safely rejected; replay remains available.",
         "D12 partial preview and local review API implemented; all checks unavailable and provider PR creation hard-disabled.",
         "D13 blocked preview UI verified in browser; local review persistence was tested only in an isolated test database.",
-        "D09 candidate admission implemented and tested in a disposable copy; no candidate code ran on the host and validation remains unavailable."
+        "D09 candidate admission implemented and tested in a disposable copy; no candidate code ran on the host and validation remains unavailable.",
+        "D09 frontend confirmation created a disposable candidate commit in browser; checks remain unavailable."
       ],
       "failures": [],
       "limitations": [
@@ -237,7 +238,7 @@
         "Earlier source-bound proof must be rerun after subsequent changes."
       ],
       "created_at": "2026-12-07T14:20:08.185Z",
-      "updated_at": "2026-12-07T15:22:22.928Z",
+      "updated_at": "2026-12-07T15:24:50.007Z",
       "base_manifest": {
         ".gitignore": "f5365cdf01a648277ebeb5f487dd35bc960fed7373ebceae85d5c903aaafaad2",
         "AGENTS.md": "3ea1806c822285fd13211af5ee4f002f9d12f6c321ce2064513fa3772dc31c5b",
@@ -1126,11 +1127,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-07T15:22:23.110Z",
+    "at": "2026-12-07T15:24:50.163Z",
     "revision": {
-      "commit": "ba534d463d04ed6d29a5774ff1042e2caa8263c8",
+      "commit": "63add55d0e6df8351b22143b1ae54856ffb9bb03",
       "dirty": true,
-      "source_hash": "943339d557953b784a903095641ae36ef14bb5b270ae46ea1f4552e4531fdcb8"
+      "source_hash": "980550b77edc45c302d04814992ebaf5d114fc767c53e8ca368dcf45d2efbe76"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."

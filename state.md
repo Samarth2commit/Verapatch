@@ -74,7 +74,8 @@ Live actions and replayed evidence must always be distinguishable.
 - D09 implementation: an explicit confirmation of proposal ID, version and
   diff digest prepares a real Git commit in an owned disposable copy. The
   original sample is unchanged; no candidate code is executed on the host.
-  Twenty backend tests pass. The frontend control is still to be connected.
+  Twenty backend tests pass. The frontend control was verified in the browser;
+  the current sample candidate begins `efd9a4371126`. This is not validation.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;

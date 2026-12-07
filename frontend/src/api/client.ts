@@ -33,7 +33,7 @@ export type Job = {
   version: number;
   base_sha: string;
   context: { digest: string; files: { path: string; content: string; sha256: string }[] };
-  candidate: { origin: string; summary: string; rationale: string; limitations: string[]; unified_diff: string; diff_sha256: string; actual_model?: string | null } | null;
+  candidate: { id: string; origin: string; summary: string; rationale: string; limitations: string[]; unified_diff: string; diff_sha256: string; actual_model?: string | null } | null;
   attemptCount: number;
 };
 
@@ -41,9 +41,12 @@ export type Preview = {
   id: string;
   label: string;
   notice: string;
+  candidate_sha: string | null;
   checks: { kind: string; status: string; reason: string }[];
   reviews: { id: string; decision: string; comment: string; created_at: string }[];
 };
+
+export type CandidateBuild = { candidate_sha: string; base_sha: string; notice: string };
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -87,14 +90,14 @@ function parseJob(value: unknown): Job {
   let candidate: Job['candidate'] = null;
   if (value.candidate !== null) {
     const item = value.candidate;
-    if (!record(item) || typeof item.origin !== 'string' || typeof item.summary !== 'string' ||
+    if (!record(item) || typeof item.id !== 'string' || typeof item.origin !== 'string' || typeof item.summary !== 'string' ||
         typeof item.rationale !== 'string' || typeof item.unified_diff !== 'string' ||
         typeof item.diff_sha256 !== 'string' || !Array.isArray(item.limitations) ||
         !item.limitations.every((entry: unknown) => typeof entry === 'string')) {
       throw new Error('The proposal response was invalid.');
     }
     candidate = {
-      origin: item.origin, summary: item.summary, rationale: item.rationale,
+      id: item.id, origin: item.origin, summary: item.summary, rationale: item.rationale,
       unified_diff: item.unified_diff, diff_sha256: item.diff_sha256, limitations: item.limitations,
       actual_model: typeof item.actual_model === 'string' ? item.actual_model : null,
     };
@@ -126,7 +129,8 @@ export async function generateProposal(job: Job, mode: 'local' | 'replay'): Prom
 
 function parsePreview(value: unknown): Preview {
   if (!record(value) || typeof value.id !== 'string' || typeof value.label !== 'string' ||
-      typeof value.notice !== 'string' || !Array.isArray(value.checks) || !Array.isArray(value.reviews)) {
+      typeof value.notice !== 'string' || (value.candidate_sha !== null && typeof value.candidate_sha !== 'string') ||
+      !Array.isArray(value.checks) || !Array.isArray(value.reviews)) {
     throw new Error('The preview response was invalid.');
   }
   const checks = value.checks.map((item: unknown) => {
@@ -142,7 +146,29 @@ function parsePreview(value: unknown): Preview {
     }
     return { id: item.id, decision: item.decision, comment: item.comment, created_at: item.created_at };
   });
-  return { id: value.id, label: value.label, notice: value.notice, checks, reviews };
+  return { id: value.id, label: value.label, notice: value.notice, candidate_sha: value.candidate_sha, checks, reviews };
+}
+
+function parseCandidate(value: unknown): CandidateBuild {
+  if (!record(value) || typeof value.candidate_sha !== 'string' || typeof value.base_sha !== 'string' || typeof value.notice !== 'string') {
+    throw new Error('The candidate response was invalid.');
+  }
+  return { candidate_sha: value.candidate_sha, base_sha: value.base_sha, notice: value.notice };
+}
+
+export async function getCandidate(job: Job): Promise<CandidateBuild | null> {
+  const response = await fetch(`${API_URL}/jobs/${encodeURIComponent(job.id)}/candidate`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Could not load the prepared candidate.');
+  return parseCandidate(await response.json());
+}
+
+export async function prepareCandidate(job: Job): Promise<CandidateBuild> {
+  if (!job.candidate) throw new Error('A proposal is required before preparation.');
+  return parseCandidate(await action(`/jobs/${encodeURIComponent(job.id)}/actions/prepare-candidate`,
+    `candidate-${job.id}-${job.version}-${job.candidate.diff_sha256}`, {
+      expected_version: job.version, candidate_id: job.candidate.id, diff_digest: job.candidate.diff_sha256,
+    }));
 }
 
 export async function getPreview(job: Job): Promise<Preview | null> {
