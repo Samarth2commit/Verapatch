@@ -73,6 +73,18 @@ class DemoApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertNotIn("access-control-allow-origin", response.headers)
 
+    def test_replay_preflight_allows_required_idempotency_header(self):
+        response = self.client.options(
+            "/api/projects/controlled-sample/scans",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-csrf-token,idempotency-key",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("idempotency-key", response.headers["access-control-allow-headers"].lower())
+
     def test_changed_sample_is_not_misrepresented_as_current(self):
         prepare_sample(self.root)
         (self.root / ".demo/sample_repo/src/search.py").write_text("# modified\n", encoding="utf-8")

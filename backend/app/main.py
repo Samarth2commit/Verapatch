@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from backend.app.proposals import ProposalBlocked, context_for, replay_proposal
 from backend.app.sample import SampleUnavailable, inspect_sample
 from backend.app.scanners import InvalidReport, load_replay
 from backend.app.store import Store
@@ -31,6 +32,13 @@ class ReplayRequest(BaseModel):
         if not value or len(value) != len(set(value)):
             raise ValueError("Choose one or both distinct scanners")
         return value
+
+
+class GenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: Literal["local", "replay"]
+    expected_version: int
+    context_digest: str
 
 
 def create_app(project_root: Path = ROOT) -> FastAPI:
@@ -66,7 +74,7 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
             return JSONResponse({"detail": "Origin not allowed."}, status_code=403)
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
             supplied = request.headers.get("x-csrf-token", "")
-            if origin not in ALLOWED_ORIGINS or not secrets.compare_digest(supplied, csrf_token):
+            if origin not in ALLOWED_ORIGINS or not supplied.isascii() or not secrets.compare_digest(supplied, csrf_token):
                 return JSONResponse({"detail": "A valid local session is required."}, status_code=403)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
@@ -76,7 +84,7 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
         CORSMiddleware,
         allow_origins=sorted(ALLOWED_ORIGINS),
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type", "X-CSRF-Token"],
+        allow_headers=["Content-Type", "X-CSRF-Token", "Idempotency-Key"],
     )
 
     @app.get("/api/session")
@@ -140,10 +148,59 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
 
     @app.get("/api/findings/{finding_id}")
     def finding_detail(finding_id: str):
-        matches = [item for item in store.list_findings(current_project()) if item["id"] == finding_id]
-        if not matches:
+        finding = store.finding(finding_id, current_project())
+        if not finding:
             raise HTTPException(status_code=404, detail="Finding not found for this sample revision.")
-        return matches[0]
+        return finding
+
+    @app.post("/api/findings/{finding_id}/jobs", status_code=202)
+    def create_job(finding_id: str, idempotency_key: str = Header(alias="Idempotency-Key")):
+        if not idempotency_key.strip() or len(idempotency_key) > 120:
+            raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
+        project = current_project()
+        finding = store.finding(finding_id, project)
+        if not finding:
+            raise HTTPException(status_code=404, detail="Finding not found for this sample revision.")
+        try:
+            context = context_for(root, finding)
+            job_id = store.create_job(project, finding_id, context, idempotency_key)
+        except ProposalBlocked as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"job_id": job_id}
+
+    @app.get("/api/jobs/{job_id}")
+    def job_detail(job_id: str):
+        job = store.job(job_id, current_project())
+        if not job:
+            raise HTTPException(status_code=404, detail="Job not found for this sample revision.")
+        return job
+
+    @app.post("/api/jobs/{job_id}/actions/generate")
+    def generate(job_id: str, body: GenerateRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
+        if not idempotency_key.strip() or len(idempotency_key) > 120:
+            raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
+        project = current_project()
+        job = store.job(job_id, project)
+        if not job:
+            raise HTTPException(status_code=404, detail="Job not found for this sample revision.")
+        if body.mode == "local":
+            raise HTTPException(status_code=503, detail="Local model generation is not connected. Replay requires a separate choice.")
+        finding = store.finding(job["finding_id"], project)
+        if not finding:
+            raise HTTPException(status_code=409, detail="The selected finding is no longer available.")
+        try:
+            context = context_for(root, finding)
+            if context["digest"] != body.context_digest or context["digest"] != job["context"]["digest"]:
+                raise ProposalBlocked("Context changed; review it again before generating.")
+            proposal = replay_proposal(context)
+            store.save_proposal(job_id, project, body.expected_version, body.context_digest, proposal, idempotency_key)
+        except ProposalBlocked as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return store.job(job_id, project)
 
     return app
 

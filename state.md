@@ -46,8 +46,13 @@ Live actions and replayed evidence must always be distinguishable.
   Genesis and requires its review/gates. Restart the backend to load this code.
 - D05 implementation: the findings screen explicitly loads the synthetic
   examples, filters by scanner, and shows finding-specific details and the
-  no-fixed-version message. The frontend build passes; browser verification
-  of this new flow is pending the backend restart. D05 is queued in Genesis.
+  no-fixed-version message. A browser test exposed a CORS preflight issue; the
+  idempotency header has been added to the API's allowlist and covered by a
+  regression test. Browser re-verification needs the backend restart.
+- D06 implementation: an explicitly requested, finding-matched replay proposal
+  displays bounded context and a diff without changing the sample. A no-fix
+  dependency cannot receive the SQL patch; local-model generation remains
+  unavailable. Twelve backend tests pass. D05/D06 remain queued in Genesis.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
@@ -58,8 +63,8 @@ Live actions and replayed evidence must always be distinguishable.
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Review D01's sample reset and isolation assumptions, verify D02–D05, then
-   continue D06 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
+3. Review D01's sample reset and isolation assumptions, verify D02–D06, then
+   continue D07 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
    approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
    Push the branch to the fork when the authorized connection is available.

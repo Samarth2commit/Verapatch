@@ -48,6 +48,27 @@ class Store:
                     request_digest TEXT NOT NULL,
                     response_json TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS jobs (
+                    id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL REFERENCES projects(id),
+                    finding_id TEXT NOT NULL REFERENCES findings(id),
+                    base_sha TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    context_json TEXT NOT NULL,
+                    candidate_json TEXT,
+                    UNIQUE(project_id, finding_id, base_sha)
+                );
+                CREATE TABLE IF NOT EXISTS job_requests (
+                    request_key TEXT PRIMARY KEY,
+                    request_digest TEXT NOT NULL,
+                    job_id TEXT NOT NULL REFERENCES jobs(id)
+                );
+                CREATE TABLE IF NOT EXISTS generation_requests (
+                    request_key TEXT PRIMARY KEY,
+                    request_digest TEXT NOT NULL,
+                    job_id TEXT NOT NULL REFERENCES jobs(id)
+                );
                 """
             )
             columns = {row[1] for row in db.execute("PRAGMA table_info(findings)")}
@@ -155,3 +176,67 @@ class Store:
                 (scan_id, project["id"], project["base_sha"]),
             ).fetchone()
             return dict(row) if row else None
+
+    def finding(self, finding_id: str, project: dict[str, str]) -> dict | None:
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT payload FROM findings WHERE id = ? AND project_id = ? AND base_sha = ?",
+                (finding_id, project["id"], project["base_sha"]),
+            ).fetchone()
+            return json.loads(row["payload"]) if row and row["payload"] else None
+
+    def create_job(self, project: dict[str, str], finding_id: str, context: dict, key: str) -> str:
+        digest = hashlib.sha256(json.dumps([project["id"], project["base_sha"], finding_id]).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            prior = db.execute("SELECT request_digest, job_id FROM job_requests WHERE request_key = ?", (key,)).fetchone()
+            if prior:
+                if prior["request_digest"] != digest:
+                    raise ValueError("Idempotency key was already used for a different job")
+                return prior["job_id"]
+            existing = db.execute(
+                "SELECT id FROM jobs WHERE project_id = ? AND finding_id = ? AND base_sha = ?",
+                (project["id"], finding_id, project["base_sha"]),
+            ).fetchone()
+            job_id = existing["id"] if existing else str(uuid.uuid4())
+            if not existing:
+                db.execute(
+                    "INSERT INTO jobs VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (job_id, project["id"], finding_id, project["base_sha"], "CONTEXT_READY", 1, json.dumps(context), None),
+                )
+            db.execute("INSERT INTO job_requests VALUES (?, ?, ?)", (key, digest, job_id))
+            return job_id
+
+    def job(self, job_id: str, project: dict[str, str]) -> dict | None:
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT * FROM jobs WHERE id = ? AND project_id = ? AND base_sha = ?",
+                (job_id, project["id"], project["base_sha"]),
+            ).fetchone()
+            if not row:
+                return None
+            result = dict(row)
+            result["context"] = json.loads(result.pop("context_json"))
+            candidate = result.pop("candidate_json")
+            result["candidate"] = json.loads(candidate) if candidate else None
+            return result
+
+    def save_proposal(self, job_id: str, project: dict[str, str], version: int, context_digest: str, proposal: dict, key: str) -> None:
+        digest = hashlib.sha256(json.dumps([job_id, version, context_digest, "replay"]).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            prior = db.execute("SELECT request_digest FROM generation_requests WHERE request_key = ?", (key,)).fetchone()
+            if prior:
+                if prior["request_digest"] != digest:
+                    raise ValueError("Idempotency key was already used for a different proposal request")
+                return
+            row = db.execute(
+                "SELECT version, state, context_json FROM jobs WHERE id = ? AND project_id = ? AND base_sha = ?",
+                (job_id, project["id"], project["base_sha"]),
+            ).fetchone()
+            if not row or row["version"] != version or row["state"] != "CONTEXT_READY":
+                raise ValueError("Job version changed or proposal was already generated")
+            if json.loads(row["context_json"])["digest"] != context_digest:
+                raise ValueError("Context changed; review it again")
+            db.execute("UPDATE jobs SET state = ?, version = version + 1, candidate_json = ? WHERE id = ?", ("PATCH_PROPOSED", json.dumps(proposal), job_id))
+            db.execute("INSERT INTO generation_requests VALUES (?, ?, ?)", (key, digest, job_id))
