@@ -56,6 +56,10 @@ Live actions and replayed evidence must always be distinguishable.
 - D07 implementation: browser users can select the SQL example, inspect its
   bounded context, explicitly request the replay diff and restore it after a
   reload. It is labeled unvalidated; checks and PR preview are not connected.
+- D08 implementation: a loopback-only local-model adapter targets the already
+  installed `gemma4:12b` by default, with strict output/path checks and a
+  two-attempt limit. Sixteen backend tests pass, including stubbed HTTP success,
+  timeout, redirect and unsafe-diff cases. No live model call has run yet.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
@@ -66,8 +70,8 @@ Live actions and replayed evidence must always be distinguishable.
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Review D01's sample reset and isolation assumptions, verify D02–D07, then
-   continue D08 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
+3. Review D01's sample reset and isolation assumptions, verify D02–D08, then
+   continue D09 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
    approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
    Push the branch to the fork when the authorized connection is available.

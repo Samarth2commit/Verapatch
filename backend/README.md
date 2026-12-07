@@ -12,9 +12,12 @@ python3 -m venv .venv
 The launcher binds only to `127.0.0.1:8000`. The API provides a local session
 token, sample identity and real counts from SQLite. The replay endpoint accepts
 only an explicit request for the bundled **synthetic** Semgrep/Trivy examples;
-it does not run scanners. It also does not call a model, validate a patch, or
-create a PR. A user can request bounded context for the synthetic SQL example,
-then separately request its labeled replay proposal; the sample is unchanged.
+it does not run scanners, validate a patch, or create a PR. A user can request
+bounded context for the synthetic SQL example, then separately request a replay
+or a local-model proposal; the sample is unchanged. The local model adapter uses
+`http://127.0.0.1:11434/v1` and `gemma4:12b` by default, configurable through
+`VERAPATCH_MODEL_BASE_URL` and `VERAPATCH_MODEL_NAME`. No model is downloaded.
+The operator must ensure the local service does not forward code remotely.
 A browser on the configured Vite origins must include the session token and an
 idempotency key with replay or proposal requests.
 

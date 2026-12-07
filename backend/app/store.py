@@ -67,7 +67,15 @@ class Store:
                 CREATE TABLE IF NOT EXISTS generation_requests (
                     request_key TEXT PRIMARY KEY,
                     request_digest TEXT NOT NULL,
-                    job_id TEXT NOT NULL REFERENCES jobs(id)
+                    job_id TEXT NOT NULL REFERENCES jobs(id),
+                    response_json TEXT
+                );
+                CREATE TABLE IF NOT EXISTS candidate_attempts (
+                    id TEXT PRIMARY KEY,
+                    job_id TEXT NOT NULL REFERENCES jobs(id),
+                    attempt_number INTEGER NOT NULL,
+                    candidate_json TEXT NOT NULL,
+                    UNIQUE(job_id, attempt_number)
                 );
                 """
             )
@@ -76,6 +84,14 @@ class Store:
                 db.execute("ALTER TABLE findings ADD COLUMN scan_id TEXT")
             if "payload" not in columns:
                 db.execute("ALTER TABLE findings ADD COLUMN payload TEXT")
+            request_columns = {row[1] for row in db.execute("PRAGMA table_info(generation_requests)")}
+            if "response_json" not in request_columns:
+                db.execute("ALTER TABLE generation_requests ADD COLUMN response_json TEXT")
+                # Preserve the response for existing single-attempt requests before adding retries.
+                for row in db.execute("SELECT request_key, job_id FROM generation_requests").fetchall():
+                    snapshot = self._job_from_db(db, row["job_id"])
+                    if snapshot:
+                        db.execute("UPDATE generation_requests SET response_json = ? WHERE request_key = ?", (json.dumps(snapshot), row["request_key"]))
 
     @contextmanager
     def connect(self):
@@ -207,36 +223,89 @@ class Store:
             db.execute("INSERT INTO job_requests VALUES (?, ?, ?)", (key, digest, job_id))
             return job_id
 
+    @staticmethod
+    def _job_from_db(db: sqlite3.Connection, job_id: str) -> dict | None:
+        row = db.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        if not row:
+            return None
+        result = dict(row)
+        result["context"] = json.loads(result.pop("context_json"))
+        candidate = result.pop("candidate_json")
+        result["candidate"] = json.loads(candidate) if candidate else None
+        result["history"] = [json.loads(item["candidate_json"]) for item in db.execute(
+            "SELECT candidate_json FROM candidate_attempts WHERE job_id = ? ORDER BY attempt_number", (job_id,)
+        ).fetchall()]
+        return result
+
     def job(self, job_id: str, project: dict[str, str]) -> dict | None:
         with self.connect() as db:
-            row = db.execute(
-                "SELECT * FROM jobs WHERE id = ? AND project_id = ? AND base_sha = ?",
-                (job_id, project["id"], project["base_sha"]),
-            ).fetchone()
-            if not row:
-                return None
-            result = dict(row)
-            result["context"] = json.loads(result.pop("context_json"))
-            candidate = result.pop("candidate_json")
-            result["candidate"] = json.loads(candidate) if candidate else None
-            return result
+            result = self._job_from_db(db, job_id)
+            if result and result["project_id"] == project["id"] and result["base_sha"] == project["base_sha"]:
+                return result
+            return None
 
-    def save_proposal(self, job_id: str, project: dict[str, str], version: int, context_digest: str, proposal: dict, key: str) -> None:
-        digest = hashlib.sha256(json.dumps([job_id, version, context_digest, "replay"]).encode()).hexdigest()
+    @staticmethod
+    def _generation_digest(job_id: str, version: int, context_digest: str, origin: str) -> str:
+        return hashlib.sha256(json.dumps([job_id, version, context_digest, origin]).encode()).hexdigest()
+
+    def begin_generation(self, job_id: str, project: dict[str, str], version: int, context_digest: str, origin: str, key: str) -> dict | None:
+        digest = self._generation_digest(job_id, version, context_digest, origin)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            prior = db.execute("SELECT request_digest FROM generation_requests WHERE request_key = ?", (key,)).fetchone()
+            prior = db.execute("SELECT request_digest, response_json FROM generation_requests WHERE request_key = ?", (key,)).fetchone()
             if prior:
                 if prior["request_digest"] != digest:
                     raise ValueError("Idempotency key was already used for a different proposal request")
-                return
+                if prior["response_json"]:
+                    return json.loads(prior["response_json"])
+                raise ValueError("This proposal request is still running or was interrupted; inspect the job before retrying")
             row = db.execute(
-                "SELECT version, state, context_json FROM jobs WHERE id = ? AND project_id = ? AND base_sha = ?",
+                "SELECT version, state, context_json, candidate_json FROM jobs WHERE id = ? AND project_id = ? AND base_sha = ?",
                 (job_id, project["id"], project["base_sha"]),
             ).fetchone()
-            if not row or row["version"] != version or row["state"] != "CONTEXT_READY":
-                raise ValueError("Job version changed or proposal was already generated")
+            if not row or row["version"] != version or row["state"] not in {"CONTEXT_READY", "PATCH_PROPOSED"}:
+                raise ValueError("Job version changed or the job cannot accept a proposal")
             if json.loads(row["context_json"])["digest"] != context_digest:
                 raise ValueError("Context changed; review it again")
+            if db.execute("SELECT 1 FROM generation_requests WHERE job_id = ? AND response_json IS NULL", (job_id,)).fetchone():
+                raise ValueError("A proposal request is already running or was interrupted")
+            count = db.execute("SELECT COUNT(*) FROM candidate_attempts WHERE job_id = ?", (job_id,)).fetchone()[0]
+            if max(count, 1 if row["candidate_json"] else 0) >= 2:
+                raise ValueError("This demo permits at most two explicitly requested proposals")
+            db.execute("INSERT INTO generation_requests (request_key, request_digest, job_id) VALUES (?, ?, ?)", (key, digest, job_id))
+            return None
+
+    def cancel_generation(self, job_id: str, version: int, context_digest: str, origin: str, key: str) -> None:
+        digest = self._generation_digest(job_id, version, context_digest, origin)
+        with self.connect() as db:
+            db.execute("DELETE FROM generation_requests WHERE request_key = ? AND request_digest = ? AND response_json IS NULL", (key, digest))
+
+    def save_proposal(self, job_id: str, project: dict[str, str], version: int, context_digest: str, proposal: dict, key: str) -> dict:
+        digest = self._generation_digest(job_id, version, context_digest, proposal["origin"])
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            prior = db.execute("SELECT request_digest, response_json FROM generation_requests WHERE request_key = ?", (key,)).fetchone()
+            if not prior or prior["request_digest"] != digest:
+                raise ValueError("Proposal request was not reserved for this job")
+            if prior["response_json"]:
+                return json.loads(prior["response_json"])
+            row = db.execute(
+                "SELECT version, state, context_json, candidate_json FROM jobs WHERE id = ? AND project_id = ? AND base_sha = ?",
+                (job_id, project["id"], project["base_sha"]),
+            ).fetchone()
+            if not row or row["version"] != version or row["state"] not in {"CONTEXT_READY", "PATCH_PROPOSED"}:
+                raise ValueError("Job version changed or the job cannot accept a proposal")
+            if json.loads(row["context_json"])["digest"] != context_digest:
+                raise ValueError("Context changed; review it again")
+            count = db.execute("SELECT COUNT(*) FROM candidate_attempts WHERE job_id = ?", (job_id,)).fetchone()[0]
+            if row["candidate_json"] and count == 0:
+                db.execute("INSERT INTO candidate_attempts VALUES (?, ?, ?, ?)", (str(uuid.uuid4()), job_id, 1, row["candidate_json"]))
+                count = 1
+            if count >= 2:
+                raise ValueError("This demo permits at most two explicitly requested proposals")
+            proposal = {**proposal, "id": str(uuid.uuid4())}
+            db.execute("INSERT INTO candidate_attempts VALUES (?, ?, ?, ?)", (str(uuid.uuid4()), job_id, count + 1, json.dumps(proposal)))
             db.execute("UPDATE jobs SET state = ?, version = version + 1, candidate_json = ? WHERE id = ?", ("PATCH_PROPOSED", json.dumps(proposal), job_id))
-            db.execute("INSERT INTO generation_requests VALUES (?, ?, ?)", (key, digest, job_id))
+            snapshot = self._job_from_db(db, job_id)
+            db.execute("UPDATE generation_requests SET response_json = ? WHERE request_key = ?", (json.dumps(snapshot), key))
+            return snapshot

@@ -2,9 +2,11 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from backend.app.local_model import ModelUnavailable
 from backend.app.main import create_app
 from demo.setup_sample import prepare_sample
 
@@ -71,7 +73,8 @@ class ProposalTests(unittest.TestCase):
         headers = {**self.headers, "Idempotency-Key": "generate"}
         bad = self.client.post(url, headers=headers, json={"mode": "replay", "expected_version": 1, "context_digest": "wrong"})
         self.assertEqual(bad.status_code, 409)
-        local = self.client.post(url, headers=headers, json={"mode": "local", "expected_version": 1, "context_digest": job["context"]["digest"]})
+        with patch("backend.app.main.generate_local", side_effect=ModelUnavailable("Local model unavailable")):
+            local = self.client.post(url, headers=headers, json={"mode": "local", "expected_version": 1, "context_digest": job["context"]["digest"]})
         self.assertEqual(local.status_code, 503)
         self.assertIsNone(self.client.get("/api/jobs/" + job_id).json()["candidate"])
 
@@ -83,6 +86,29 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         self.assertIn("investigate", response.json()["detail"])
         self.assertEqual(self.source.read_bytes(), self.original)
+
+    def test_explicit_second_attempt_preserves_history_and_idempotency(self):
+        job_id = self.create_job()
+        job = self.client.get("/api/jobs/" + job_id).json()
+        url = f"/api/jobs/{job_id}/actions/generate"
+        replay_body = {"mode": "replay", "expected_version": 1, "context_digest": job["context"]["digest"]}
+        replay_headers = {**self.headers, "Idempotency-Key": "replay-attempt"}
+        first = self.client.post(url, headers=replay_headers, json=replay_body).json()
+        model_proposal = {**first["candidate"], "origin": "model", "summary": "Local model example"}
+        model_body = {"mode": "local", "expected_version": first["version"], "context_digest": job["context"]["digest"]}
+        model_headers = {**self.headers, "Idempotency-Key": "model-attempt"}
+        with patch("backend.app.main.generate_local", return_value=model_proposal) as model:
+            second = self.client.post(url, headers=model_headers, json=model_body)
+            self.assertEqual(second.status_code, 200)
+            self.assertEqual([c["origin"] for c in second.json()["history"]], ["replay", "model"])
+            repeated = self.client.post(url, headers=model_headers, json=model_body)
+            self.assertEqual(repeated.json(), second.json())
+            self.assertEqual(model.call_count, 1)
+        replay_again = self.client.post(url, headers=replay_headers, json=replay_body)
+        self.assertEqual(replay_again.json()["candidate"]["origin"], "replay")
+        third_body = {"mode": "replay", "expected_version": second.json()["version"], "context_digest": job["context"]["digest"]}
+        third = self.client.post(url, headers={**self.headers, "Idempotency-Key": "third"}, json=third_body)
+        self.assertEqual(third.status_code, 409)
 
 
 if __name__ == "__main__":

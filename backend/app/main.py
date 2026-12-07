@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from backend.app.local_model import ModelUnavailable, generate_local
 from backend.app.proposals import ProposalBlocked, context_for, replay_proposal
 from backend.app.sample import SampleUnavailable, inspect_sample
 from backend.app.scanners import InvalidReport, load_replay
@@ -185,22 +186,30 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
         job = store.job(job_id, project)
         if not job:
             raise HTTPException(status_code=404, detail="Job not found for this sample revision.")
-        if body.mode == "local":
-            raise HTTPException(status_code=503, detail="Local model generation is not connected. Replay requires a separate choice.")
         finding = store.finding(job["finding_id"], project)
         if not finding:
             raise HTTPException(status_code=409, detail="The selected finding is no longer available.")
+        origin = "model" if body.mode == "local" else "replay"
+        reserved = False
         try:
             context = context_for(root, finding)
             if context["digest"] != body.context_digest or context["digest"] != job["context"]["digest"]:
                 raise ProposalBlocked("Context changed; review it again before generating.")
-            proposal = replay_proposal(context)
-            store.save_proposal(job_id, project, body.expected_version, body.context_digest, proposal, idempotency_key)
+            previous = store.begin_generation(job_id, project, body.expected_version, body.context_digest, origin, idempotency_key)
+            if previous:
+                return previous
+            reserved = True
+            proposal = generate_local(root, finding, context) if body.mode == "local" else replay_proposal(context)
+            return store.save_proposal(job_id, project, body.expected_version, body.context_digest, proposal, idempotency_key)
         except ProposalBlocked as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except ModelUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        return store.job(job_id, project)
+        finally:
+            if reserved:
+                store.cancel_generation(job_id, body.expected_version, body.context_digest, origin, idempotency_key)
 
     return app
 
