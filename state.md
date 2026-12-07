@@ -18,7 +18,9 @@ Live actions and replayed evidence must always be distinguishable.
   was present at that commit. Genesis adopted this existing repository.
 - D00 foundation and plan: verified. D01 implements the controlled sample,
   records its actual base commit and provides separately stored reference
-  regressions; its independent review is pending in Genesis.
+  regressions; its independent review is pending in Genesis. D02 API work has
+  started while that review is pending; D02 is still queued in Genesis and is
+  not claimed as complete or reviewed.
 - On this machine, setup/reset ran twice with the same sample commit
   `545b7a098e51f602f0f194a3c4de6aacf1fab0da`. Four setup/path-safety tests
   passed. The intentionally vulnerable sample and its reference suite have
@@ -30,15 +32,22 @@ Live actions and replayed evidence must always be distinguishable.
 - Tooling observed: Node, Python, Docker CLI, Ollama CLI and Genesis installed;
   Semgrep and Trivy not on PATH, Docker daemon inaccessible, Ollama not running.
   No live scan, model inference or isolated validation has been demonstrated.
+- D02: the local API reports the actual sample revision and SQLite-backed open
+  finding count, with loopback/host/origin and mutation-token guards. Five API
+  tests passed using an existing Python 3.14 environment; no user project data
+  was used. Frontend baseline build passed from cached npm dependencies.
+- This session cannot bind to `127.0.0.1:8000` (operation not permitted). A
+  user-started backend is needed to verify a real browser connection. Start-up
+  and testing instructions are in `backend/README.md`.
 
 ## Resume
 
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Review D01's sample reset and isolation assumptions. The next implementation
-   slice is D02 in `docs/IMPLEMENTATION_PLAN.md`; read its required files and
-   verify its contract before editing. Review is not a claimed approval.
+3. Review D01's sample reset and isolation assumptions. Continue D02 and then
+   D03 in `docs/IMPLEMENTATION_PLAN.md`; review is not a claimed approval and
+   a queued Genesis task must not be marked complete without its own proof.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
    Push the branch to the fork when the authorized connection is available.
 
