@@ -16,8 +16,13 @@ Live actions and replayed evidence must always be distinguishable.
 - Branch: `demo-branch`, based on `main` at `0eaf031769722ce03b7f81f885cf4bc0626aadbb`.
 - Baseline: existing React/Vite frontend uses in-memory mock data; no backend
   was present at that commit. Genesis adopted this existing repository.
-- D00 foundation and plan: verified; Genesis has activated D01, the controlled
-  sample. No demo feature has been implemented yet.
+- D00 foundation and plan: verified. D01 implements the controlled sample,
+  records its actual base commit and provides separately stored reference
+  regressions; its independent review is pending in Genesis.
+- On this machine, setup/reset ran twice with the same sample commit
+  `545b7a098e51f602f0f194a3c4de6aacf1fab0da`. Four setup/path-safety tests
+  passed. The intentionally vulnerable sample and its reference suite have
+  not been executed on the host.
 - Remote collaboration branch: `Durvankur4/Verapatch:demo-branch`, created at
   the same base commit in the user's fork. The user has no write access to the
   upstream repository. Direct Git network access is unavailable in this session;
@@ -31,8 +36,9 @@ Live actions and replayed evidence must always be distinguishable.
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Pick the next unblocked ticket from `docs/IMPLEMENTATION_PLAN.md`, read its
-   required files and verify its contract before editing.
+3. Review D01's sample reset and isolation assumptions. The next implementation
+   slice is D02 in `docs/IMPLEMENTATION_PLAN.md`; read its required files and
+   verify its contract before editing. Review is not a claimed approval.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
    Push the branch to the fork when the authorized connection is available.
 

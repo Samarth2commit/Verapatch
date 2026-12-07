@@ -6,9 +6,9 @@
 - phase/status: build/active
 - active task: D01 — Create a controlled disposable sample with a known SQL injection
 - blocker: none
-- next action: Read state.md and the D01 contract in docs/IMPLEMENTATION_PLAN.md
+- next action: Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately.
 - phase instruction: Work only on the active bounded task. Check `genesis query . impact PATH` before editing shared code.
-- gates: verify:pending, independent-review:pending
+- gates: verify:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -17,7 +17,7 @@ Load Genesis and official Ponytail full, then run `genesis brief .` for the curr
 Fetch full records with `genesis context . --id ID` only when needed. Do not load project.json or historical proof wholesale.
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
-Context fingerprint: 65cf028c393b8fdc5a82512d73c398bf42eac89a153ca9bf9b0f49bec3410874. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 76ca674290933e8b6535a9a757a74c1e32c18e395931360ef1a561a921f746b5. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-4c3aef13: Separate frontend and backend tickets
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
