@@ -5,11 +5,13 @@ state and evidence; this file provides the handoff contract. The baseline is
 `0eaf031` on the upstream repository. Make small commits on `demo-branch` in
 the user's fork; do not merge or change upstream without authorization.
 
-The target is the controlled demo in `VERAPATCH_BUILD_SPEC.md`, sections 1–9.
-Stop at a local PR preview. A working replay path is **not** evidence that a
+The foundation is the controlled demo in `VERAPATCH_BUILD_SPEC.md`, sections
+1–9. The newer online requirements in `docs/ONLINE_DEMO_ADDENDUM.md` extend
+that local-only scope. Stop at a PR preview. A working replay path is **not** evidence that a
 live model, scanner, isolated validation, provider review or PR ran. Features
-for arbitrary repositories, multi-user auth, cloud providers, automatic merge,
-production deployment and provider writes are outside this demo.
+for arbitrary repositories, automatic merge, production deployment and provider
+PR writes are outside this demo. Access control and hosting are in scope only
+to support the requested online demo.
 
 Tickets below are small observable slices rather than generic infrastructure
 tasks. Their interface can be exercised independently; backend and frontend
@@ -200,6 +202,73 @@ pages 2–3. Section references below refer to the build spec.
   unresolved limitations are recorded with actual tool versions.
 - Verify: clean setup, demo walkthrough, automated tests, frontend build, and
   an explicit report of any live checks or reviews not performed.
+
+## Online extension
+
+The user subsequently requested public viewing and restricted execution. These
+tickets extend the demo after the controlled local path; they do not authorize
+arbitrary repositories or provider PR writes. See `docs/ONLINE_DEMO_ADDENDUM.md`.
+
+### D19 — Online demo boundary and hosting decision (docs)
+
+- Blockers: D00; authentication choice and actual hosting access remain open.
+- Read: online addendum; spec §§4–7. Scope: online architecture and operations.
+- Accept: a free-tier-first design names the viewer, authorized operator,
+  isolated worker, model, durable job state, budgets and failure boundaries;
+  the team can identify any required accounts and costs before deployment.
+- Verify: compare current official service limits and document unresolved choices.
+
+### D20 — Public read-only demo view (frontend)
+
+- Blockers: D19 and a public-safe read contract. Read: online addendum, spec §3,
+  and the worksheet/design references. Scope: frontend only.
+- Accept: anyone can view a sanitized example and clear origin/status labels;
+  anonymous visitors cannot trigger scans, models, validation or reviews.
+- Verify: browser tests for anonymous, narrow-screen and failure states.
+
+### D21 — Authenticated execution API (backend)
+
+- Blockers: D19 and the user's selected access method. Read: addendum and
+  spec §§4–7. Scope: backend authorization and session handling.
+- Accept: server-side checks restrict all mutations to approved identities;
+  unauthenticated, unauthorized, forged-origin and expired requests fail.
+- Verify: positive and negative authorization, session and CSRF tests.
+
+### D22 — Remote sample execution (backend)
+
+- Blockers: D10, D16, D19 and D21. Read: addendum and spec §§4–7, 9.
+- Accept: authorized requests run only the pinned sample in an isolated worker;
+  actual scanner/check provenance and durable status survive refresh/restart.
+- Verify: isolated live run, outage, quota, stale and direct-request denial tests.
+
+### D23 — Authorized run controls (frontend)
+
+- Blockers: D20–D22. Read: addendum, spec §3 and design references.
+- Accept: approved users can start and follow one sample run; others see a
+  clear read-only experience. Real, replayed and unavailable states remain distinct.
+- Verify: browser tests as anonymous, approved and unapproved users.
+
+### D24 — Online model execution boundary (backend)
+
+- Blockers: D08, D19 and a chosen model/hosting arrangement. Read: addendum
+  and spec §§4–6. Scope: model adapter and bounded worker context only.
+- Accept: a real, configured model can propose a scoped patch without exposing
+  credentials or accepting arbitrary code; outages do not silently fall back.
+- Verify: real model call plus timeout, unsafe output and privacy-boundary tests.
+
+### D25 — Deploy the authorized demo (infrastructure)
+
+- Blockers: D19–D24, verified accounts and configured secrets. Read: addendum.
+- Accept: public viewers can load the demo and only approved users can run it;
+  environment limits and estimated cost are documented before enabling runs.
+- Verify: deployed smoke test, unauthorized-trigger test, restart and rollback.
+
+### D26 — Online rehearsal and handoff (integration/docs)
+
+- Blockers: D25. Read: addendum, spec §9 and `state.md`.
+- Accept: the team can reproduce the full real sample run, review the preview,
+  understand free-tier limits and distinguish any unavailable or replayed step.
+- Verify: actual end-to-end run and a documented fresh-contributor walkthrough.
 
 ## Working agreements
 

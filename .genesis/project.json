@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-07T15:35:26.085Z"
+    "updated_at": "2026-12-07T15:39:36.179Z"
   },
   "policy": {
     "ponytail": "full",
@@ -59,6 +59,16 @@
       "status": "accepted",
       "source": "docs/IMPLEMENTATION_PLAN.md",
       "recorded_at": "2026-12-07T14:20:10.395Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-591bc192",
+      "title": "Online demo extension",
+      "text": "User requested public read-only viewing and access-controlled execution of real sample scans, model remediation and validation; use free tiers where feasible. Authentication and infrastructure remain open.",
+      "status": "accepted",
+      "source": "docs/ONLINE_DEMO_ADDENDUM.md",
+      "recorded_at": "2026-12-07T15:39:35.842Z",
       "paths": [],
       "tags": []
     }
@@ -231,7 +241,8 @@
         "D13 blocked preview UI verified in browser; local review persistence was tested only in an isolated test database.",
         "D09 candidate admission implemented and tested in a disposable copy; no candidate code ran on the host and validation remains unavailable.",
         "D09 frontend confirmation created a disposable candidate commit in browser; checks remain unavailable.",
-        "D10 partial restricted runner implemented; Docker/image and scanner assets remain unverified, so no live check is claimed."
+        "D10 partial restricted runner implemented; Docker/image and scanner assets remain unverified, so no live check is claimed.",
+        "Online scope was added after the local specification: public viewing and authorized sample runs are now planned as D19–D26."
       ],
       "failures": [],
       "limitations": [
@@ -239,7 +250,7 @@
         "Earlier source-bound proof must be rerun after subsequent changes."
       ],
       "created_at": "2026-12-07T14:20:08.185Z",
-      "updated_at": "2026-12-07T15:35:25.873Z",
+      "updated_at": "2026-12-07T15:39:35.999Z",
       "base_manifest": {
         ".gitignore": "f5365cdf01a648277ebeb5f487dd35bc960fed7373ebceae85d5c903aaafaad2",
         "AGENTS.md": "3ea1806c822285fd13211af5ee4f002f9d12f6c321ce2064513fa3772dc31c5b",
@@ -1042,6 +1053,389 @@
       "limitations": [],
       "created_at": "2026-12-07T14:20:10.074Z",
       "updated_at": "2026-12-07T14:20:10.074Z"
+    },
+    {
+      "id": "D19",
+      "outcome": "Define the online demo's access, hosting and worker boundaries",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md"
+      ],
+      "dependencies": [
+        "D00"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "test -f docs/ONLINE_DEMO_ADDENDUM.md",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D19 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:34.585Z",
+      "updated_at": "2026-12-07T15:39:34.585Z"
+    },
+    {
+      "id": "D20",
+      "outcome": "Provide a public read-only demo view",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D19"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D20 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:34.751Z",
+      "updated_at": "2026-12-07T15:39:34.752Z"
+    },
+    {
+      "id": "D21",
+      "outcome": "Restrict execution to approved signed-in users",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D19"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D21 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:34.908Z",
+      "updated_at": "2026-12-07T15:39:34.908Z"
+    },
+    {
+      "id": "D22",
+      "outcome": "Run real sample scans and checks in an isolated remote worker",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D10",
+        "D16",
+        "D19",
+        "D21"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D22 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.065Z",
+      "updated_at": "2026-12-07T15:39:35.065Z"
+    },
+    {
+      "id": "D23",
+      "outcome": "Let authorized users start and follow one online run",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "frontend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D20",
+        "D21",
+        "D22"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md",
+        "docs/design/DEMO_UI.md",
+        "docs/design/VeraPatch_Worksheet.pdf"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "cd frontend && npm run build",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D23 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.220Z",
+      "updated_at": "2026-12-07T15:39:35.220Z"
+    },
+    {
+      "id": "D24",
+      "outcome": "Connect an approved real model execution boundary",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "backend",
+        "state.md"
+      ],
+      "dependencies": [
+        "D08",
+        "D19"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "python3 -m unittest discover -s backend/tests -v",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D24 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.377Z",
+      "updated_at": "2026-12-07T15:39:35.377Z"
+    },
+    {
+      "id": "D25",
+      "outcome": "Deploy the authorized public-view and restricted-run demo",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md"
+      ],
+      "dependencies": [
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "git diff --check",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D25 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.532Z",
+      "updated_at": "2026-12-07T15:39:35.532Z"
+    },
+    {
+      "id": "D26",
+      "outcome": "Rehearse the deployed online demo and document handoff",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "docs",
+        "state.md"
+      ],
+      "dependencies": [
+        "D25"
+      ],
+      "requirements": [],
+      "inputs": [
+        "VERAPATCH_BUILD_SPEC.md",
+        "docs/ONLINE_DEMO_ADDENDUM.md"
+      ],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "verify",
+          "kind": "command",
+          "command": "git diff --check",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Read state.md and the D26 ticket in docs/IMPLEMENTATION_PLAN.md",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-07T15:39:35.686Z",
+      "updated_at": "2026-12-07T15:39:35.687Z"
     }
   ],
   "learning_proposals": [],
@@ -1128,11 +1522,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-07T15:35:26.058Z",
+    "at": "2026-12-07T15:39:36.155Z",
     "revision": {
-      "commit": "e55ce947a27f30ca52ee1b56f75a87e20f479200",
+      "commit": "a122641821c0cea8a62cd9cf409e5d7c032ace34",
       "dirty": true,
-      "source_hash": "3944ed1f650a2a09f2396d93f4d860ff3631ef50f493d076fefd49eb6144cc5a"
+      "source_hash": "3ef5081f5b58082130f05d5417869310e4f1d8f5def1155b97696497eb80c86e"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."

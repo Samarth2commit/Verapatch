@@ -4,12 +4,14 @@
 
 ## Goal and scope
 
-Build a local, single-user developer demo: sample project → Semgrep and Trivy
-findings → bounded context → one human-requested proposal → isolated checks →
-labeled PR preview and local human review. The detailed source of truth is
-`VERAPATCH_BUILD_SPEC.md`. No arbitrary repositories, cloud inference, real PR
-creation, automatic merge, or production deployment in the default demo.
-Live actions and replayed evidence must always be distinguishable.
+Build a controlled demo: sample project → real Semgrep and Trivy findings →
+bounded context → a human-requested AI proposal → isolated checks → labeled PR
+preview and human review. The user additionally requested an online demo that
+anyone can view, with execution restricted to approved users and free tiers
+where possible. `docs/ONLINE_DEMO_ADDENDUM.md` records this newer direction;
+`VERAPATCH_BUILD_SPEC.md` remains the detailed foundation where not superseded.
+Arbitrary repositories, real PR creation, automatic merge and production use
+are outside the demo. Live actions and replayed evidence must be distinct.
 
 ## Current status
 
@@ -82,6 +84,10 @@ Live actions and replayed evidence must always be distinguishable.
   Twenty-four backend and four fixture tests pass, including stubbed runner and
   interruption cases. No actual container check has run; Semgrep and Trivy
   execution are not implemented. Docker availability is awaiting user input.
+- Online demo requested: public read-only viewing, access-controlled execution,
+  real scans/model/checks on the sample, free tiers where feasible. Hosting,
+  authentication and model execution architecture are being decided. The
+  current loopback-only API is not ready to be publicly exposed.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
