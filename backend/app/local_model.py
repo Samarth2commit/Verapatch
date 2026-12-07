@@ -75,7 +75,10 @@ def generate_local(root: Path, finding: dict, context: dict, *, transport: httpx
         )},
         {"role": "user", "content": json.dumps(prompt)},
     ]
-    body = {"model": model, "messages": messages, "stream": False, "temperature": 0, "max_tokens": 1024, "response_format": {"type": "json_object"}}
+    body = {
+        "model": model, "messages": messages, "stream": False, "temperature": 0,
+        "max_tokens": 2048, "reasoning_effort": "none", "response_format": {"type": "json_object"},
+    }
     if len(json.dumps(body).encode()) > 64_000:
         raise ProposalBlocked("Model context exceeds the request size limit.")
     try:
@@ -88,10 +91,15 @@ def generate_local(root: Path, finding: dict, context: dict, *, transport: httpx
                     if len(data) > 100_000:
                         raise ModelUnavailable("Local model response exceeded the size limit.")
         envelope = json.loads(data.decode("utf-8"))
-        content = envelope["choices"][0]["message"]["content"]
+        choice = envelope["choices"][0]
+        if choice.get("finish_reason") == "length":
+            raise ModelUnavailable("Local model reached its output limit; no proposal was saved.")
+        content = choice["message"]["content"]
         actual_model = envelope.get("model")
         if not isinstance(content, str) or (actual_model is not None and not isinstance(actual_model, str)):
             raise ValueError("Invalid response")
+        if not content.strip():
+            raise ModelUnavailable("Local model returned an empty proposal; no proposal was saved.")
         proposal = json.loads(content)
     except httpx.TimeoutException as exc:
         raise ModelUnavailable("Local model timed out; replay remains a separate option.") from exc

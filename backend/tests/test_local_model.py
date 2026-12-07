@@ -31,6 +31,7 @@ class LocalModelTests(unittest.TestCase):
             self.assertNotIn("authorization", request.headers)
             body = json.loads(request.content)
             self.assertEqual(body["model"], "gemma4:12b")
+            self.assertEqual(body["reasoning_effort"], "none")
             content = {"summary": "Bind values", "rationale": "Avoid interpolation", "limitations": ["Not validated"], "unified_diff": diff or self.diff}
             return httpx.Response(200, json={"model": "gemma4:12b", "choices": [{"message": {"content": json.dumps(content)}}]})
         return httpx.MockTransport(handler)
