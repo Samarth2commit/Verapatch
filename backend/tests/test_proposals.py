@@ -186,6 +186,26 @@ class ProposalTests(unittest.TestCase):
             self.assertEqual({item["status"] for item in stale["checks"]}, {"STALE"})
         self.assertEqual(self.client.post(f"/api/jobs/{job_id}/provider-pr", headers=self.headers).status_code, 403)
 
+    def test_failed_candidate_persistence_cleans_copy_and_allows_retry(self):
+        job_id = self.create_job()
+        job = self.client.get("/api/jobs/" + job_id).json()
+        generated = self.client.post(
+            f"/api/jobs/{job_id}/actions/generate",
+            headers={**self.headers, "Idempotency-Key": "generate-cleanup"},
+            json={"mode": "replay", "expected_version": job["version"], "context_digest": job["context"]["digest"]},
+        ).json()
+        body = {"expected_version": generated["version"], "candidate_id": generated["candidate"]["id"], "diff_digest": generated["candidate"]["diff_sha256"]}
+        url = f"/api/jobs/{job_id}/actions/prepare-candidate"
+        headers = {**self.headers, "Idempotency-Key": "prepare-cleanup"}
+        with patch.object(self.client.app.state.store, "finish_candidate", side_effect=ValueError("Candidate changed before persistence")):
+            failed = self.client.post(url, headers=headers, json=body)
+        self.assertEqual(failed.status_code, 409)
+        self.assertEqual(list((self.root / ".demo/candidates").iterdir()), [])
+        self.assertEqual(self.source.read_bytes(), self.original)
+        retried = self.client.post(url, headers=headers, json=body)
+        self.assertEqual(retried.status_code, 200)
+        self.assertEqual(retried.json()["status"], "PREPARED")
+
     def test_interrupted_validation_never_becomes_a_pass(self):
         job_id = self.create_job()
         job = self.client.get("/api/jobs/" + job_id).json()

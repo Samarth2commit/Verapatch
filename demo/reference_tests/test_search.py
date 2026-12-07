@@ -29,5 +29,8 @@ class SearchRegressionTests(unittest.TestCase):
     def test_normal_lookup(self):
         self.assertEqual(search.find_user(self.connection, "alice"), [(1,)])
 
+    def test_missing_name_returns_no_rows(self):
+        self.assertEqual(search.find_user(self.connection, "nobody"), [])
+
     def test_sql_injection_returns_no_rows(self):
         self.assertEqual(search.find_user(self.connection, "' OR 1=1 --"), [])

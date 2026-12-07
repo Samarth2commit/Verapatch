@@ -2,6 +2,55 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Current Samarth integration - 7 December 2026 (India time)
+
+- User identified himself as Samarth and requested all branch updates, a
+  documentation review and work following his team playbook. Reviewed the
+  supplied 24-page `VeraPatch_Team_Build_Playbook.pdf`; S1-S4 cover trusted
+  tests, restricted validation, integration and rehearsal. See
+  `docs/source-review.md`, `docs/team-plan.md` and `docs/samarth-runbook.md`.
+- Fetched all upstream branches: `main` at `0eaf031`, `Samarth` at `1ed3630`,
+  `Docs` at `9658f69`. Combined both implementations in isolated branch
+  `codex/samarth-validation`, merge commit `82effa8`. The original Samarth
+  checkout and its two staged Netlify files are preserved. Do not push this
+  work to the historical fork/demo-branch named below.
+- Preserve the legacy `app/` API/tests; use `python -m backend` for the newer
+  connected demo. Full Docs frontend restored. Windows source/diff bytes use
+  LF; Git patch input uses bytes to prevent CRLF translation. Legacy setup
+  now declares SQLAlchemy. An isolated `.venv` contains documented dependencies.
+- S1 prepared: three independent cases and digest-bound good/bad `test_stub`
+  patches. Static consistency/applicability checks pass; behavior in Docker is
+  still unverified. The runner requires all three cases before reporting PASS.
+- S2 advanced: portable bounded pipe reader, safe owned-tree cleanup for
+  Windows read-only Git objects, exact candidate admission retained. No
+  candidate code ran on the host. Docker/Semgrep/Trivy/Genesis are absent from
+  PATH; no pinned runner image, live scanner output or accepted live model
+  proposal was demonstrated in this session.
+- `/docs` is enabled locally. Swagger exposes X-CSRF-Token authorization;
+  API-origin requests remain protected by loopback Host, Origin and token
+  checks. Provider PR writes remain disabled.
+- Owned sample reset twice produced real base commit
+  `545b7a098e51f602f0f194a3c4de6aacf1fab0da` with reference digest
+  `9fbe6817339130be78e2eb7a868be4a3731007a3fc14d39ae3b95e43d834bff3`.
+- Verification and limits are recorded in `docs/samarth-acceptance.md`.
+  Genesis is unavailable here; its canonical task/review states are unchanged.
+  No teammate receipt, human review, S3 live acceptance, S4 rehearsal, public
+  deployment or provider approval is claimed.
+
+## Resume Samarth's work
+
+1. Enter `.worktrees/samarth-validation` from the original checkout and inspect
+   Git status. Read the team register and runbook.
+2. Review the local implementation, then prepare a reviewed Docker image and
+   Harsh's pinned scanner assets. Run baseline/good/bad inside that boundary.
+3. Have TU confirm the candidate/check handoff and integrate actual scanner/
+   model evidence. Complete S3 failures, second-operator startup and S4
+   rehearsals; record actual outcomes and receipts.
+
+The remaining sections below are the imported Docs session's historical
+handoff. Its machine, branch, tool and permissions claims are not current
+Samarth-session observations.
+
 ## Goal and scope
 
 Build a controlled demo: sample project → real Semgrep and Trivy findings →

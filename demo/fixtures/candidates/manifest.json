@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "origin": "test_stub",
+  "base_sha": null,
+  "source_path": "src/search.py",
+  "source_sha256": "cdb3cec5012d93064a8d62b5fe1bc8dc2076dc27ac494ffad1241495cf551d45",
+  "reference_tests_sha256": "9fbe6817339130be78e2eb7a868be4a3731007a3fc14d39ae3b95e43d834bff3",
+  "baseline_expected": {
+    "status": "FAIL",
+    "test_count": 3,
+    "cases": {
+      "test_normal_lookup": "PASS",
+      "test_missing_name_returns_no_rows": "PASS",
+      "test_sql_injection_returns_no_rows": "FAIL"
+    }
+  },
+  "candidates": [
+    {
+      "id": "reference-parameterized",
+      "origin": "test_stub",
+      "patch": "reference-parameterized.patch",
+      "diff_sha256": "873600d08c64c70da7a2ecaa4f8ce0373e96c9643710dbf2485ea9f4b51c2b87",
+      "candidate_source_sha256": "65cdbdf9403753555c89462fe6e18ef40c60393b181cc1eecd821f30465b1849",
+      "expected": {
+        "status": "PASS",
+        "test_count": 3,
+        "cases": {
+          "test_normal_lookup": "PASS",
+          "test_missing_name_returns_no_rows": "PASS",
+          "test_sql_injection_returns_no_rows": "PASS"
+        }
+      }
+    },
+    {
+      "id": "bad-always-empty",
+      "origin": "test_stub",
+      "patch": "bad-always-empty.patch",
+      "diff_sha256": "06cfbab14a54a1419b90f625afde2652e72b2afc00f4417ddb9cd60026c3cab2",
+      "candidate_source_sha256": "bdecc2921a453d0d8cca130f21e5679999104e393104dc1c9331992d377641a2",
+      "expected": {
+        "status": "FAIL",
+        "test_count": 3,
+        "cases": {
+          "test_normal_lookup": "FAIL",
+          "test_missing_name_returns_no_rows": "PASS",
+          "test_sql_injection_returns_no_rows": "PASS"
+        }
+      }
+    }
+  ]
+}

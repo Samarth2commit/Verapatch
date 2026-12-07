@@ -8,7 +8,7 @@ import tempfile
 
 from backend.app.local_model import _validate_diff
 from backend.app.proposals import ProposalBlocked
-from demo.setup_sample import _git
+from demo.setup_sample import _git, _remove_owned_tree
 
 
 def prepare_candidate(root: Path, base_sha: str, diff: str) -> dict[str, str]:
@@ -46,7 +46,7 @@ def prepare_candidate(root: Path, base_sha: str, diff: str) -> dict[str, str]:
         try:
             result = subprocess.run(
                 ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-C", str(candidate), "apply", "-"],
-                input=diff, text=True, capture_output=True, timeout=10, env=environment,
+                input=diff.encode("utf-8"), capture_output=True, timeout=10, env=environment,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise ProposalBlocked("Could not apply the proposal to the disposable copy.") from exc
@@ -61,5 +61,5 @@ def prepare_candidate(root: Path, base_sha: str, diff: str) -> dict[str, str]:
             "relative_directory": str(candidate.relative_to(root)),
         }
     except BaseException:
-        shutil.rmtree(candidate)
+        _remove_owned_tree(candidate, candidates)
         raise

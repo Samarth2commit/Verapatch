@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import tempfile
 
@@ -16,6 +17,38 @@ SOURCE_ROOT = Path(__file__).resolve().parent / "sample_source"
 REFERENCE_ROOT = Path(__file__).resolve().parent / "reference_tests"
 OWNER_MARKER = ".verapatch-owned-sample"
 OWNER_CONTENT = "VeraPatch disposable demo sample v1\n"
+
+
+def _remove_owned_tree(directory: Path, owned_parent: Path) -> None:
+    """Remove one caller-owned child; retry only read-only deletion failures.
+
+    The caller establishes ownership (the sample marker or its own mkdtemp
+    result). Validate the absolute target before recursive deletion and again
+    before changing a failed descendant's mode. Never follow a link or retry
+    an unrelated permission/ACL failure.
+    """
+    parent = owned_parent.resolve(strict=True)
+    target = Path(os.path.abspath(directory))
+    if (
+        owned_parent.is_symlink() or directory.is_symlink()
+        or target.parent != parent or directory.resolve(strict=True) != target
+        or not target.is_dir()
+    ):
+        raise ValueError("Refusing to remove a tree outside its owned parent")
+
+    def retry_readonly(operation, failed_path, error):
+        if not isinstance(error, PermissionError) or operation not in (os.unlink, os.remove, os.rmdir):
+            raise error
+        failed = Path(os.path.abspath(failed_path))
+        if failed.is_symlink() or not failed.is_relative_to(target) or failed.resolve(strict=True) != failed:
+            raise error
+        mode = failed.stat().st_mode
+        if mode & stat.S_IWUSR:
+            raise error
+        failed.chmod(mode | stat.S_IWUSR)
+        operation(failed_path)
+
+    shutil.rmtree(target, onexc=retry_readonly)
 
 
 def _git(directory: Path, *args: str) -> str:
@@ -83,7 +116,7 @@ def prepare_sample(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
     # Do not leave a previous successful revision available if setup fails.
     metadata_path.unlink(missing_ok=True)
     if sample.exists():
-        shutil.rmtree(sample)
+        _remove_owned_tree(sample, demo_dir)
     sample.mkdir(mode=0o700)
     (sample / OWNER_MARKER).write_text(OWNER_CONTENT, encoding="utf-8")
     (sample / "src").mkdir()

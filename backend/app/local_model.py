@@ -52,7 +52,7 @@ def _validate_diff(root: Path, diff: str) -> None:
     try:
         result = subprocess.run(
             ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-C", str(sample), "apply", "--check", "-"],
-            input=diff, text=True, capture_output=True, timeout=10, env=environment,
+            input=diff.encode("utf-8"), capture_output=True, timeout=10, env=environment,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ProposalBlocked("The proposed diff could not be checked.") from exc

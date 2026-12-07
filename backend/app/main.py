@@ -4,13 +4,13 @@ import hashlib
 from contextlib import asynccontextmanager
 from pathlib import Path
 import secrets
-import shutil
 from typing import Literal
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.app.candidates import prepare_candidate
@@ -20,10 +20,14 @@ from backend.app.runner import candidate_current, cleanup_interrupted, validate
 from backend.app.sample import SampleUnavailable, inspect_sample
 from backend.app.scanners import InvalidReport, load_replay
 from backend.app.store import Store
+from demo.setup_sample import _remove_owned_tree
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ALLOWED_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173"}
+ALLOWED_ORIGINS = {
+    "http://localhost:5173", "http://127.0.0.1:5173",
+    "http://localhost:8000", "http://127.0.0.1:8000",
+}
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
@@ -82,7 +86,14 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
             cleanup_interrupted(interrupted_id)
         yield
 
-    app = FastAPI(title="VeraPatch local demo", docs_url=None, redoc_url=None, lifespan=lifespan)
+    csrf_header = APIKeyHeader(
+        name="X-CSRF-Token", auto_error=False,
+        description="GET /api/session, then paste csrf_token here. Local mutations also require an allowed Origin.",
+    )
+    app = FastAPI(
+        title="VeraPatch local demo", docs_url="/docs", redoc_url=None,
+        lifespan=lifespan, dependencies=[Security(csrf_header)],
+    )
     app.state.store = store
 
     def current_project() -> dict[str, str]:
@@ -270,12 +281,12 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         finally:
-            if build:
-                candidate_path = root / build["relative_directory"]
-                if candidate_path.parent == root / ".demo/candidates" and not candidate_path.is_symlink():
-                    shutil.rmtree(candidate_path, ignore_errors=True)
-            if reserved:
-                store.cancel_candidate(job_id, body.expected_version, body.candidate_id, body.diff_digest, idempotency_key)
+            try:
+                if build:
+                    _remove_owned_tree(root / build["relative_directory"], root / ".demo/candidates")
+            finally:
+                if reserved:
+                    store.cancel_candidate(job_id, body.expected_version, body.candidate_id, body.diff_digest, idempotency_key)
 
     @app.get("/api/jobs/{job_id}/candidate")
     def get_candidate(job_id: str):

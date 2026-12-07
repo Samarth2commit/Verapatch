@@ -5,10 +5,10 @@ import json
 import os
 from pathlib import Path
 import re
-import selectors
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import uuid
 
@@ -22,46 +22,70 @@ def _unavailable(kind: str, reason: str, sha: str) -> dict:
 def _execute(command: list[str], container_name: str, timeout: int = 60) -> tuple[int | None, str, str | None]:
     """Bound wall time and output; remove a named container if the client stops."""
     try:
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
     except OSError:
         return None, "", "Docker could not be started."
     output = bytearray()
     failure = None
     deadline = time.monotonic() + timeout
-    selector = selectors.DefaultSelector()
     assert process.stdout is not None
-    selector.register(process.stdout, selectors.EVENT_READ)
-    try:
-        while True:
-            if time.monotonic() >= deadline:
-                failure = "The check timed out."
-                break
-            events = selector.select(min(0.5, max(0, deadline - time.monotonic())))
-            if events:
+    finished = threading.Event()
+    stopping = threading.Event()
+    read_failure = []
+
+    def read_output() -> None:
+        # Windows selectors cannot watch anonymous subprocess pipes. A dedicated
+        # reader blocks in the OS instead, retaining at most the output budget.
+        try:
+            while not stopping.is_set():
                 chunk = os.read(process.stdout.fileno(), 4096)
-                if not chunk:
+                if not chunk or stopping.is_set():
                     break
-                output.extend(chunk)
-                if len(output) > 65_536:
-                    failure = "The check exceeded its output limit."
+                remaining = 65_536 - len(output)
+                output.extend(chunk[:remaining])
+                if len(chunk) > remaining:
+                    read_failure.append("The check exceeded its output limit.")
                     break
-            elif process.poll() is not None:
-                break
-        if failure:
-            process.kill()
-        process.wait(timeout=5)
-    except (OSError, subprocess.TimeoutExpired):
+        except (OSError, ValueError):
+            if not stopping.is_set():
+                read_failure.append("The check output could not be read.")
+        finally:
+            finished.set()
+
+    reader = threading.Thread(target=read_output, name="verapatch-output-reader", daemon=True)
+    try:
+        reader.start()
+        if not finished.wait(max(0, deadline - time.monotonic())):
+            failure = "The check timed out."
+        elif read_failure:
+            failure = read_failure[0]
+        else:
+            # EOF alone does not prove the child exited: it can close stdout
+            # and keep running, so waiting for exit uses the same deadline.
+            process.wait(timeout=max(0, deadline - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        failure = "The check timed out."
+    except OSError:
         failure = "The check could not be completed."
-        process.kill()
-        process.wait()
     finally:
-        selector.close()
-        process.stdout.close()
-        if failure:
+        stopping.set()
+        interrupted = process.poll() is None
+        if interrupted:
+            try:
+                process.kill()
+                process.wait(timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
+                failure = failure or "The check could not be stopped."
+        if failure or interrupted:
             try:
                 subprocess.run(["docker", "rm", "-f", container_name], capture_output=True, timeout=10, check=False)
             except (OSError, subprocess.TimeoutExpired):
                 pass
+        # Use an unbuffered pipe so closing it never waits for a buffered-read
+        # lock. A bounded join also covers an inherited pipe held by a child.
+        process.stdout.close()
+        if reader.ident is not None:
+            reader.join(timeout=1)
     return process.returncode, output.decode("utf-8", errors="replace")[-8_000:], failure
 
 
@@ -172,9 +196,9 @@ def validate(root: Path, build: dict, run_id: str | None = None, *, execute=_exe
                 elif code == 124:
                     checks[index] = {"kind": kind, "status": "TIMED_OUT", "origin": "live", "reason": "The restricted check reached its time limit.", "candidate_sha": sha, "image": image}
                 elif kind == "tests":
-                    complete = all(text in output for text in ("test_normal_lookup", "test_sql_injection_returns_no_rows", "Ran 2 tests"))
+                    complete = all(text in output for text in ("test_normal_lookup", "test_missing_name_returns_no_rows", "test_sql_injection_returns_no_rows", "Ran 3 tests"))
                     status = "PASS" if code == 0 and complete and "OK" in output else "FAIL" if code != 0 and complete and "FAILED" in output else "INCONCLUSIVE"
-                    checks[index] = {"kind": kind, "status": status, "origin": "live", "reason": "Trusted regression suite executed in the restricted container.", "candidate_sha": sha, "image": image, "test_count": 2 if complete else None, "output": output}
+                    checks[index] = {"kind": kind, "status": status, "origin": "live", "reason": "Trusted regression suite executed in the restricted container.", "candidate_sha": sha, "image": image, "test_count": 3 if complete else None, "output": output}
                 else:
                     status = "PASS" if code == 0 else "FAIL" if "SyntaxError" in output else "INCONCLUSIVE"
                     checks[index] = {"kind": kind, "status": status, "origin": "live", "reason": "Syntax check executed in the restricted container.", "candidate_sha": sha, "image": image, "output": output}

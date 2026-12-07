@@ -42,11 +42,11 @@ class RestrictedRunnerTests(unittest.TestCase):
             self.assertEqual([item.name for item in reference_path.iterdir()], ["test_search.py"])
             if len(commands) == 1:
                 return 0, "", None
-            return 0, "test_normal_lookup ... ok\ntest_sql_injection_returns_no_rows ... ok\nRan 2 tests\nOK\n", None
-        with patch.dict(os.environ, {"VERAPATCH_RUNNER_IMAGE": "sha256:" + "a" * 64}):
+            return 0, "test_normal_lookup ... ok\ntest_missing_name_returns_no_rows ... ok\ntest_sql_injection_returns_no_rows ... ok\nRan 3 tests\nOK\n", None
+        with patch.dict(os.environ, {"VERAPATCH_RUNNER_IMAGE": "sha256:" + "a" * 64}), patch("backend.app.runner.shutil.which", return_value="docker"):
             checks = validate(self.root, self.build, execute=fake_execute)
         self.assertEqual([check["status"] for check in checks], ["PASS", "PASS", "UNAVAILABLE", "UNAVAILABLE"])
-        self.assertEqual(checks[1]["test_count"], 2)
+        self.assertEqual(checks[1]["test_count"], 3)
         self.assertEqual(len(commands), 2)
 
     def test_incomplete_suite_and_changed_candidate_cannot_pass(self):
@@ -54,13 +54,23 @@ class RestrictedRunnerTests(unittest.TestCase):
             if "-c" in command:
                 return 0, "", None
             return 0, "Ran 0 tests\nOK\n", None
-        with patch.dict(os.environ, {"VERAPATCH_RUNNER_IMAGE": "sha256:" + "a" * 64}):
+        with patch.dict(os.environ, {"VERAPATCH_RUNNER_IMAGE": "sha256:" + "a" * 64}), patch("backend.app.runner.shutil.which", return_value="docker"):
             checks = validate(self.root, self.build, execute=incomplete)
             self.assertEqual(checks[1]["status"], "INCONCLUSIVE")
             (self.root / self.build["relative_directory"] / "src/search.py").write_text("# changed\n")
             changed = validate(self.root, self.build, execute=incomplete)
         self.assertEqual(changed[0]["status"], "INCONCLUSIVE")
         self.assertEqual(changed[1]["status"], "INCONCLUSIVE")
+
+    def test_old_two_case_suite_cannot_pass(self):
+        def old_suite(command, name):
+            if "-c" in command:
+                return 0, "", None
+            return 0, "test_normal_lookup ... ok\ntest_sql_injection_returns_no_rows ... ok\nRan 2 tests\nOK\n", None
+        with patch.dict(os.environ, {"VERAPATCH_RUNNER_IMAGE": "sha256:" + "a" * 64}), patch("backend.app.runner.shutil.which", return_value="docker"):
+            checks = validate(self.root, self.build, execute=old_suite)
+        self.assertEqual(checks[1]["status"], "INCONCLUSIVE")
+        self.assertIsNone(checks[1]["test_count"])
 
 
 if __name__ == "__main__":

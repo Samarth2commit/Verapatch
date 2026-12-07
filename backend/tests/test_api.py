@@ -85,6 +85,23 @@ class DemoApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("idempotency-key", response.headers["access-control-allow-headers"].lower())
 
+    def test_interactive_docs_expose_session_header_and_keep_mutations_guarded(self):
+        prepare_sample(self.root)
+        origin = "http://127.0.0.1:8000"
+        response = self.client.get("/docs", headers={"Origin": origin})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("SwaggerUIBundle", response.text)
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        schema = self.client.get("/openapi.json").json()
+        security = schema["components"]["securitySchemes"]["APIKeyHeader"]
+        self.assertEqual(security["name"], "X-CSRF-Token")
+        self.assertEqual(self.client.post("/api/project/refresh", headers={"Origin": origin}).status_code, 403)
+        token = self.client.get("/api/session", headers={"Origin": origin}).json()["csrf_token"]
+        self.assertEqual(self.client.post(
+            "/api/project/refresh", headers={"Origin": origin, "X-CSRF-Token": token},
+        ).status_code, 200)
+        self.assertEqual(self.client.get("/docs", headers={"Host": "evil.example"}).status_code, 400)
+
     def test_changed_sample_is_not_misrepresented_as_current(self):
         prepare_sample(self.root)
         (self.root / ".demo/sample_repo/src/search.py").write_text("# modified\n", encoding="utf-8")
