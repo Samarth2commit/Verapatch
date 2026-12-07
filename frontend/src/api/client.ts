@@ -37,6 +37,14 @@ export type Job = {
   attemptCount: number;
 };
 
+export type Preview = {
+  id: string;
+  label: string;
+  notice: string;
+  checks: { kind: string; status: string; reason: string }[];
+  reviews: { id: string; decision: string; comment: string; created_at: string }[];
+};
+
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -113,6 +121,50 @@ export async function prepareContext(finding: Finding): Promise<Job> {
 export async function generateProposal(job: Job, mode: 'local' | 'replay'): Promise<Job> {
   return parseJob(await action(`/jobs/${encodeURIComponent(job.id)}/actions/generate`, `proposal-${job.id}-${job.version}-${mode}`, {
     mode, expected_version: job.version, context_digest: job.context.digest,
+  }));
+}
+
+function parsePreview(value: unknown): Preview {
+  if (!record(value) || typeof value.id !== 'string' || typeof value.label !== 'string' ||
+      typeof value.notice !== 'string' || !Array.isArray(value.checks) || !Array.isArray(value.reviews)) {
+    throw new Error('The preview response was invalid.');
+  }
+  const checks = value.checks.map((item: unknown) => {
+    if (!record(item) || typeof item.kind !== 'string' || typeof item.status !== 'string' || typeof item.reason !== 'string') {
+      throw new Error('The check evidence was invalid.');
+    }
+    return { kind: item.kind, status: item.status, reason: item.reason };
+  });
+  const reviews = value.reviews.map((item: unknown) => {
+    if (!record(item) || typeof item.id !== 'string' || typeof item.decision !== 'string' ||
+        typeof item.comment !== 'string' || typeof item.created_at !== 'string') {
+      throw new Error('The local review response was invalid.');
+    }
+    return { id: item.id, decision: item.decision, comment: item.comment, created_at: item.created_at };
+  });
+  return { id: value.id, label: value.label, notice: value.notice, checks, reviews };
+}
+
+export async function getPreview(job: Job): Promise<Preview | null> {
+  const response = await fetch(`${API_URL}/jobs/${encodeURIComponent(job.id)}/pr-preview`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Could not load the local preview.');
+  return parsePreview(await response.json());
+}
+
+export async function createPreview(job: Job): Promise<Preview> {
+  if (!job.candidate) throw new Error('A proposal is required before preview.');
+  return parsePreview(await action(`/jobs/${encodeURIComponent(job.id)}/pr-preview`,
+    `preview-${job.id}-${job.version}-${job.candidate.diff_sha256}`, {
+      expected_version: job.version, diff_digest: job.candidate.diff_sha256,
+    }));
+}
+
+export async function recordLocalReview(job: Job, preview: Preview, decision: string, comment: string): Promise<Preview> {
+  if (!job.candidate) throw new Error('A proposal is required before review.');
+  return parsePreview(await action(`/jobs/${encodeURIComponent(job.id)}/preview-review`, crypto.randomUUID(), {
+    expected_version: job.version, diff_digest: job.candidate.diff_sha256,
+    preview_id: preview.id, decision, comment,
   }));
 }
 

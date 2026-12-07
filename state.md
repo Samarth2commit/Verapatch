@@ -67,6 +67,10 @@ Live actions and replayed evidence must always be distinguishable.
   preview and record local review decisions against the proposal digest. All
   checks are `UNAVAILABLE`; the provider-PR endpoint is hard-disabled. Seventeen
   backend tests pass. No restricted runner, actual checks or provider PR exist.
+- D13 partial implementation: the same workspace displays the blocked preview,
+  all four unavailable checks, and local-review controls. The preview was
+  verified in the browser. Review persistence was tested in an isolated test
+  database; no human or provider review is claimed for the live demo session.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
@@ -78,7 +82,7 @@ Live actions and replayed evidence must always be distinguishable.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
 3. Review D01's sample reset and isolation assumptions, verify D02–D08 and the
-   partial D12 preview, then continue D09/D10 in `docs/IMPLEMENTATION_PLAN.md`.
+   partial D12/D13 preview, then continue D09/D10 in `docs/IMPLEMENTATION_PLAN.md`.
    Review is not a claimed
    approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.

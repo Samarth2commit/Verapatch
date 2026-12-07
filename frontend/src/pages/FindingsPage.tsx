@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, FileSearch, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { generateProposal, getFindings, prepareContext, replayExamples, type Finding, type Job } from '../api/client';
+import { createPreview, generateProposal, getFindings, getPreview, prepareContext, recordLocalReview, replayExamples, type Finding, type Job, type Preview } from '../api/client';
 
 type ViewState =
   | { status: 'loading' }
@@ -19,6 +19,8 @@ export const FindingsPage = () => {
   const [job, setJob] = useState<Job | null>(null);
   const [jobBusy, setJobBusy] = useState(false);
   const [generatingMode, setGeneratingMode] = useState<'local' | 'replay' | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [comment, setComment] = useState('');
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setView({ status: 'loading' });
@@ -56,7 +58,9 @@ export const FindingsPage = () => {
     setJobBusy(true);
     setActionError('');
     try {
-      setJob(await prepareContext(finding));
+      const current = await prepareContext(finding);
+      setJob(current);
+      setPreview(current.candidate ? await getPreview(current) : null);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not prepare context.');
     } finally {
@@ -71,11 +75,39 @@ export const FindingsPage = () => {
     setActionError('');
     try {
       setJob(await generateProposal(job, mode));
+      setPreview(null);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not generate the replay proposal.');
     } finally {
       setJobBusy(false);
       setGeneratingMode(null);
+    }
+  }
+
+  async function openPreview() {
+    if (!job) return;
+    setJobBusy(true);
+    setActionError('');
+    try {
+      setPreview(await createPreview(job));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not create the local preview.');
+    } finally {
+      setJobBusy(false);
+    }
+  }
+
+  async function review(decision: string) {
+    if (!job || !preview) return;
+    setJobBusy(true);
+    setActionError('');
+    try {
+      setPreview(await recordLocalReview(job, preview, decision, comment));
+      setComment('');
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not save the local review.');
+    } finally {
+      setJobBusy(false);
     }
   }
 
@@ -131,7 +163,7 @@ export const FindingsPage = () => {
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {visible.map(item => (
                   <li key={item.id}>
-                    <button type="button" disabled={jobBusy} onClick={() => { setSelected(item.id); setJob(null); setActionError(''); }} aria-pressed={item.id === selected} className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-teal-700 ${item.id === selected ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
+                    <button type="button" disabled={jobBusy} onClick={() => { setSelected(item.id); setJob(null); setPreview(null); setComment(''); setActionError(''); }} aria-pressed={item.id === selected} className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-teal-700 ${item.id === selected ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{item.description}</span>
                         <span className="mt-1 block truncate text-xs text-slate-500">{item.location.path} · {item.rule_id}</span>
@@ -210,7 +242,29 @@ export const FindingsPage = () => {
                             {job.candidate.actual_model && <p className="mt-2 text-xs text-slate-500">Model: {job.candidate.actual_model}</p>}
                             <pre className="mt-3 max-h-72 overflow-auto rounded bg-slate-950 p-3 text-xs leading-5 text-slate-100"><code>{job.candidate.unified_diff}</code></pre>
                             {job.candidate.limitations.map(note => <p key={note} className="mt-3 text-xs leading-5 text-slate-500">{note}</p>)}
-                            <p className="mt-3 text-xs text-slate-500">Checks and PR preview are not connected yet.</p>
+                            {!preview && <button type="button" disabled={jobBusy} onClick={() => void openPreview()} className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">View blocked PR preview</button>}
+                          </div>
+                        )}
+                        {preview && (
+                          <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">3 · Checks and review</p>
+                            <h3 className="mt-3 font-semibold">{preview.label}</h3>
+                            <p className="mt-2 text-sm leading-6 text-amber-800 dark:text-amber-200">{preview.notice}</p>
+                            <ul className="mt-4 divide-y divide-slate-100 text-sm dark:divide-slate-800">
+                              {preview.checks.map(check => <li key={check.kind} className="flex justify-between gap-3 py-2"><span className="capitalize">{check.kind}</span><span className="text-xs font-semibold text-amber-800 dark:text-amber-200">{check.status}</span></li>)}
+                            </ul>
+                            <p className="mt-3 text-xs leading-5 text-slate-500">No candidate commit or real PR exists. Validation has not run.</p>
+                            <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+                              <h4 className="text-sm font-semibold">Local demo review — no provider approval</h4>
+                              <label htmlFor="review-comment" className="mt-3 block text-xs font-medium text-slate-600 dark:text-slate-300">Comment (optional)</label>
+                              <textarea id="review-comment" value={comment} maxLength={1000} onChange={event => setComment(event.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm dark:border-slate-700 dark:bg-slate-900" />
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                <button type="button" disabled={jobBusy} onClick={() => void review('LOCAL_ACKNOWLEDGED')} className="rounded-lg bg-[#18565c] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Acknowledge locally</button>
+                                <button type="button" disabled={jobBusy} onClick={() => void review('LOCAL_CHANGES_REQUESTED')} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50 dark:border-slate-700">Request changes</button>
+                                <button type="button" disabled={jobBusy} onClick={() => void review('LOCAL_REJECTED')} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50 dark:border-slate-700">Reject locally</button>
+                              </div>
+                              {preview.reviews.length > 0 && <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">{preview.reviews.map(entry => <li key={entry.id} className="rounded bg-slate-50 p-2 dark:bg-slate-900"><strong>{entry.decision.replaceAll('_', ' ')}</strong>{entry.comment && <span> · {entry.comment}</span>}</li>)}</ul>}
+                            </div>
                           </div>
                         )}
                       </>
