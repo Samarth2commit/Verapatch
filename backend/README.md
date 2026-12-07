@@ -21,6 +21,11 @@ The operator must ensure the local service does not forward code remotely.
 A browser on the configured Vite origins must include the session token and an
 idempotency key with replay or proposal requests.
 
+The local PR preview reports all four checks as unavailable until a restricted
+runner exists. Local acknowledgements, rejections and change requests are
+stored against the exact proposal; they are not provider reviews. The provider
+PR endpoint is hard-disabled and makes no external writes.
+
 Run the API tests from the root with:
 
 ```sh

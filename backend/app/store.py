@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
 import uuid
@@ -77,6 +78,32 @@ class Store:
                     candidate_json TEXT NOT NULL,
                     UNIQUE(job_id, attempt_number)
                 );
+                CREATE TABLE IF NOT EXISTS previews (
+                    id TEXT PRIMARY KEY,
+                    job_id TEXT NOT NULL REFERENCES jobs(id),
+                    diff_digest TEXT NOT NULL,
+                    snapshot_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    UNIQUE(job_id, diff_digest)
+                );
+                CREATE TABLE IF NOT EXISTS preview_reviews (
+                    id TEXT PRIMARY KEY,
+                    preview_id TEXT NOT NULL REFERENCES previews(id),
+                    decision TEXT NOT NULL,
+                    comment TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS preview_requests (
+                    request_key TEXT PRIMARY KEY,
+                    request_digest TEXT NOT NULL,
+                    response_json TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS review_requests (
+                    request_key TEXT PRIMARY KEY,
+                    request_digest TEXT NOT NULL,
+                    review_id TEXT NOT NULL REFERENCES preview_reviews(id),
+                    response_json TEXT
+                );
                 """
             )
             columns = {row[1] for row in db.execute("PRAGMA table_info(findings)")}
@@ -92,6 +119,9 @@ class Store:
                     snapshot = self._job_from_db(db, row["job_id"])
                     if snapshot:
                         db.execute("UPDATE generation_requests SET response_json = ? WHERE request_key = ?", (json.dumps(snapshot), row["request_key"]))
+            review_columns = {row[1] for row in db.execute("PRAGMA table_info(review_requests)")}
+            if "response_json" not in review_columns:
+                db.execute("ALTER TABLE review_requests ADD COLUMN response_json TEXT")
 
     @contextmanager
     def connect(self):
@@ -308,4 +338,79 @@ class Store:
             db.execute("UPDATE jobs SET state = ?, version = version + 1, candidate_json = ? WHERE id = ?", ("PATCH_PROPOSED", json.dumps(proposal), job_id))
             snapshot = self._job_from_db(db, job_id)
             db.execute("UPDATE generation_requests SET response_json = ? WHERE request_key = ?", (json.dumps(snapshot), key))
+            return snapshot
+
+    @staticmethod
+    def _preview_from_db(db: sqlite3.Connection, job_id: str, digest: str) -> dict | None:
+        row = db.execute("SELECT * FROM previews WHERE job_id = ? AND diff_digest = ?", (job_id, digest)).fetchone()
+        if not row:
+            return None
+        preview = json.loads(row["snapshot_json"])
+        preview["id"] = row["id"]
+        preview["created_at"] = row["created_at"]
+        preview["reviews"] = [dict(item) for item in db.execute(
+            "SELECT id, decision, comment, created_at FROM preview_reviews WHERE preview_id = ? ORDER BY rowid", (row["id"],)
+        ).fetchall()]
+        return preview
+
+    def preview(self, job_id: str, digest: str) -> dict | None:
+        with self.connect() as db:
+            return self._preview_from_db(db, job_id, digest)
+
+    def create_preview(self, job: dict, finding: dict, version: int, digest: str, key: str) -> dict:
+        request_digest = hashlib.sha256(json.dumps([job["id"], version, digest]).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            prior = db.execute("SELECT request_digest, response_json FROM preview_requests WHERE request_key = ?", (key,)).fetchone()
+            if prior:
+                if prior["request_digest"] != request_digest:
+                    raise ValueError("Idempotency key was already used for a different preview")
+                return json.loads(prior["response_json"])
+            current = self._job_from_db(db, job["id"])
+            if not current or current["version"] != version or not current["candidate"] or current["candidate"]["diff_sha256"] != digest:
+                raise ValueError("The proposal changed; review it again before creating a preview")
+            existing = self._preview_from_db(db, job["id"], digest)
+            if existing:
+                db.execute("INSERT INTO preview_requests VALUES (?, ?, ?)", (key, request_digest, json.dumps(existing)))
+                return existing
+            snapshot = {
+                "kind": "preview", "label": "Preview — no PR opened", "job_id": job["id"],
+                "base_sha": current["base_sha"], "candidate_sha": None,
+                "diff_sha256": digest, "finding": finding, "candidate": current["candidate"],
+                "checks": [
+                    {"kind": kind, "status": "UNAVAILABLE", "origin": None, "reason": "Restricted validation has not run."}
+                    for kind in ("build", "tests", "semgrep", "trivy")
+                ],
+                "provider_id": None, "provider_url": None,
+                "notice": "Blocked — preview only. No provider PR or approval exists.",
+            }
+            preview_id = str(uuid.uuid4())
+            created = datetime.now(timezone.utc).isoformat()
+            db.execute("INSERT INTO previews VALUES (?, ?, ?, ?, ?)", (preview_id, job["id"], digest, json.dumps(snapshot), created))
+            result = self._preview_from_db(db, job["id"], digest)
+            db.execute("INSERT INTO preview_requests VALUES (?, ?, ?)", (key, request_digest, json.dumps(result)))
+            return result
+
+    def add_review(self, job: dict, preview_id: str, digest: str, version: int, decision: str, comment: str, key: str) -> dict:
+        request_digest = hashlib.sha256(json.dumps([job["id"], preview_id, digest, version, decision, comment]).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            prior = db.execute("SELECT request_digest, response_json FROM review_requests WHERE request_key = ?", (key,)).fetchone()
+            if prior:
+                if prior["request_digest"] != request_digest:
+                    raise ValueError("Idempotency key was already used for a different review")
+                if not prior["response_json"]:
+                    raise ValueError("Previous review could not be reconciled")
+                return json.loads(prior["response_json"])
+            current = self._job_from_db(db, job["id"])
+            preview = self._preview_from_db(db, job["id"], digest)
+            if not current or current["version"] != version or not current["candidate"] or current["candidate"]["diff_sha256"] != digest:
+                raise ValueError("The proposal changed; review the current proposal instead")
+            if not preview or preview["id"] != preview_id:
+                raise ValueError("Preview does not match the current proposal")
+            review_id = str(uuid.uuid4())
+            created = datetime.now(timezone.utc).isoformat()
+            db.execute("INSERT INTO preview_reviews VALUES (?, ?, ?, ?, ?)", (review_id, preview_id, decision, comment, created))
+            snapshot = self._preview_from_db(db, job["id"], digest)
+            db.execute("INSERT INTO review_requests VALUES (?, ?, ?, ?)", (key, request_digest, review_id, json.dumps(snapshot)))
             return snapshot

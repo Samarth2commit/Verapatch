@@ -110,6 +110,42 @@ class ProposalTests(unittest.TestCase):
         third = self.client.post(url, headers={**self.headers, "Idempotency-Key": "third"}, json=third_body)
         self.assertEqual(third.status_code, 409)
 
+    def test_preview_and_local_review_never_create_a_provider_pr(self):
+        job_id = self.create_job()
+        job = self.client.get("/api/jobs/" + job_id).json()
+        generated = self.client.post(
+            f"/api/jobs/{job_id}/actions/generate",
+            headers={**self.headers, "Idempotency-Key": "generate-preview"},
+            json={"mode": "replay", "expected_version": job["version"], "context_digest": job["context"]["digest"]},
+        ).json()
+        body = {"expected_version": generated["version"], "diff_digest": generated["candidate"]["diff_sha256"]}
+        headers = {**self.headers, "Idempotency-Key": "preview"}
+        url = f"/api/jobs/{job_id}/pr-preview"
+        bad = self.client.post(url, headers=headers, json={**body, "diff_digest": "wrong"})
+        self.assertEqual(bad.status_code, 409)
+        response = self.client.post(url, headers=headers, json=body)
+        self.assertEqual(response.status_code, 200)
+        preview = response.json()
+        self.assertEqual(preview["label"], "Preview — no PR opened")
+        self.assertIsNone(preview["provider_url"])
+        self.assertIsNone(preview["candidate_sha"])
+        self.assertEqual({c["status"] for c in preview["checks"]}, {"UNAVAILABLE"})
+        self.assertEqual(self.client.post(url, headers=headers, json=body).json(), preview)
+        review_body = {**body, "preview_id": preview["id"], "decision": "LOCAL_CHANGES_REQUESTED", "comment": "Please inspect the query."}
+        review_headers = {**self.headers, "Idempotency-Key": "review-1"}
+        reviewed = self.client.post(f"/api/jobs/{job_id}/preview-review", headers=review_headers, json=review_body)
+        self.assertEqual(reviewed.status_code, 200)
+        self.assertEqual(reviewed.json()["reviews"][0]["decision"], "LOCAL_CHANGES_REQUESTED")
+        self.assertEqual(self.client.post(f"/api/jobs/{job_id}/preview-review", headers=review_headers, json=review_body).json(), reviewed.json())
+        self.assertEqual(len(self.client.get(url).json()["reviews"]), 1)
+        eligibility = self.client.get(f"/api/jobs/{job_id}/pr-eligibility").json()
+        self.assertFalse(eligibility["eligible"])
+        self.assertIn("REAL_PR_DISABLED", eligibility["blockers"])
+        direct = self.client.post(f"/api/jobs/{job_id}/provider-pr", headers=self.headers)
+        self.assertEqual(direct.status_code, 403)
+        self.assertEqual(direct.json()["detail"], "REAL_PR_DISABLED")
+        self.assertEqual(self.source.read_bytes(), self.original)
+
 
 if __name__ == "__main__":
     unittest.main()

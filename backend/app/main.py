@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.app.local_model import ModelUnavailable, generate_local
 from backend.app.proposals import ProposalBlocked, context_for, replay_proposal
@@ -40,6 +40,18 @@ class GenerateRequest(BaseModel):
     mode: Literal["local", "replay"]
     expected_version: int
     context_digest: str
+
+
+class PreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_version: int
+    diff_digest: str
+
+
+class ReviewRequest(PreviewRequest):
+    preview_id: str
+    decision: Literal["LOCAL_ACKNOWLEDGED", "LOCAL_REJECTED", "LOCAL_CHANGES_REQUESTED"]
+    comment: str = Field(default="", max_length=1_000)
 
 
 def create_app(project_root: Path = ROOT) -> FastAPI:
@@ -210,6 +222,57 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
         finally:
             if reserved:
                 store.cancel_generation(job_id, body.expected_version, body.context_digest, origin, idempotency_key)
+
+    @app.post("/api/jobs/{job_id}/pr-preview")
+    def create_preview(job_id: str, body: PreviewRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
+        if not idempotency_key.strip() or len(idempotency_key) > 120:
+            raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
+        project = current_project()
+        job = store.job(job_id, project)
+        if not job:
+            raise HTTPException(status_code=404, detail="Job not found for this sample revision.")
+        finding = store.finding(job["finding_id"], project)
+        if not finding:
+            raise HTTPException(status_code=409, detail="The selected finding is no longer available.")
+        try:
+            return store.create_preview(job, finding, body.expected_version, body.diff_digest, idempotency_key)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/api/jobs/{job_id}/pr-preview")
+    def get_preview(job_id: str):
+        job = store.job(job_id, current_project())
+        if not job or not job["candidate"]:
+            raise HTTPException(status_code=404, detail="No preview is available for this job.")
+        preview = store.preview(job_id, job["candidate"]["diff_sha256"])
+        if not preview:
+            raise HTTPException(status_code=404, detail="No preview is available for this proposal.")
+        return preview
+
+    @app.post("/api/jobs/{job_id}/preview-review")
+    def review_preview(job_id: str, body: ReviewRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
+        if not idempotency_key.strip() or len(idempotency_key) > 120:
+            raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
+        job = store.job(job_id, current_project())
+        if not job:
+            raise HTTPException(status_code=404, detail="Job not found for this sample revision.")
+        try:
+            return store.add_review(job, body.preview_id, body.diff_digest, body.expected_version, body.decision, body.comment, idempotency_key)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/api/jobs/{job_id}/pr-eligibility")
+    def pr_eligibility(job_id: str):
+        if not store.job(job_id, current_project()):
+            raise HTTPException(status_code=404, detail="Job not found for this sample revision.")
+        return {
+            "eligible": False,
+            "blockers": ["REAL_PR_DISABLED", "LIVE_BASELINE_UNAVAILABLE", "BUILD_UNAVAILABLE", "TESTS_UNAVAILABLE", "SEMGREP_UNAVAILABLE", "TRIVY_UNAVAILABLE"],
+        }
+
+    @app.post("/api/jobs/{job_id}/provider-pr")
+    def provider_pr_disabled(job_id: str):
+        return JSONResponse({"detail": "REAL_PR_DISABLED", "message": "This demo cannot create a provider PR."}, status_code=403)
 
     return app
 
