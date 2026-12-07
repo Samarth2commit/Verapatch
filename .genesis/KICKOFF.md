@@ -17,7 +17,7 @@ Load Genesis and official Ponytail full, then run `genesis brief .` for the curr
 Fetch full records with `genesis context . --id ID` only when needed. Do not load project.json or historical proof wholesale.
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
-Context fingerprint: 0851a3d19052f6e8dd0be36d7c3d0697216b7862d5601e566f22122f74cbf24a. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 76d7b604609b8e54686fb7d90423b4e697e9a372566d11ca86e83b6816c824b8. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-4c3aef13: Separate frontend and backend tickets
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

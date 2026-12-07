@@ -34,20 +34,25 @@ Live actions and replayed evidence must always be distinguishable.
   No live scan, model inference or isolated validation has been demonstrated.
 - D02: the local API reports the actual sample revision and SQLite-backed open
   finding count, with loopback/host/origin and mutation-token guards. Five API
-  tests passed using an existing Python 3.14 environment; no user project data
-  was used. Frontend baseline build passed from cached npm dependencies.
-- This session cannot bind to `127.0.0.1:8000` (operation not permitted). A
-  user-started backend is needed to verify a real browser connection. Start-up
-  and testing instructions are in `backend/README.md`.
+  tests passed. A user-started backend returned the correct sample and empty
+  findings count in a browser; startup instructions are in `backend/README.md`.
+- D03 implementation: the frontend overview uses the local API and hides the
+  old mock routes; finding details and scanning remain unavailable. Its build
+  passed. Browser verification is pending a user-started frontend server. The
+  session itself cannot bind a server port.
+- Genesis still lists D01 active with independent review pending and D02/D03
+  queued; work continued at the owner's instruction without claiming these
+  tickets complete. New source changes make earlier source-bound proof stale;
+  rerun the relevant gates before review rather than relying on old receipts.
 
 ## Resume
 
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Review D01's sample reset and isolation assumptions. Continue D02 and then
-   D03 in `docs/IMPLEMENTATION_PLAN.md`; review is not a claimed approval and
-   a queued Genesis task must not be marked complete without its own proof.
+3. Review D01's sample reset and isolation assumptions, verify D02/D03, then
+   continue D04 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
+   approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
    Push the branch to the fork when the authorized connection is available.
 

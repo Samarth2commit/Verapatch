@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-07T14:34:06.842Z"
+    "updated_at": "2026-12-07T14:40:05.546Z"
   },
   "policy": {
     "ponytail": "full",
@@ -218,14 +218,16 @@
       "blocker": null,
       "notes": [
         "Fixture and reset tests passed; live runner and reference regression remain unexecuted.",
-        "D02 preparation has begun under the project owner instruction while D01 independent review remains pending; no completion or review is claimed."
+        "D02 preparation has begun under the project owner instruction while D01 independent review remains pending; no completion or review is claimed.",
+        "D03 overview implementation uses the local API; D02 and D03 remain queued and require verification/review."
       ],
       "failures": [],
       "limitations": [
-        "The current session cannot bind a loopback server port."
+        "The current session cannot bind a loopback server port.",
+        "Earlier source-bound proof must be rerun after subsequent changes."
       ],
       "created_at": "2026-12-07T14:20:08.185Z",
-      "updated_at": "2026-12-07T14:34:06.607Z",
+      "updated_at": "2026-12-07T14:40:05.361Z",
       "base_manifest": {
         ".gitignore": "f5365cdf01a648277ebeb5f487dd35bc960fed7373ebceae85d5c903aaafaad2",
         "AGENTS.md": "3ea1806c822285fd13211af5ee4f002f9d12f6c321ce2064513fa3772dc31c5b",
@@ -1114,11 +1116,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-07T14:34:06.812Z",
+    "at": "2026-12-07T14:40:05.521Z",
     "revision": {
-      "commit": "8e3173d29b743d01dde07401650056071861cdc0",
+      "commit": "ee8f7b75909abb6776c006cf59f52cc80967ef88",
       "dirty": true,
-      "source_hash": "9247578dfe82fef82eb54ce8e1f114405525aa73d8377724ae34cee23ea9fc7f"
+      "source_hash": "1faa4a80a19f21eb6e40f0ea99c33af9fba1d517a7452a6b0362f933a7072a1d"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."
