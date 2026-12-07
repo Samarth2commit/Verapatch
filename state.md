@@ -44,6 +44,10 @@ Live actions and replayed evidence must always be distinguishable.
   requests. The Trivy example has no reported fixed version. Eight backend
   tests pass; this is not a live scanner execution. D04 remains queued in
   Genesis and requires its review/gates. Restart the backend to load this code.
+- D05 implementation: the findings screen explicitly loads the synthetic
+  examples, filters by scanner, and shows finding-specific details and the
+  no-fixed-version message. The frontend build passes; browser verification
+  of this new flow is pending the backend restart. D05 is queued in Genesis.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
@@ -54,8 +58,8 @@ Live actions and replayed evidence must always be distinguishable.
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Review D01's sample reset and isolation assumptions, verify D02–D04, then
-   continue D05 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
+3. Review D01's sample reset and isolation assumptions, verify D02–D05, then
+   continue D06 in `docs/IMPLEMENTATION_PLAN.md`. Review is not a claimed
    approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
    Push the branch to the fork when the authorized connection is available.

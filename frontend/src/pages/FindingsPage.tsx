@@ -1,17 +1,153 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowRight, FileSearch, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { getFindings, replayExamples, type Finding } from '../api/client';
 
-export const FindingsPage = () => (
-  <div className="mx-auto max-w-5xl">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">Security workspace</p>
-    <h1 className="mt-2 text-2xl font-bold tracking-tight">Findings</h1>
-    <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#111a20]">
-      <h2 className="font-semibold">Finding details are being connected</h2>
-      <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-400">
-        Scan results will appear here once the scanner integration is available. No example findings are shown as real results.
-      </p>
-      <Link to="/dashboard" className="mt-5 inline-block text-sm font-semibold text-teal-700 underline underline-offset-4 dark:text-teal-300">
-        Back to overview
-      </Link>
+type ViewState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; findings: Finding[] };
+
+const panel = 'rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111a20]';
+
+export const FindingsPage = () => {
+  const [view, setView] = useState<ViewState>({ status: 'loading' });
+  const [selected, setSelected] = useState<string | null>(null);
+  const [scanner, setScanner] = useState<'all' | 'semgrep' | 'trivy'>('all');
+  const [replaying, setReplaying] = useState(false);
+  const [actionError, setActionError] = useState('');
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    setView({ status: 'loading' });
+    try {
+      const findings = await getFindings(signal);
+      if (!signal?.aborted) setView({ status: 'ready', findings });
+    } catch (error) {
+      if (!signal?.aborted) setView({
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Could not load findings.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  async function loadExamples() {
+    setReplaying(true);
+    setActionError('');
+    try {
+      await replayExamples();
+      await load();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not load examples.');
+    } finally {
+      setReplaying(false);
+    }
+  }
+
+  const findings = view.status === 'ready' ? view.findings : [];
+  const visible = scanner === 'all' ? findings : findings.filter(item => item.scanner === scanner);
+  const detail = findings.find(item => item.id === selected);
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">Security workspace</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight">Findings</h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Inspect evidence for the controlled sample.</p>
+        </div>
+        <button type="button" onClick={() => void loadExamples()} disabled={replaying} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50">
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          {replaying ? 'Loading examples…' : 'Load synthetic examples'}
+        </button>
+      </div>
+
+      <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+        <strong>Replay only.</strong> These examples are synthetic and do not run Semgrep or Trivy. Live scanning is not connected yet.
+      </div>
+      {actionError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{actionError}</p>}
+
+      {view.status === 'loading' && <div role="status" className={`${panel} p-6 text-sm text-slate-600 dark:text-slate-300`}>Loading findings…</div>}
+      {view.status === 'error' && (
+        <div role="alert" className={`${panel} p-6`}>
+          <h2 className="font-semibold">Findings unavailable</h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{view.message}</p>
+          <button type="button" onClick={() => void load()} className="mt-4 text-sm font-semibold text-teal-700 underline underline-offset-4 dark:text-teal-300">Try again</button>
+        </div>
+      )}
+      {view.status === 'ready' && (
+        <div className="grid gap-5 lg:grid-cols-12">
+          <section className={`${panel} overflow-hidden lg:col-span-7`} aria-label="Finding list">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 dark:border-slate-800">
+              <div><h2 className="font-semibold">Finding list</h2><p className="mt-1 text-xs text-slate-500">{findings.length} stored finding(s)</p></div>
+              <label className="text-xs text-slate-600 dark:text-slate-300">
+                <span className="sr-only">Filter by scanner</span>
+                <select value={scanner} onChange={e => setScanner(e.target.value as typeof scanner)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
+                  <option value="all">All scanners</option><option value="semgrep">Semgrep</option><option value="trivy">Trivy</option>
+                </select>
+              </label>
+            </div>
+            {visible.length === 0 ? (
+              <div className="p-10 text-center text-sm text-slate-500">
+                <FileSearch className="mx-auto mb-3 h-6 w-6 text-slate-400" aria-hidden="true" />
+                {findings.length ? 'No findings match this filter.' : 'No findings yet. Load the synthetic examples to explore the workflow.'}
+              </div>
+            ) : (
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                {visible.map(item => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => setSelected(item.id)} aria-pressed={item.id === selected} className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-teal-700 ${item.id === selected ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">{item.description}</span>
+                        <span className="mt-1 block truncate text-xs text-slate-500">{item.location.path} · {item.rule_id}</span>
+                        <span className="mt-2 inline-block rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">Synthetic replay</span>
+                      </span>
+                      <span className="shrink-0 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <span className="block uppercase">{item.scanner}</span><span className="mt-1 block font-normal">{item.severity}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className={`${panel} p-5 lg:col-span-5`} aria-label="Finding details">
+            {detail ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">Synthetic replay</span>
+                  <span className="text-xs font-semibold uppercase text-slate-500">{detail.scanner} · {detail.severity}</span>
+                </div>
+                <h2 className="mt-4 text-lg font-semibold leading-7">{detail.description}</h2>
+                <dl className="mt-5 space-y-4 text-sm">
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rule or advisory</dt><dd className="mt-1 break-words font-mono text-xs">{detail.rule_id}</dd></div>
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Location</dt><dd className="mt-1 break-words font-mono text-xs">{detail.location.path}{detail.location.start_line !== null ? `:${detail.location.start_line}` : ''}</dd></div>
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Base revision</dt><dd className="mt-1 break-all font-mono text-xs">{detail.base_sha}</dd></div>
+                  {detail.dependency && (
+                    <>
+                      <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Package</dt><dd className="mt-1">{detail.dependency.package} · {detail.dependency.installed_version}</dd></div>
+                      <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Fixed version</dt><dd className="mt-1">{detail.dependency.fixed_version ?? 'No fixed version reported by this scan. Human investigation is needed.'}</dd></div>
+                    </>
+                  )}
+                </dl>
+                <p className="mt-6 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800">This is a synthetic example, not a scanner result or a verified vulnerability.</p>
+              </>
+            ) : (
+              <div className="py-10 text-center text-sm text-slate-500">
+                <ArrowRight className="mx-auto mb-3 h-5 w-5 text-slate-400" aria-hidden="true" />
+                Select a finding to inspect its evidence.
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+      <Link to="/dashboard" className="inline-block text-sm font-semibold text-teal-700 underline underline-offset-4 dark:text-teal-300">Back to overview</Link>
     </div>
-  </div>
-);
+  );
+};

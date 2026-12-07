@@ -116,7 +116,7 @@ export const DashboardPage = () => {
             </div>
             <div className="mt-5 rounded-lg border border-dashed border-slate-200 px-4 py-7 text-center dark:border-slate-700">
               <Database className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
-              <p className="mt-3 text-sm font-medium">{view.data.counts?.open_findings ? 'Finding details are being connected' : 'No scan results yet'}</p>
+              <p className="mt-3 text-sm font-medium">{view.data.counts?.open_findings ? `${view.data.counts.open_findings} finding(s) ready to review` : 'No scan results yet'}</p>
               <p className="mt-1 text-xs leading-5 text-slate-500">{view.data.message}</p>
             </div>
           </section>
