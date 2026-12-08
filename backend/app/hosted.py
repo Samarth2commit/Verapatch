@@ -1,6 +1,7 @@
 """Isolated hosted API skeleton. No local routes or live workers are mounted."""
 
 from dataclasses import dataclass
+import inspect
 import re
 from typing import Callable
 from urllib.parse import urlsplit
@@ -17,6 +18,7 @@ from backend.app.hosted_auth import (
     parse_bearer,
 )
 from backend.app.public_view import PublicSnapshot
+from backend.app.public_store import PublicStoreUnavailable, SupabasePublicStore
 from backend.app.operator_allowlist import AllowlistUnavailable, SupabaseOperatorAllowlist
 
 
@@ -60,6 +62,7 @@ def create_hosted_app(
         settings.supabase_url, settings.supabase_publishable_key
     )
     allowlist = operator_allowlist or SupabaseOperatorAllowlist(settings.supabase_url, settings.supabase_secret_key)
+    store = SupabasePublicStore(settings.supabase_url, settings.supabase_secret_key)
     app = FastAPI(title="VeraPatch public demo", docs_url=None, redoc_url=None, openapi_url=None)
 
     def denied(message: str, status: int) -> JSONResponse:
@@ -104,13 +107,15 @@ def create_hosted_app(
         return response
 
     @app.get("/api/public/demo")
-    def get_public_demo():
+    async def get_public_demo():
         try:
-            snapshot = public_snapshot() if public_snapshot else None
+            snapshot = public_snapshot() if public_snapshot else store.read()
+            if inspect.isawaitable(snapshot):
+                snapshot = await snapshot
             if snapshot is None:
                 raise ValueError("no publishable evidence")
             return PublicSnapshot.model_validate(snapshot).model_dump()
-        except (ValueError, TypeError, ValidationError):
+        except (ValueError, TypeError, ValidationError, PublicStoreUnavailable):
             return JSONResponse({"detail": "Public sample results are unavailable."}, status_code=503)
 
     @app.get("/api/operator/session")

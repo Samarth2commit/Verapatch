@@ -2,6 +2,49 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Verification refresh — 8 December 2026
+
+- Verified the current `Main2` tip `60c5d1b` in the integration worktree. The
+  worktree was clean and no source or dependency changes were made.
+- Backend tests: **55 passed, 1 skipped**. Demo/fixture tests: **8 passed, 2
+  skipped**, with 6 passing subtests. Legacy tests: **14 passed**. The three
+  skips require Windows symlink privileges unavailable to this account; they
+  do not represent live scanner or container evidence.
+- Frontend production build passed with `npm.cmd run build` (TypeScript and
+  Vite, 1,899 modules). Existing Starlette/httpx and test-token warnings were
+  observed.
+- The hosted public-view reader, same-origin container and server-side
+  Supabase integration are present in `Main2`, but migration application,
+  real Supabase data, hosting, Docker, scanner images/assets, live scans,
+  worker execution, model execution and HTTPS smoke tests remain unverified.
+- Next evidence gate: qualify immutable runner/scanner assets, run the
+  baseline/good/bad sample cases in the restricted boundary, then apply and
+  verify the public snapshot migration and exercise anonymous/approved/
+  denied hosted paths. Do not label replay or mocked results as live proof.
+
+## Public evidence integration — 8 December 2026
+
+- Added server-only Supabase public snapshot reader and migration 003. The
+  hosted API validates the existing public projection and fails closed if no
+  real evidence is available. 55 backend tests pass using stub services.
+- Migration 003 has not been applied; no real snapshot, real Supabase API
+  read, online deployment, hosted worker, AI generation or live scans verified.
+- Vercel signed in at verapatch3-3138; repository import returned access denied.
+  The user was asked to connect GitHub and grant the Vercel app repository access.
+
+## Deployment preparation — 8 December 2026
+
+- Added a hosted container build that compiles the public-only frontend and
+  serves it on the hosted API origin. Static mount is tested separately and
+  leaves the local API and runner unmounted. 54 backend tests pass.
+- Vercel requires sign-in. Render remains the documented same-origin host;
+  no service, public deployment or image build has been verified. Docker
+  daemon access remains denied. Real scanner, AI, worker and durable evidence
+  integrations are unfinished; hosted actions remain explicitly unavailable.
+- Next: sign in to the project hosting account, provision the hosted API,
+  configure exact public origin and Supabase server keys, then connect real
+  durable evidence, operator login and a separately isolated worker.
+
 ## Current integration — 8 December 2026
 
 - User selected origin/Main2; local main2-integration starts at 9af1bb5.

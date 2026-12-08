@@ -243,3 +243,31 @@ class HostedApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class HostedStaticTests(unittest.TestCase):
+    def test_static_mount_keeps_api_routes_and_requires_a_build(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict('os.environ', {'VERAPATCH_PUBLIC_ORIGIN': ORIGIN, 'VERAPATCH_PUBLIC_STATIC_DIR': temp}):
+                with self.assertRaises(ValueError):
+                    create_hosted_from_environment()
+                Path(temp, 'index.html').write_text('<h1>Public view</h1>')
+                client = TestClient(create_hosted_from_environment(), base_url=ORIGIN)
+                self.assertIn('Public view', client.get('/').text)
+                self.assertEqual(client.get('/api/public/demo').status_code, 503)
+                self.assertEqual(client.get('/api/not-a-route').status_code, 404)
+                self.assertEqual(client.post('/api/operator/runs').status_code, 403)
+
+class PublicStoreTests(unittest.IsolatedAsyncioTestCase):
+    async def test_server_only_read_and_fail_closed(self):
+        from backend.app.public_store import SupabasePublicStore, PublicStoreUnavailable
+        def handler(request):
+            self.assertEqual(request.headers['apikey'], 'server-secret')
+            self.assertEqual(request.url.path, '/rest/v1/verapatch_public_snapshot')
+            return httpx.Response(200, json=[{'snapshot': sample_snapshot()}])
+        store = SupabasePublicStore(SUPABASE_URL, 'server-secret', httpx.MockTransport(handler))
+        self.assertEqual((await store.read())['sample']['name'], 'Controlled sample')
+        empty = SupabasePublicStore(SUPABASE_URL, 'secret', httpx.MockTransport(lambda request: httpx.Response(200, json=[])))
+        with self.assertRaises(PublicStoreUnavailable):
+            await empty.read()
