@@ -1,13 +1,5 @@
 # VeraPatch — AI-Assisted Vulnerability Remediation & Validation Control Plane
 
-> **Demo under development:** Start with [state.md](state.md), the
-> [implementation plan](docs/IMPLEMENTATION_PLAN.md) and the
-> [online demo addendum](docs/ONLINE_DEMO_ADDENDUM.md). Much of the original
-> README below describes the intended product, not verified functionality.
-> The current demo uses synthetic replay findings, a local proposal/preview
-> workflow, and a partially implemented isolated runner. Live scanners,
-> online access control and deployment are still being built.
-
 <div align="center">
 
 ![VeraPatch](https://img.shields.io/badge/Platform-VeraPatch%20v2.4.1-2563EB?style=for-the-badge)
