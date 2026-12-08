@@ -1,17 +1,17 @@
-# Graph Report - samarth-validation  (2026-12-08)
+# Graph Report - samarth-validation  (2026-12-09)
 
 ## Corpus Check
-- 143 files · ~134,420 words
+- 144 files · ~138,643 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .patch 2, .hosted 1)
 
 ## Summary
-- 1124 nodes · 2289 edges · 61 communities (38 shown, 23 thin omitted)
+- 1137 nodes · 2363 edges · 60 communities (38 shown, 22 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3a978982`
+- Built from commit: `3707c3fb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,9 +48,9 @@
 - rules
 - Summary
 - How this implementation works
-- prepare_candidate
+- 🏗️ End-to-End System Architecture
 - Source review for Samarth's validation work
-- VeraPatch — AI & Operator Handoff (`GEMINI.md`)
+- 3. Environment & Prerequisites Configured on This Machine
 - .oxlintrc.json
 - SearchRegressionTests
 - Local demo API
@@ -63,41 +63,40 @@
 - demo/README.md
 - DEMO_UI.md
 - VeraPatch — AI-Assisted Vulnerability Remediation & Validation Control Plane
-- Online extension
+- 🎯 Interview & Technical Q&A Guide
 - README.md
 - Online demo: next-round scope and handoff
 - backend/app/main.py
 - DemoApiTests
-- prepare_candidate
 
 ## God Nodes (most connected - your core abstractions)
 1. `create_app()` - 51 edges
 2. `Store` - 39 edges
 3. `prepare_sample()` - 38 edges
 4. `useVeraPatch()` - 33 edges
-5. `react` - 30 edges
-6. `FindingsPage()` - 29 edges
-7. `VeraPatchStore` - 28 edges
-8. `create_hosted_app()` - 25 edges
-9. `validate()` - 24 edges
-10. `lucide-react` - 24 edges
+5. `react` - 31 edges
+6. `VeraPatchStore` - 28 edges
+7. `FindingsPage()` - 27 edges
+8. `VeraPatchStudio()` - 25 edges
+9. `create_hosted_app()` - 25 edges
+10. `lucide-react` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `4. Verification Log` --references--> `generate_local()`  [INFERRED]
-  GEMINI.md → backend/app/local_model.py
 - `Q5: Why was React 19 + TypeScript + Tailwind v4 chosen over Next.js or full-stack frameworks for this phase?` --references--> `useVeraPatch()`  [INFERRED]
   README.md → frontend/src/hooks/useVeraPatch.ts
 - `5. Patch generation and its current limits` --references--> `replay_proposal()`  [INFERRED]
   docs/ai-handoff/WORKFLOW.md → backend/app/proposals.py
 - `1. Where the repository comes from` --references--> `prepare_sample()`  [INFERRED]
   docs/ai-handoff/WORKFLOW.md → demo/setup_sample.py
-- `2. What Was Fixed in Code` --references--> `_execute()`  [INFERRED]
-  GEMINI.md → backend/app/runner.py
+- `Core entities and relationships` --references--> `ScanRun`  [INFERRED]
+  VERAPATCH_BUILD_SPEC.md → frontend/src/api/client.ts
+- `Core entities and relationships` --references--> `CandidatePatch`  [INFERRED]
+  VERAPATCH_BUILD_SPEC.md → frontend/src/types/index.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (61 total, 23 thin omitted)
+## Communities (60 total, 22 thin omitted)
 
 ### Community 0 - "create_hosted_app"
 Cohesion: 0.05
@@ -109,7 +108,7 @@ Nodes (35): CodeDiffViewer(), CodeDiffViewerProps, MetricItem, MetricStrip(), Me
 
 ### Community 2 - "client.ts"
 Cohesion: 0.08
-Nodes (68): 2. Why the button gives results immediately, action(), CandidateBuild, CheckEvidence, createPreview(), Finding, generateProposal(), getCandidate() (+60 more)
+Nodes (79): 2. Why the button gives results immediately, action(), CandidateBuild, CheckEvidence, createPreview(), Finding, generateProposal(), getCandidate() (+71 more)
 
 ### Community 3 - "app/main.py"
 Cohesion: 0.06
@@ -131,25 +130,29 @@ Nodes (44): dependencies, clsx@^2.1.1, lucide-react@^1.48.0, react@^19.2.8, reac
 Cohesion: 0.09
 Nodes (25): checkKinds, getPublicSnapshot(), isOptionalText(), isOrigin(), isRecord(), isStatus(), isText(), Origin (+17 more)
 
+### Community 9 - "setup_sample.py"
+Cohesion: 0.11
+Nodes (4): prepare_candidate(), CandidateSafetyTests, _git(), _remove_owned_tree()
+
 ### Community 11 - "VeraPatch Build Specification"
 Cohesion: 0.06
 Nodes (31): 10. Risks, open questions, and decisions, 1. Project overview, 2. Scope and release phases, 3. Product requirements and user experience, 4. System architecture, 5. Data, interfaces, and workflows, 6. AI remediation, security, and human review, 7. Reliability and operations (+23 more)
 
 ### Community 12 - "create_app"
-Cohesion: 0.11
-Nodes (25): create_app(), create_candidate(), create_job(), create_preview(), current_project(), finding_detail(), findings(), generate() (+17 more)
+Cohesion: 0.12
+Nodes (24): create_app(), create_candidate(), create_job(), create_preview(), current_project(), finding_detail(), findings(), get_candidate() (+16 more)
 
 ### Community 13 - "VeraPatch demo implementation plan"
-Cohesion: 0.10
-Nodes (21): D00 — Repository handoff and plan (project setup), D01 — Controlled sample project (sample/backend), D02 — Local project and persisted empty state (backend), D03 — Honest overview (frontend), D04 — Replay scanner reports and normalized findings (backend), D05 — Finding triage (frontend), D06 — Context and explicit replay proposal (backend), D07 — Proposal workspace (frontend) (+13 more)
+Cohesion: 0.07
+Nodes (30): D00 — Repository handoff and plan (project setup), D01 — Controlled sample project (sample/backend), D02 — Local project and persisted empty state (backend), D03 — Honest overview (frontend), D04 — Replay scanner reports and normalized findings (backend), D05 — Finding triage (frontend), D06 — Context and explicit replay proposal (backend), D07 — Proposal workspace (frontend) (+22 more)
 
 ### Community 14 - "backend/app/main.py"
-Cohesion: 0.14
-Nodes (8): generate_local(), ModelUnavailable, _settings(), _validate_diff(), ProposalBlocked, replay_proposal(), LocalModelTests, 2. What Was Fixed in Code
+Cohesion: 0.12
+Nodes (14): generate_local(), ModelUnavailable, _settings(), _validate_diff(), generate(), context_for(), ProposalBlocked, replay_proposal() (+6 more)
 
 ### Community 15 - "runner.py"
-Cohesion: 0.19
-Nodes (12): _candidate_path(), _container_command(), _container_name(), _identity(), scan_sample(), ScannerExecutionError, _stage_sample_files(), _unavailable() (+4 more)
+Cohesion: 0.10
+Nodes (12): _candidate_path(), _container_command(), _container_name(), _execute(), _identity(), _run_windows_container(), scan_sample(), ScannerExecutionError (+4 more)
 
 ### Community 16 - "Summary"
 Cohesion: 0.08
@@ -167,17 +170,13 @@ Nodes (17): Actual verification, Implemented and checked, Remaining proof and ha
 Cohesion: 0.18
 Nodes (8): _now(), request(), run(), _run(), stage(), _save_report(), SimulationTests, response()
 
-### Community 20 - "RunnerProcessTests"
-Cohesion: 0.18
-Nodes (3): _execute(), _run_windows_container(), RunnerProcessTests
-
 ### Community 21 - "compilerOptions"
 Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
 ### Community 23 - "test_replay.py"
-Cohesion: 0.34
-Nodes (7): InvalidReport, load_replay(), parse_semgrep(), parse_trivy(), _path(), _text(), ReplayTests
+Cohesion: 0.24
+Nodes (9): run_scanner_report(), scanner_check(), InvalidReport, load_replay(), parse_semgrep(), parse_trivy(), _path(), _text() (+1 more)
 
 ### Community 24 - "manifest.json"
 Cohesion: 0.13
@@ -207,13 +206,17 @@ Nodes (10): Dashboard and Triage (Block A), Dashboard Prioritization and Triage 
 Cohesion: 0.06
 Nodes (27): Current capability and evidence, Existing documents and authority, Navigation and boundaries for another AI, Project context, Repository and checkout, User intent and working preferences, Before editing, Read in this order (+19 more)
 
+### Community 32 - "🏗️ End-to-End System Architecture"
+Cohesion: 0.25
+Nodes (8): 1. Finding Ingestion & Normalization, 2. Targeted Context Engine (Deterministic & Scoped), 3. Policy Engine, 4. Remediation Agent (Candidate Patch Generation), 5. Isolated Validation Sandbox, 6. Multi-Attempt Retry Controller, 7. Pull Request Integration & Human AppSec Sign-Off, 🏗️ End-to-End System Architecture
+
 ### Community 33 - "Source review for Samarth's validation work"
 Cohesion: 0.25
 Nodes (7): Reconcile the playbook with the implemented demo, Repository baseline, Research topics and relevance, Samarth's proposed S1-S4 package, Source inventory and authority, Source review for Samarth's validation work, Validation constraints and open handoffs
 
-### Community 35 - "VeraPatch — AI & Operator Handoff (`GEMINI.md`)"
-Cohesion: 0.25
-Nodes (8): 1. Architecture & Entry Points, 3. Environment & Prerequisites Configured on This Machine, 4. Verification Log, 5. Exact Startup Commands (PowerShell), `.demo` Directory Permissions, Docker Desktop & 3 Offline Images (REQUIRED for live scan & validation), Local AI Model (Ollama), VeraPatch — AI & Operator Handoff (`GEMINI.md`)
+### Community 35 - "3. Environment & Prerequisites Configured on This Machine"
+Cohesion: 0.50
+Nodes (4): 3. Environment & Prerequisites Configured on This Machine, `.demo` Directory Permissions, Docker Desktop & 3 Offline Images (REQUIRED for live scan & validation), Local AI Model (Ollama)
 
 ### Community 36 - ".oxlintrc.json"
 Cohesion: 0.33
@@ -228,46 +231,42 @@ Cohesion: 0.50
 Nodes (3): Samarth, git, deploymentEnabled
 
 ### Community 54 - "VeraPatch — AI-Assisted Vulnerability Remediation & Validation Control Plane"
-Cohesion: 0.08
-Nodes (24): 1. Finding Ingestion & Normalization, 2. Targeted Context Engine (Deterministic & Scoped), 3. Policy Engine, 4. Remediation Agent (Candidate Patch Generation), 5. Isolated Validation Sandbox, 6. Multi-Attempt Retry Controller, 7. Pull Request Integration & Human AppSec Sign-Off, Building for Production (+16 more)
-
-### Community 55 - "Online extension"
 Cohesion: 0.22
-Nodes (9): D19 — Online demo boundary and hosting decision (docs), D20 — Public read-only demo view (frontend), D21 — Authenticated execution API (backend), D22 — Remote sample execution (backend), D23 — Authorized run controls (frontend), D24 — Online model execution boundary (backend), D25 — Deploy the authorized demo (infrastructure), D26 — Online rehearsal and handoff (integration/docs) (+1 more)
+Nodes (9): Building for Production, 🎨 Design System & Color Palette, 📖 Executive Summary, Installation, Prerequisites, 📂 Project Structure, 🔒 Security & Privacy Notice, 🚀 Setup and Run Instructions (+1 more)
+
+### Community 55 - "🎯 Interview & Technical Q&A Guide"
+Cohesion: 0.29
+Nodes (7): 🎯 Interview & Technical Q&A Guide, Q1: Why is VeraPatch needed if companies already use Semgrep, Snyk, or Trivy?, Q2: How does VeraPatch address the risk of AI hallucinations and broken code?, Q3: Why does VeraPatch use a "Targeted Context Engine" instead of passing the whole repository to the LLM?, Q4: What happens when Attempt 1 of a fix fails validation?, Q5: Why was React 19 + TypeScript + Tailwind v4 chosen over Next.js or full-stack frameworks for this phase?, Q6: How does the Light/Dark mode implementation work?
 
 ### Community 57 - "Online demo: next-round scope and handoff"
 Cohesion: 0.29
 Nodes (7): Accounts, default services and costs, Downloadable option, Isolation and evidence boundaries, Next session: start here, Online demo: next-round scope and handoff, Provider references, Required outcome
 
 ### Community 59 - "backend/app/main.py"
-Cohesion: 0.15
+Cohesion: 0.11
 Nodes (8): CandidateRequest, GenerateRequest, PreviewRequest, ResetRequest, ReviewRequest, ScanRequest, ValidationRequest, SampleUnavailable
 
 ### Community 60 - "DemoApiTests"
-Cohesion: 0.15
-Nodes (3): DemoApiTests, prepare_sample(), CandidateFixtureTests
-
-### Community 61 - "prepare_candidate"
-Cohesion: 0.16
-Nodes (5): prepare_candidate(), lifespan(), cleanup_interrupted(), CandidateSafetyTests, _git()
+Cohesion: 0.14
+Nodes (5): DemoApiTests, main(), prepare_sample(), _reference_digest(), CandidateFixtureTests
 
 ## Knowledge Gaps
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `2. Why the button gives results immediately` connect `client.ts` to `test_replay.py`, `How this implementation works`, `runner.py`?**
-  _High betweenness centrality (0.322) - this node is a cross-community bridge._
+  _High betweenness centrality (0.312) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `create_app()` (e.g. with `lifespan()` and `.sync_project()`) actually correct?**
   _`create_app()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `create_hosted_app` be split into smaller, more focused modules?**
   _Cohesion score 0.05292702485966319 - nodes in this community are weakly interconnected._
-- **Why does `scan_sample()` connect `runner.py` to `client.ts`, `setup_sample.py`, `create_app`, `simulate.py`, `RunnerProcessTests`, `backend/app/main.py`?**
-  _High betweenness centrality (0.188) - this node is a cross-community bridge._
+- **Why does `scan_sample()` connect `runner.py` to `client.ts`, `setup_sample.py`, `create_app`, `backend/app/main.py`, `test_replay.py`, `backend/app/main.py`?**
+  _High betweenness centrality (0.196) - this node is a cross-community bridge._
 - **Should `useVeraPatch` be split into smaller, more focused modules?**
   _Cohesion score 0.07315315315315316 - nodes in this community are weakly interconnected._
 - **Should `client.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08385964912280702 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07992849846782431 - nodes in this community are weakly interconnected._
 - **Should `app/main.py` be split into smaller, more focused modules?**
   _Cohesion score 0.05874125874125874 - nodes in this community are weakly interconnected._

@@ -1,9 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AppLayout } from './layouts/AppLayout';
-import { DashboardPage } from './pages/DashboardPage';
-import { FindingsPage } from './pages/FindingsPage';
 import { GuidedDemoPage } from './pages/GuidedDemoPage';
 import { PublicDemoPage } from './pages/PublicDemoPage';
+import { VeraPatchStudio } from './pages/VeraPatchStudio';
 
 export function App() {
   if (import.meta.env.VITE_VERAPATCH_VIEW === 'public') {
@@ -12,13 +10,13 @@ export function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AppLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="findings" element={<FindingsPage />} />
-          <Route path="demo" element={<GuidedDemoPage />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Route>
+        <Route path="/" element={<Navigate to="/projects" replace />} />
+        <Route path="/projects" element={<VeraPatchStudio />} />
+        <Route path="/report" element={<VeraPatchStudio />} />
+        <Route path="/fix" element={<VeraPatchStudio />} />
+        <Route path="/findings" element={<VeraPatchStudio />} />
+        <Route path="/demo" element={<GuidedDemoPage />} />
+        <Route path="*" element={<Navigate to="/projects" replace />} />
       </Routes>
     </BrowserRouter>
   );
