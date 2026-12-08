@@ -59,11 +59,12 @@ def source_archive(data):
             for index, entry in enumerate(source):
                 if index >= 10_000:
                     raise InvalidScan('Repository contains too many files.')
-                parts = PurePosixPath(entry.name).parts
+                parts = entry.name.split('/')
                 if len(parts) < 2 or not entry.isfile() or Path(entry.name).suffix.lower() not in EXTENSIONS:
                     continue
                 path = '/'.join(parts[1:])
-                if (len(path) > 220 or any(part in {'.', '..'} or not re.fullmatch(r'[A-Za-z0-9_.@+-]+', part) for part in parts[1:])):
+                if (entry.name.startswith('/') or len(path) > 220 or '\\' in path
+                        or any(part in {'', '.', '..'} or not part.isprintable() for part in parts)):
                     raise InvalidScan('Repository contains an unsupported source file path.')
                 count += 1
                 size += entry.size

@@ -19,7 +19,7 @@ class GithubScanTests(unittest.TestCase):
     def test_archive_only_copies_bounded_regular_source(self):
         raw = io.BytesIO()
         with tarfile.open(fileobj=raw, mode='w:gz') as archive:
-            for name, contents in [('repo/src/app.py', b'eval(user)'), ('repo/README.md', b'text')]:
+            for name, contents in [('repo/Folder with spaces/app.py', b'eval(user)'), ('repo/README.md', b'text')]:
                 entry = tarfile.TarInfo(name)
                 entry.size = len(contents)
                 archive.addfile(entry, io.BytesIO(contents))
@@ -30,7 +30,17 @@ class GithubScanTests(unittest.TestCase):
         packed, count = source_archive(raw.getvalue())
         self.assertEqual(count, 1)
         with tarfile.open(fileobj=io.BytesIO(packed), mode='r:gz') as archive:
-            self.assertEqual(archive.getnames(), ['src/src/app.py'])
+            self.assertEqual(archive.getnames(), ['src/Folder with spaces/app.py'])
+
+    def test_archive_rejects_traversal_paths(self):
+        for name in ('repo/../outside.py', '/repo/absolute.py', 'repo/a\\b.py', 'repo/bad\nname.py'):
+            raw = io.BytesIO()
+            with tarfile.open(fileobj=raw, mode='w:gz') as archive:
+                entry = tarfile.TarInfo(name)
+                entry.size = 1
+                archive.addfile(entry, io.BytesIO(b'x'))
+            with self.subTest(name=name), self.assertRaises(InvalidScan):
+                source_archive(raw.getvalue())
 
     def test_report_requires_live_coverage_and_safe_locations(self):
         report = {'version': '1.188.0', 'errors': [], 'paths': {'scanned': ['src/app.py']},
