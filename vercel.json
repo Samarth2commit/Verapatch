@@ -4,32 +4,27 @@
   "services": {
     "app": {
       "root": ".",
-      "runtime": "python"
+      "runtime": "python",
+      "entrypoint": "server:app"
     },
-    "backend": {
-      "root": "backend",
-      "framework": "fastapi"
-    },
-    "sample_source": {
-      "root": "demo/sample_source",
-      "runtime": "python"
-    },
+    
     "frontend": {
       "root": "frontend",
-      "framework": "vite"
+      "framework": "vite",
+      "buildCommand": "VITE_VERAPATCH_VIEW=public npm run build"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": {
-        "service": "backend"
+        "service": "app"
       }
     },
     {
       "source": "/(.*)",
       "destination": {
-        "service": "app"
+        "service": "frontend"
       }
     }
   ]
