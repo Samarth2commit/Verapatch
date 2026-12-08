@@ -2,6 +2,28 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Portable AI handoff - 8 December 2026
+
+- Added `docs/ai-handoff/` with current project context, exact workflow/source
+  map, verification/recovery steps, remaining work and a pasteable resume prompt.
+  The application baseline is `bafd67c` on `samarth-validation`; the cached
+  `origin/Main2` matched it before this documentation change. Preserve the
+  parent `Samarth` checkout and existing `.genesis/project.json` modification.
+- Inspected the existing CLI replay evidence (completed 16:51:01 IST); candidate
+  `efd9a4371126632bdf55b54cde7556621a7cf271` and all four UNAVAILABLE checks.
+  No new live scanner/model/check result or human review was produced.
+- Fresh focused simulation controller tests: 5 passed. Fresh frontend build
+  passed (1,901 modules). App `/demo` and API `/api/overview` returned HTTP 200.
+- Latest browser attempt was blocked: in-app browser host unavailable; native
+  Chrome restore/inspection stopped because the tool could not verify whether
+  the local URL was allowed. No fresh button/console verification is claimed.
+  Older browser results below remain historical reports.
+- Documented a live integration gap: the Docker Semgrep rule ID differs from
+  the synthetic-only patch-context gate. Docker setup alone does not complete
+  the live scan-to-patch journey. SQL-only patches leave dependencies unchanged.
+- This is a documentation handoff. Source code, existing tracker edits, sample
+  repository and runtime records were preserved; Genesis CLI remains unavailable.
+
 ## Guided replay simulation — 8 December 2026
 
 - Pulled `origin/Main2` into `.worktrees/samarth-validation`; local and remote

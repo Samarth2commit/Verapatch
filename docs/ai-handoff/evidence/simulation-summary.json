@@ -1,0 +1,96 @@
+{
+  "snapshot_purpose": "Portable AI handoff; existing controlled-sample replay evidence, not a new execution.",
+  "application_baseline": "bafd67c",
+  "source_record": ".demo/full-simulation.json",
+  "mode": "replay_simulation",
+  "run_id": "6cea3553-6e65-4a45-b7e6-d057647bfcde",
+  "started_at": "2026-12-08T16:50:59.352040+05:30",
+  "completed_at": "2026-12-08T16:51:01.053207+05:30",
+  "status": "completed",
+  "completed": true,
+  "notice": "Scanner reports and patch are synthetic replay. Validation statuses are actual API results. PR is a local preview.",
+  "stage_names": [
+    "Repository selected",
+    "Synthetic scanner reports loaded",
+    "Findings inspected",
+    "Bounded source context prepared",
+    "Replayed SQL patch inspected",
+    "Disposable candidate commit prepared",
+    "Validation and test results recorded",
+    "Local PR preview opened; human review pending"
+  ],
+  "candidate": {
+    "base_sha": "545b7a098e51f602f0f194a3c4de6aacf1fab0da",
+    "candidate_sha": "efd9a4371126632bdf55b54cde7556621a7cf271",
+    "tree_sha": "63fa342d8f74d61d2524e9f8658f0d74fbf08b50",
+    "diff_digest": "873600d08c64c70da7a2ecaa4f8ce0373e96c9643710dbf2485ea9f4b51c2b87",
+    "status": "PREPARED"
+  },
+  "validation": {
+    "id": "22de2877-c7c4-43c3-98a3-6c159512ccaf",
+    "job_id": "dd7d4a3c-efe3-4e94-be70-e05401fb7e7d",
+    "diff_digest": "873600d08c64c70da7a2ecaa4f8ce0373e96c9643710dbf2485ea9f4b51c2b87",
+    "candidate_sha": "efd9a4371126632bdf55b54cde7556621a7cf271",
+    "status": "COMPLETED",
+    "started_at": "2026-12-08T11:21:00.164609+00:00",
+    "ended_at": "2026-12-08T11:21:00.168502+00:00",
+    "checks": [
+      {
+        "kind": "build",
+        "status": "UNAVAILABLE",
+        "origin": null,
+        "reason": "Restricted runner image is not configured.",
+        "candidate_sha": "efd9a4371126632bdf55b54cde7556621a7cf271"
+      },
+      {
+        "kind": "tests",
+        "status": "UNAVAILABLE",
+        "origin": null,
+        "reason": "Restricted runner image is not configured.",
+        "candidate_sha": "efd9a4371126632bdf55b54cde7556621a7cf271"
+      },
+      {
+        "kind": "semgrep",
+        "status": "UNAVAILABLE",
+        "origin": null,
+        "reason": "Pinned offline scanner assets are not configured.",
+        "candidate_sha": "efd9a4371126632bdf55b54cde7556621a7cf271"
+      },
+      {
+        "kind": "trivy",
+        "status": "UNAVAILABLE",
+        "origin": null,
+        "reason": "Pinned offline scanner assets are not configured.",
+        "candidate_sha": "efd9a4371126632bdf55b54cde7556621a7cf271"
+      }
+    ]
+  },
+  "preview": {
+    "id": "3d08b27f-90ae-4147-a572-a460e98b0c3a",
+    "label": "Preview \u2014 no PR opened",
+    "notice": "Blocked \u2014 preview only. No provider PR or approval exists.",
+    "candidate_sha": "efd9a4371126632bdf55b54cde7556621a7cf271",
+    "diff_sha256": "873600d08c64c70da7a2ecaa4f8ce0373e96c9643710dbf2485ea9f4b51c2b87",
+    "reviews": []
+  },
+  "provider_gate": {
+    "eligible": false,
+    "blockers": [
+      "REAL_PR_DISABLED",
+      "LIVE_BASELINE_UNAVAILABLE",
+      "BUILD_UNAVAILABLE",
+      "TESTS_UNAVAILABLE",
+      "SEMGREP_UNAVAILABLE",
+      "TRIVY_UNAVAILABLE"
+    ]
+  },
+  "interpretation": {
+    "reports": "synthetic replay",
+    "proposal": "deterministic replay SQL fix",
+    "candidate_commit": "actual local disposable Git commit",
+    "checks": "all UNAVAILABLE; request COMPLETED is not a passing check",
+    "provider_pr_created": false,
+    "human_approval_recorded": false,
+    "latest_browser_attempt": "blocked by tool URL verification; no fresh button/console verification"
+  }
+}
