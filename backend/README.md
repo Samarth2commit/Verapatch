@@ -110,3 +110,15 @@ finding fails the check, including an advisory with no fixed version. Empty or
 malformed coverage cannot pass. The public service, initial scan ingestion,
 real baseline/good/bad executions and offline image qualification remain
 separate unfinished integration work. Controller tests use stub scanner output.
+
+### Hosted public application image
+
+`Dockerfile.hosted` builds the read-only public frontend and serves it from the
+separate hosted API on the host-provided `PORT`. Set `VERAPATCH_PUBLIC_ORIGIN`
+to the exact final HTTPS origin; startup fails without it. Supabase credentials
+may be supplied as server-only environment variables (`SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`); do not commit them.
+The hosted API does not mount the local API or runner. Operator actions return
+unavailable, and the public evidence endpoint returns 503 until real evidence
+storage is connected. This image is a deployment foundation, not the completed
+online demo. Docker image build and remote hosting have not yet been verified.

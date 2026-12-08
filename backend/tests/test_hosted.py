@@ -243,3 +243,18 @@ class HostedApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class HostedStaticTests(unittest.TestCase):
+    def test_static_mount_keeps_api_routes_and_requires_a_build(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict('os.environ', {'VERAPATCH_PUBLIC_ORIGIN': ORIGIN, 'VERAPATCH_PUBLIC_STATIC_DIR': temp}):
+                with self.assertRaises(ValueError):
+                    create_hosted_from_environment()
+                Path(temp, 'index.html').write_text('<h1>Public view</h1>')
+                client = TestClient(create_hosted_from_environment(), base_url=ORIGIN)
+                self.assertIn('Public view', client.get('/').text)
+                self.assertEqual(client.get('/api/public/demo').status_code, 503)
+                self.assertEqual(client.get('/api/not-a-route').status_code, 404)
+                self.assertEqual(client.post('/api/operator/runs').status_code, 403)

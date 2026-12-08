@@ -2,6 +2,19 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Deployment preparation — 8 December 2026
+
+- Added a hosted container build that compiles the public-only frontend and
+  serves it on the hosted API origin. Static mount is tested separately and
+  leaves the local API and runner unmounted. 54 backend tests pass.
+- Vercel requires sign-in. Render remains the documented same-origin host;
+  no service, public deployment or image build has been verified. Docker
+  daemon access remains denied. Real scanner, AI, worker and durable evidence
+  integrations are unfinished; hosted actions remain explicitly unavailable.
+- Next: sign in to the project hosting account, provision the hosted API,
+  configure exact public origin and Supabase server keys, then connect real
+  durable evidence, operator login and a separately isolated worker.
+
 ## Current integration — 8 December 2026
 
 - User selected origin/Main2; local main2-integration starts at 9af1bb5.

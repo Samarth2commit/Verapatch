@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-08T04:28:34.050Z"
+    "updated_at": "2026-12-08T04:33:14.610Z"
   },
   "policy": {
     "ponytail": "full",
@@ -90,6 +90,15 @@
       "source": "state.md",
       "tags": [],
       "recorded_at": "2026-12-08T04:28:33.709Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-bc72b246",
+      "title": "Hosted container preparation",
+      "text": "Prepared public frontend and isolated hosted API container; 54 backend tests pass. Docker build and deployment are unverified; operator execution remains disabled.",
+      "source": "state.md",
+      "tags": [],
+      "recorded_at": "2026-12-08T04:33:14.312Z",
       "paths": []
     }
   ],
@@ -1541,11 +1550,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-08T04:28:34.009Z",
+    "at": "2026-12-08T04:33:14.572Z",
     "revision": {
-      "commit": "d9f76436d64cfb41da1308c76c71f7d274dc621f",
+      "commit": "ff846b70848f7f4a14dee743cf775b9046c498ca",
       "dirty": true,
-      "source_hash": "7cc7208e6f55576cbeb84690e8bbecd40df6edee307665c1dbca8dc04084e925"
+      "source_hash": "4a57b50abf154f7faf531f587928e6435ffc490ecd17d13337d472c29dab10bc"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."
