@@ -2,6 +2,26 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Verification refresh — 8 December 2026
+
+- Verified the current `Main2` tip `60c5d1b` in the integration worktree. The
+  worktree was clean and no source or dependency changes were made.
+- Backend tests: **55 passed, 1 skipped**. Demo/fixture tests: **8 passed, 2
+  skipped**, with 6 passing subtests. Legacy tests: **14 passed**. The three
+  skips require Windows symlink privileges unavailable to this account; they
+  do not represent live scanner or container evidence.
+- Frontend production build passed with `npm.cmd run build` (TypeScript and
+  Vite, 1,899 modules). Existing Starlette/httpx and test-token warnings were
+  observed.
+- The hosted public-view reader, same-origin container and server-side
+  Supabase integration are present in `Main2`, but migration application,
+  real Supabase data, hosting, Docker, scanner images/assets, live scans,
+  worker execution, model execution and HTTPS smoke tests remain unverified.
+- Next evidence gate: qualify immutable runner/scanner assets, run the
+  baseline/good/bad sample cases in the restricted boundary, then apply and
+  verify the public snapshot migration and exercise anonymous/approved/
+  denied hosted paths. Do not label replay or mocked results as live proof.
+
 ## Public evidence integration — 8 December 2026
 
 - Added server-only Supabase public snapshot reader and migration 003. The
