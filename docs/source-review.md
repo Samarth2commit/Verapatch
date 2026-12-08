@@ -16,7 +16,7 @@ reported by the repository integration owner:
 | `origin/Samarth` | `1ed36308ca3af1843743bd0ac0cbaedacf0aa532` | Legacy FastAPI `app/` and tests; earlier commit removed frontend/docs. |
 | `origin/Docs` | `9658f693c8664a1ae31f5a20f6448ea06cf1fc47` | Newer controlled demo, separate `backend/`, restored frontend, planning sources and PDFs. |
 
-The working integration branch is `codex/samarth-validation` in
+The working integration branch is `samarth-validation` in
 `.worktrees/samarth-validation`, combining Samarth and Docs; main is an
 ancestor. The local integration merge is `82effa8`; subsequent validation
 changes and verification are recorded in `docs/samarth-acceptance.md`.

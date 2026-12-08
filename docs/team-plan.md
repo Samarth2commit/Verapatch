@@ -14,7 +14,7 @@ has asked to start Samarth's work; no teammate receipt or review is invented.
 | `origin/Docs` | `9658f69` | Updated demo backend/frontend, spec and meeting documents |
 | Local integration merge | `82effa8` | Docs work reconciled with Samarth's existing backend |
 
-Work continues on `codex/samarth-validation` in the isolated worktree
+Work continues on `samarth-validation` in the isolated worktree
 `.worktrees/samarth-validation`. The original `Samarth` checkout and its staged
 Netlify files are preserved. `app/` is the legacy backend; `backend/` serves the
 connected demo. Use the actual sample contract `src/search.py`,

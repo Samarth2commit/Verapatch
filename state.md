@@ -11,7 +11,7 @@
   `docs/source-review.md`, `docs/team-plan.md` and `docs/samarth-runbook.md`.
 - Fetched all upstream branches: `main` at `0eaf031`, `Samarth` at `1ed3630`,
   `Docs` at `9658f69`. Combined both implementations in isolated branch
-  `codex/samarth-validation`, merge commit `82effa8`. The original Samarth
+  `samarth-validation`, merge commit `82effa8`. The original Samarth
   checkout and its two staged Netlify files are preserved. Do not push this
   work to the historical fork/demo-branch named below.
 - Preserve the legacy `app/` API/tests; use `python -m backend` for the newer

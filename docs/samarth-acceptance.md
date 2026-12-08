@@ -1,7 +1,7 @@
 # Samarth validation handoff - 7 December 2026
 
 This is local engineering verification, not human acceptance or release
-approval. Work is on `codex/samarth-validation` in
+approval. Work is on `samarth-validation` in
 `D:\VERAPATCH\Verapatch\.worktrees\samarth-validation`, based on integration
 merge `82effa8` of Samarth (`1ed3630`) and updated Docs (`9658f69`). Main
 (`0eaf031`) is already an ancestor. No upstream branch or deployment changed.
