@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft, Check, CheckCircle2, ChevronDown, Download, FileCode2,
-  GitBranch, Info, Layers, Lock, Package, Play, Plus,
-  RotateCcw, RotateCw, Search,
+  GitBranch, Info, Layers, Lock, Moon, Package, Play, Plus,
+  RotateCcw, RotateCw, Search, Sun,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
 import {
   createPreview, generateProposal, getCandidate, getFindings, getOverview,
   getPreview, getScans, getValidation, prepareCandidate, prepareContext,
@@ -88,6 +89,7 @@ function applyUnifiedDiff(originalLines: string[], diffText: string): string[] {
 }
 
 export function VeraPatchStudio() {
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -423,22 +425,22 @@ export function VeraPatchStudio() {
   ].filter(p => !filterText || `${p.owner} ${p.name} ${p.lang}`.toLowerCase().includes(filterText.toLowerCase()));
 
   const ghPill = githubConnected ? (
-    <span className="vp-pill vp-p-mute border border-[#DCE8E1] bg-white h-8 px-3">
+    <span className="vp-pill vp-p-mute border border-[var(--vp-line)] bg-[var(--vp-surface)] h-8 px-3">
       <GitBranch className="w-3.5 h-3.5" />
-      <span className="font-mono text-[12px] text-[#12241B]">@samarth</span>
+      <span className="font-mono text-[12px] text-[var(--vp-ink)]">@samarth</span>
     </span>
   ) : (
     <button type="button" onClick={() => { setGithubConnected(true); showToast('GitHub connected as @samarth (local preview mode)'); }} className="vp-btn vp-btn-line">
       <GitBranch className="w-4 h-4" />
       Connect GitHub
-      <span className="w-1.5 h-1.5 rounded-full bg-[#13896F]" title="Local sandbox ready" />
+      <span className="w-1.5 h-1.5 rounded-full bg-[var(--vp-sea)]" title="Local sandbox ready" />
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#EDF5F0] text-[#12241B]">
+    <div className="min-h-screen bg-[var(--vp-canvas)] text-[var(--vp-ink)]">
       {/* Sticky Topbar */}
-      <header className="h-14 sticky top-0 z-30 bg-[#EDF5F0]/90 backdrop-blur border-b border-[#DCE8E1]">
+      <header className="h-14 sticky top-0 z-30 bg-[var(--vp-canvas)]/90 backdrop-blur border-b border-[var(--vp-line)]">
         <div className="h-full max-w-[1440px] mx-auto px-5 flex items-center gap-3">
           {/* Left Breadcrumb */}
           <div className="flex items-center gap-2.5 min-w-0 overflow-hidden flex-1">
@@ -448,27 +450,27 @@ export function VeraPatchStudio() {
                   <ArrowLeft className="w-4 h-4" />
                   Report
                 </button>
-                <span className="text-[#5E7268]/50">/</span>
+                <span className="text-[var(--vp-muted)]/50">/</span>
                 <span className="font-mono text-[13px] whitespace-nowrap">src/search.py:5</span>
                 <span className="vp-pill vp-p-bad">CWE-89 SQL Injection</span>
               </>
             ) : (
               <>
                 <button type="button" onClick={() => navigate('/projects')} className="flex items-center gap-2 font-medium text-[15px] shrink-0 cursor-pointer">
-                  <span className="w-7 h-7 rounded-lg bg-[#12241B] text-[#EDF5F0] grid place-items-center">
+                  <span className="w-7 h-7 rounded-lg bg-[var(--vp-ink)] text-[var(--vp-canvas)] grid place-items-center">
                     <Layers className="w-4 h-4" />
                   </span>
                   VeraPatch
                 </button>
                 {route === 'report' && (
                   <>
-                    <span className="text-[#5E7268]/50">/</span>
-                    <button type="button" onClick={() => navigate('/projects')} className="text-[#5E7268] hover:text-[#12241B] text-[14px] cursor-pointer">
+                    <span className="text-[var(--vp-muted)]/50">/</span>
+                    <button type="button" onClick={() => navigate('/projects')} className="text-[var(--vp-muted)] hover:text-[var(--vp-ink)] text-[14px] cursor-pointer">
                       Projects
                     </button>
-                    <span className="text-[#5E7268]/50">/</span>
+                    <span className="text-[var(--vp-muted)]/50">/</span>
                     <span className="font-mono text-[13px] whitespace-nowrap">demo / sample_repo</span>
-                    <span className="vp-pill vp-p-mute font-mono border border-[#DCE8E1] bg-white hidden xl:inline-flex">{baseShaShort}</span>
+                    <span className="vp-pill vp-p-mute font-mono border border-[var(--vp-line)] bg-[var(--vp-surface)] hidden xl:inline-flex">{baseShaShort}</span>
                   </>
                 )}
               </>
@@ -476,7 +478,7 @@ export function VeraPatchStudio() {
           </div>
 
           {/* Center 3-Step Switcher */}
-          <nav aria-label="Screens" className="hidden lg:flex items-center gap-1 rounded-full bg-white border border-[#DCE8E1] p-1 shrink-0">
+          <nav aria-label="Screens" className="hidden lg:flex items-center gap-1 rounded-full bg-[var(--vp-surface)] border border-[var(--vp-line)] p-1 shrink-0">
             {[
               ['projects', '1', 'Projects'],
               ['report', '2', 'Scan & Report'],
@@ -489,7 +491,7 @@ export function VeraPatchStudio() {
                   type="button"
                   onClick={() => navigate(`/${k}`)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] font-medium cursor-pointer transition-colors ${active ? 'bg-[#12241B] text-white' : 'text-[#5E7268] hover:text-[#12241B]'}`}
+                  className={`flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] font-medium cursor-pointer transition-colors ${active ? 'bg-[var(--vp-ink)] text-[var(--vp-canvas)]' : 'text-[var(--vp-muted)] hover:text-[var(--vp-ink)]'}`}
                 >
                   <span className="font-mono text-[11px] opacity-70">{n}</span>
                   {label}
@@ -509,7 +511,7 @@ export function VeraPatchStudio() {
                 setSampleVariant(next);
                 void handleReset(next);
               }}
-              className="hidden xl:block h-9 rounded-[10px] border border-[#CFDDD5] bg-white px-2.5 text-[12.5px] font-medium text-[#12241B]"
+              className="hidden xl:block h-9 rounded-[10px] border border-[var(--vp-line-strong)] bg-[var(--vp-surface)] px-2.5 text-[12.5px] font-medium text-[var(--vp-ink)]"
             >
               <option value="legacy">Sample 1 · requests 2.19.1</option>
               <option value="clean-deps">Sample 2 · flask 2.2.2</option>
@@ -525,13 +527,23 @@ export function VeraPatchStudio() {
               {busy ? 'Running…' : 'Run Live Demo'}
             </button>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              className="vp-btn vp-btn-line px-2.5"
+            >
+              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </button>
+
             {route === 'fix' ? (
-              <span className="vp-pill vp-p-mute border border-[#DCE8E1] bg-white h-8 px-3 hidden 2xl:inline-flex">
+              <span className="vp-pill vp-p-mute border border-[var(--vp-line)] bg-[var(--vp-surface)] h-8 px-3 hidden 2xl:inline-flex">
                 <Lock className="w-3.5 h-3.5" />
                 Auto-merge disabled
               </span>
             ) : (
-              <div className="hidden md:block">{ghPill}</div>
+              <div className="hidden 2xl:block">{ghPill}</div>
             )}
           </div>
         </div>
@@ -539,9 +551,9 @@ export function VeraPatchStudio() {
 
       {/* Live Progress Bar Banner when busy */}
       {statusMessage && (
-        <div role="status" className="bg-[#DDF1E8] border-b border-[#B9D6C7] px-5 py-2.5 text-[13px] font-medium text-[#0E6B56]">
+        <div role="status" className="bg-[var(--vp-seasoft)] border-b border-[var(--vp-line)] px-5 py-2.5 text-[13px] font-medium text-[var(--vp-seaink)]">
           <div className="max-w-[1440px] mx-auto flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#13896F] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[var(--vp-sea)] animate-pulse" />
             <span>{statusMessage}</span>
           </div>
         </div>
@@ -553,18 +565,18 @@ export function VeraPatchStudio() {
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
-              <p className="text-[#5E7268] mt-1">Select a repository to scan and remediate vulnerabilities.</p>
+              <p className="text-[var(--vp-muted)] mt-1">Select a repository to scan and remediate vulnerabilities.</p>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <label className="relative flex-1 sm:w-64">
                 <span className="sr-only">Filter repositories</span>
-                <Search className="w-4 h-4 text-[#5E7268] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[var(--vp-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   value={filterText}
                   onChange={e => setFilterText(e.target.value)}
                   type="search"
                   placeholder="Filter repositories..."
-                  className="w-full h-9 rounded-[10px] bg-white border border-[#DCE8E1] pl-9 pr-3 text-[13.5px] placeholder:text-[#5E7268] focus:outline-none focus:border-[#13896F]"
+                  className="w-full h-9 rounded-[10px] bg-[var(--vp-surface)] border border-[var(--vp-line)] pl-9 pr-3 text-[13.5px] text-[var(--vp-ink)] placeholder:text-[var(--vp-muted)] focus:outline-none focus:border-[var(--vp-sea)]"
                 />
               </label>
               <button type="button" onClick={() => void handleRunLiveDemo()} disabled={busy} className="vp-btn vp-btn-sea">
@@ -586,20 +598,20 @@ export function VeraPatchStudio() {
                     showToast(p.id === 'auth' ? 'acme / auth-service is clean — nothing to fix' : 'acme / billing-api has not been scanned yet');
                   }
                 }}
-                className={`vp-card vp-lift flex flex-col p-5 text-left cursor-pointer ${i === 0 && !filterText ? 'ring-1 ring-[#13896F]/30' : ''}`}
+                className={`vp-card vp-lift flex flex-col p-5 text-left cursor-pointer ${i === 0 && !filterText ? 'ring-1 ring-[var(--vp-sea)]/30' : ''}`}
               >
-                <div className="rounded-[10px] bg-[#F6FAF7] border border-[#DCE8E1] px-3.5 py-3 vp-code text-[11px] leading-[1.6] text-[#5E7268] overflow-hidden h-[112px] w-full">
+                <div className="rounded-[10px] bg-[var(--vp-soft)] border border-[var(--vp-line)] px-3.5 py-3 vp-code text-[11px] leading-[1.6] text-[var(--vp-muted)] overflow-hidden h-[112px] w-full">
                   {p.thumb.map((l, idx) => (
                     <div key={idx} className="whitespace-pre truncate">{highlightCode(l)}</div>
                   ))}
                 </div>
                 <div className="mt-5 font-semibold text-[16px]">
-                  {p.owner} <span className="text-[#5E7268] font-normal">/</span> {p.name}
+                  {p.owner} <span className="text-[var(--vp-muted)] font-normal">/</span> {p.name}
                 </div>
-                <div className="font-mono text-[12px] text-[#5E7268] mt-1">{p.branch} · {p.sha} · {p.lang}</div>
+                <div className="font-mono text-[12px] text-[var(--vp-muted)] mt-1">{p.branch} · {p.sha} · {p.lang}</div>
                 <div className="flex items-center justify-between w-full mt-5">
                   <span className={`vp-pill ${p.tone}`}>{p.status}</span>
-                  <span className="text-[13px] font-medium text-[#5E7268]">Open →</span>
+                  <span className="text-[13px] font-medium text-[var(--vp-muted)]">Open →</span>
                 </div>
               </button>
             ))}
@@ -607,13 +619,13 @@ export function VeraPatchStudio() {
             <button
               type="button"
               onClick={() => { setGithubConnected(true); showToast('Controlled local sample ready — click demo / sample_repo or Run Live Demo'); }}
-              className="rounded-[14px] border-2 border-dashed border-[#C6D8CE] hover:border-[#13896F] hover:bg-white/60 transition-colors flex flex-col items-center justify-center gap-2 p-8 min-h-[262px] text-center cursor-pointer"
+              className="rounded-[14px] border-2 border-dashed border-[var(--vp-line-strong)] hover:border-[var(--vp-sea)] hover:bg-[var(--vp-surface)]/60 transition-colors flex flex-col items-center justify-center gap-2 p-8 min-h-[262px] text-center cursor-pointer"
             >
-              <span className="w-10 h-10 rounded-full bg-white border border-[#DCE8E1] grid place-items-center">
+              <span className="w-10 h-10 rounded-full bg-[var(--vp-surface)] border border-[var(--vp-line)] grid place-items-center">
                 <Plus className="w-5 h-5" />
               </span>
               <span className="font-medium">Connect a GitHub repository</span>
-              <span className="text-[#5E7268] text-[13px]">Read-only clone into isolated sandbox</span>
+              <span className="text-[var(--vp-muted)] text-[13px]">Read-only clone into isolated sandbox</span>
             </button>
           </div>
         </main>
@@ -623,8 +635,8 @@ export function VeraPatchStudio() {
       {route === 'report' && (
         <main className="max-w-[1160px] mx-auto px-5 pt-8 pb-16 flex flex-col gap-6 vp-fade">
           <section className="vp-card overflow-hidden" aria-label="Scan activity">
-            <div className="flex flex-wrap items-center gap-3 px-5 py-3.5 border-b border-[#DCE8E1]">
-              <span className={`w-2 h-2 rounded-full ${busy ? 'bg-[#E0B43A] animate-pulse' : 'bg-[#13896F]'}`} />
+            <div className="flex flex-wrap items-center gap-3 px-5 py-3.5 border-b border-[var(--vp-line)]">
+              <span className={`w-2 h-2 rounded-full ${busy ? 'bg-[#E0B43A] animate-pulse' : 'bg-[var(--vp-sea)]'}`} />
               <span className="font-medium text-[14px]">
                 {busy
                   ? statusMessage || 'Scanning…'
@@ -642,46 +654,46 @@ export function VeraPatchStudio() {
             </div>
 
             <div className="grid md:grid-cols-[40%_60%]">
-              <div className="p-3 flex flex-col gap-1 md:border-r border-[#DCE8E1]">
+              <div className="p-3 flex flex-col gap-1 md:border-r border-[var(--vp-line)]">
                 <button
                   type="button"
                   onClick={() => setActiveFile('search')}
                   aria-pressed={activeFile === 'search'}
-                  className={`w-full text-left flex items-start gap-3 rounded-[10px] px-3 py-3 transition-colors cursor-pointer ${activeFile === 'search' ? 'bg-[#DDF1E8]/60' : 'hover:bg-[#F6FAF7]'}`}
+                  className={`w-full text-left flex items-start gap-3 rounded-[10px] px-3 py-3 transition-colors cursor-pointer ${activeFile === 'search' ? 'bg-[var(--vp-seasoft)]/60' : 'hover:bg-[var(--vp-soft)]'}`}
                 >
-                  <span className="w-5 h-5 mt-0.5 rounded-full bg-[#13896F] text-white grid place-items-center shrink-0">
+                  <span className="w-5 h-5 mt-0.5 rounded-full bg-[var(--vp-sea)] text-white grid place-items-center shrink-0">
                     <Check className="w-3 h-3" />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-mono text-[13px]">src/search.py</span>
-                    <span className="block text-[12.5px] text-[#5E7268] mt-0.5">
+                    <span className="block text-[12.5px] text-[var(--vp-muted)] mt-0.5">
                       Semgrep SAST · {semgrepFinding ? `1 finding (line ${semgrepFinding.location.start_line ?? 5})` : 'not scanned yet'}
                     </span>
                   </span>
-                  <FileCode2 className="w-4 h-4 text-[#5E7268] ml-auto mt-0.5" />
+                  <FileCode2 className="w-4 h-4 text-[var(--vp-muted)] ml-auto mt-0.5" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveFile('reqs')}
                   aria-pressed={activeFile === 'reqs'}
-                  className={`w-full text-left flex items-start gap-3 rounded-[10px] px-3 py-3 transition-colors cursor-pointer ${activeFile === 'reqs' ? 'bg-[#DDF1E8]/60' : 'hover:bg-[#F6FAF7]'}`}
+                  className={`w-full text-left flex items-start gap-3 rounded-[10px] px-3 py-3 transition-colors cursor-pointer ${activeFile === 'reqs' ? 'bg-[var(--vp-seasoft)]/60' : 'hover:bg-[var(--vp-soft)]'}`}
                 >
-                  <span className="w-5 h-5 mt-0.5 rounded-full bg-[#13896F] text-white grid place-items-center shrink-0">
+                  <span className="w-5 h-5 mt-0.5 rounded-full bg-[var(--vp-sea)] text-white grid place-items-center shrink-0">
                     <Check className="w-3 h-3" />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-mono text-[13px]">requirements.txt</span>
-                    <span className="block text-[12.5px] text-[#5E7268] mt-0.5">
+                    <span className="block text-[12.5px] text-[var(--vp-muted)] mt-0.5">
                       Trivy SCA · {trivyFindings.length ? `${trivyFindings.length} advisories` : 'not scanned yet'}
                     </span>
                   </span>
-                  <Package className="w-4 h-4 text-[#5E7268] ml-auto mt-0.5" />
+                  <Package className="w-4 h-4 text-[var(--vp-muted)] ml-auto mt-0.5" />
                 </button>
               </div>
 
-              <div className="bg-[#F6FAF7]">
-                <div className="flex items-center justify-between px-4 py-2 border-b border-[#DCE8E1] text-[12px] text-[#5E7268]">
+              <div className="bg-[var(--vp-soft)]">
+                <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--vp-line)] text-[12px] text-[var(--vp-muted)]">
                   <span className="font-mono">{activeFile === 'search' ? 'src/search.py' : 'requirements.txt'}</span>
                   <span>read-only</span>
                 </div>
@@ -690,8 +702,8 @@ export function VeraPatchStudio() {
                     const lineNum = idx + 1;
                     const hot = activeFile === 'search' ? line.includes('SELECT id FROM users') : lineNum === 2;
                     return (
-                      <div key={idx} className={`flex min-w-max ${hot ? (activeFile === 'search' ? 'bg-[#FCEAE8]' : 'bg-[#FFF6D8]') : ''}`}>
-                        <span className="w-10 text-right pr-4 select-none text-[#5E7268]/60">{lineNum}</span>
+                      <div key={idx} className={`flex min-w-max ${hot ? (activeFile === 'search' ? 'bg-[var(--vp-badsoft)]' : 'bg-[var(--vp-butter)]') : ''}`}>
+                        <span className="w-10 text-right pr-4 select-none text-[var(--vp-muted)]/60">{lineNum}</span>
                         <span className="whitespace-pre pr-4">{highlightCode(line)}</span>
                       </div>
                     );
@@ -702,15 +714,15 @@ export function VeraPatchStudio() {
           </section>
 
           <section className="vp-card overflow-hidden" aria-label="Scan report">
-            <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-[#DCE8E1]">
+            <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-[var(--vp-line)]">
               <h2 className="font-semibold text-[16px]">Scan Report</h2>
-              <span className="text-[13px] text-[#5E7268]">
-                <span className="text-[#12241B] font-medium">{semgrepFinding ? 1 : 0}</span> Fixable SAST{' '}
+              <span className="text-[13px] text-[var(--vp-muted)]">
+                <span className="text-[var(--vp-ink)] font-medium">{semgrepFinding ? 1 : 0}</span> Fixable SAST{' '}
                 <span className="mx-1">·</span>{' '}
-                <span className="text-[#12241B] font-medium">{trivyFindings.length}</span> Manual-Only SCA
+                <span className="text-[var(--vp-ink)] font-medium">{trivyFindings.length}</span> Manual-Only SCA
               </span>
               <div className="ml-auto flex flex-wrap items-center gap-2">
-                <div className="vp-seg flex gap-0.5 rounded-[10px] bg-[#F6FAF7] border border-[#DCE8E1] p-0.5">
+                <div className="vp-seg flex gap-0.5 rounded-[10px] bg-[var(--vp-soft)] border border-[var(--vp-line)] p-0.5">
                   {([
                     ['all', 'All'],
                     ['fixable', 'Fixable'],
@@ -723,37 +735,37 @@ export function VeraPatchStudio() {
                 </div>
                 <button type="button" onClick={handleDownloadReport} className="vp-btn vp-btn-line">
                   <Download className="w-4 h-4" />
-                  Download Report <span className="text-[#5E7268] font-normal text-[12px]">JSON</span>
+                  Download Report <span className="text-[var(--vp-muted)] font-normal text-[12px]">JSON</span>
                 </button>
               </div>
             </div>
 
             {filteredFindings.length === 0 ? (
-              <div className="px-5 py-10 text-center text-[13.5px] text-[#5E7268]">
+              <div className="px-5 py-10 text-center text-[13.5px] text-[var(--vp-muted)]">
                 No findings stored yet. Click <strong>Run Live Demo</strong> in the top bar to scan, patch, and validate automatically.
               </div>
             ) : (
-              <ul className="divide-y divide-[#DCE8E1]">
+              <ul className="divide-y divide-[var(--vp-line)]">
                 {filteredFindings.map(f => {
                   const fixable = f.scanner === 'semgrep';
                   return (
-                    <li key={f.id} className={`flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2 px-5 py-3.5 ${fixable ? 'bg-[#DDF1E8]/30' : ''}`}>
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${fixable ? 'bg-[#C8413A]' : 'bg-[#E0A92E]'}`} />
+                    <li key={f.id} className={`flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2 px-5 py-3.5 ${fixable ? 'bg-[var(--vp-seasoft)]/30' : ''}`}>
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${fixable ? 'bg-[var(--vp-bad)]' : 'bg-[#E0A92E]'}`} />
                       <span className="font-medium min-w-[220px]">
                         {fixable ? 'SQL Injection' : f.rule_id}{' '}
-                        <span className="text-[#5E7268] font-normal">
+                        <span className="text-[var(--vp-muted)] font-normal">
                           ({fixable ? 'CWE-89' : f.dependency?.package ?? 'dependency'})
                         </span>
                       </span>
-                      <span className="font-mono text-[12.5px] text-[#5E7268] min-w-[140px]">
+                      <span className="font-mono text-[12.5px] text-[var(--vp-muted)] min-w-[140px]">
                         {f.location.path}{f.location.start_line ? `:${f.location.start_line}` : ''}
                       </span>
-                      <span className="text-[13px] text-[#5E7268] w-20 capitalize">{f.scanner}</span>
+                      <span className="text-[13px] text-[var(--vp-muted)] w-20 capitalize">{f.scanner}</span>
                       <span className="md:ml-auto flex items-center gap-2">
                         {fixable ? (
                           <>
                             <span className="vp-pill vp-p-sea">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#13896F]" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--vp-sea)]" />
                               {f.origin === 'live' ? 'Live scan' : 'Replay'} · Severity: HIGH
                             </span>
                             <button type="button" disabled={busy} onClick={() => void handleGetFix(f)} className="vp-btn vp-btn-sea h-8">
@@ -781,16 +793,16 @@ export function VeraPatchStudio() {
       {route === 'fix' && (
         <main className="max-w-[1440px] mx-auto lg:h-[calc(100vh-3.5rem)] grid lg:grid-cols-[64%_36%] vp-fade">
           {/* Left 64%: Diff Viewer */}
-          <section className="flex flex-col min-h-0 bg-[#F9FCFA] lg:border-r border-[#DCE8E1]" aria-label="Code diff">
-            <div className="flex items-center gap-3 px-4 h-11 border-b border-[#DCE8E1] bg-white">
-              <span className="flex items-center gap-2 h-full border-b-2 border-[#13896F] px-1 font-mono text-[12.5px]">
+          <section className="flex flex-col min-h-0 bg-[var(--vp-diff)] lg:border-r border-[var(--vp-line)]" aria-label="Code diff">
+            <div className="flex items-center gap-3 px-4 h-11 border-b border-[var(--vp-line)] bg-[var(--vp-surface)]">
+              <span className="flex items-center gap-2 h-full border-b-2 border-[var(--vp-sea)] px-1 font-mono text-[12.5px]">
                 src/search.py
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E0A92E]" title="Modified" />
               </span>
-              <span className="ml-auto font-mono text-[11.5px] text-[#5E7268] hidden sm:inline">
+              <span className="ml-auto font-mono text-[11.5px] text-[var(--vp-muted)] hidden sm:inline">
                 diff_sha256: {job?.candidate ? `${job.candidate.diff_sha256.slice(0, 6)}…${job.candidate.diff_sha256.slice(-4)}` : 'pending'}
               </span>
-              <div className="vp-seg flex gap-0.5 rounded-[10px] bg-[#F6FAF7] border border-[#DCE8E1] p-0.5">
+              <div className="vp-seg flex gap-0.5 rounded-[10px] bg-[var(--vp-soft)] border border-[var(--vp-line)] p-0.5">
                 <button type="button" onClick={() => setDiffView('unified')} aria-pressed={diffView === 'unified'}>Unified</button>
                 <button type="button" onClick={() => setDiffView('split')} aria-pressed={diffView === 'split'}>Split</button>
               </div>
@@ -798,7 +810,7 @@ export function VeraPatchStudio() {
 
             <div className="flex-1 overflow-auto vp-code py-3">
               {!job?.candidate ? (
-                <div className="p-8 text-center text-[13.5px] text-[#5E7268]">
+                <div className="p-8 text-center text-[13.5px] text-[var(--vp-muted)]">
                   No candidate patch generated yet. Click <strong>Run Live Demo</strong> above or <strong>Get a Fix →</strong> from Scan &amp; Report.
                 </div>
               ) : diffView === 'unified' ? (
@@ -808,32 +820,32 @@ export function VeraPatchStudio() {
                   const isMeta = line.startsWith('---') || line.startsWith('+++') || line.startsWith('@@');
                   if (isMeta) {
                     return (
-                      <div key={idx} className="flex min-w-max text-[#5E7268]/70 bg-[#F6FAF7]">
+                      <div key={idx} className="flex min-w-max text-[var(--vp-muted)]/70 bg-[var(--vp-soft)]">
                         <span className="w-10 text-right pr-3 select-none shrink-0">·</span>
                         <span className="w-4 select-none"> </span>
                         <span className="whitespace-pre pr-6">{line}</span>
                       </div>
                     );
                   }
-                  const cls = isDel ? 'bg-[#FCEAE8] text-[#8F2C26]' : isAdd ? 'bg-[#DDF1E8] text-[#0B5A48]' : '';
+                  const cls = isDel ? 'bg-[var(--vp-badsoft)] text-[var(--vp-diff-del-ink)]' : isAdd ? 'bg-[var(--vp-seasoft)] text-[var(--vp-diff-add-ink)]' : '';
                   const sign = isDel ? '-' : isAdd ? '+' : ' ';
                   const body = isDel || isAdd || line.startsWith(' ') ? line.slice(1) : line;
                   return (
                     <div key={idx} className={`flex min-w-max ${cls}`}>
-                      <span className="w-10 text-right pr-3 select-none text-[#5E7268]/60 shrink-0">{idx + 1}</span>
+                      <span className="w-10 text-right pr-3 select-none text-[var(--vp-muted)]/60 shrink-0">{idx + 1}</span>
                       <span className="w-4 select-none opacity-70">{sign}</span>
                       <span className="whitespace-pre pr-6">{highlightCode(body)}</span>
                     </div>
                   );
                 })
               ) : (
-                <div className="grid grid-cols-2 divide-x divide-[#DCE8E1] min-w-0">
+                <div className="grid grid-cols-2 divide-x divide-[var(--vp-line)] min-w-0">
                   <div className="min-w-0 overflow-x-auto">
                     {sourceLines.map((l, i) => {
                       const changed = l.includes('f"SELECT');
                       return (
-                        <div key={i} className={`flex min-w-max ${changed ? 'bg-[#FCEAE8]' : ''}`}>
-                          <span className="w-10 text-right pr-3 select-none text-[#5E7268]/60 shrink-0">{i + 1}</span>
+                        <div key={i} className={`flex min-w-max ${changed ? 'bg-[var(--vp-badsoft)]' : ''}`}>
+                          <span className="w-10 text-right pr-3 select-none text-[var(--vp-muted)]/60 shrink-0">{i + 1}</span>
                           <span className="w-4 select-none opacity-70">{changed ? '-' : ' '}</span>
                           <span className="whitespace-pre pr-6">{highlightCode(l)}</span>
                         </div>
@@ -844,8 +856,8 @@ export function VeraPatchStudio() {
                     {patchedLines.map((l, i) => {
                       const changed = l.includes('?') || l.includes('(username,)');
                       return (
-                        <div key={i} className={`flex min-w-max ${changed ? 'bg-[#DDF1E8]' : ''}`}>
-                          <span className="w-10 text-right pr-3 select-none text-[#5E7268]/60 shrink-0">{i + 1}</span>
+                        <div key={i} className={`flex min-w-max ${changed ? 'bg-[var(--vp-seasoft)]' : ''}`}>
+                          <span className="w-10 text-right pr-3 select-none text-[var(--vp-muted)]/60 shrink-0">{i + 1}</span>
                           <span className="w-4 select-none opacity-70">{changed ? '+' : ' '}</span>
                           <span className="whitespace-pre pr-6">{highlightCode(l)}</span>
                         </div>
@@ -856,12 +868,12 @@ export function VeraPatchStudio() {
               )}
             </div>
 
-            <div className="flex gap-3 px-5 py-4 border-t border-[#DCE8E1] bg-white">
-              <Info className="w-4 h-4 text-[#13896F] shrink-0 mt-0.5" />
-              <p className="text-[13px] text-[#5E7268] leading-relaxed">
+            <div className="flex gap-3 px-5 py-4 border-t border-[var(--vp-line)] bg-[var(--vp-surface)]">
+              <Info className="w-4 h-4 text-[var(--vp-sea)] shrink-0 mt-0.5" />
+              <p className="text-[13px] text-[var(--vp-muted)] leading-relaxed">
                 {job?.candidate?.rationale ?? (
                   <>
-                    A parameterized query sends <span className="font-mono text-[#12241B]">username</span> to SQLite as data, so quotes or SQL in the input can never change the query. Normal lookups return exactly the same rows as before.
+                    A parameterized query sends <span className="font-mono text-[var(--vp-ink)]">username</span> to SQLite as data, so quotes or SQL in the input can never change the query. Normal lookups return exactly the same rows as before.
                   </>
                 )}
               </p>
@@ -869,10 +881,10 @@ export function VeraPatchStudio() {
           </section>
 
           {/* Right 36%: Remediation & Verification Timeline */}
-          <aside className="flex flex-col min-h-0 bg-white" aria-label="Remediation and verification">
-            <div className="flex items-center gap-3 px-5 h-14 border-b border-[#DCE8E1]">
+          <aside className="flex flex-col min-h-0 bg-[var(--vp-surface)]" aria-label="Remediation and verification">
+            <div className="flex items-center gap-3 px-5 h-14 border-b border-[var(--vp-line)]">
               <h2 className="font-semibold text-[15px]">Remediation &amp; Verification</h2>
-              <span className={`ml-auto vp-pill font-semibold tracking-wide px-3 ${gateAllPass ? 'bg-[#13896F] text-white' : codeChecksPass ? 'vp-p-butter' : 'vp-p-mute'}`}>
+              <span className={`ml-auto vp-pill font-semibold tracking-wide px-3 ${gateAllPass ? 'bg-[var(--vp-sea)] text-white' : codeChecksPass ? 'vp-p-butter' : 'vp-p-mute'}`}>
                 {gateAllPass ? 'GATE: PASS' : codeChecksPass ? 'CODE PASS · SCA REVIEW' : 'PENDING'}
               </span>
             </div>
@@ -880,13 +892,13 @@ export function VeraPatchStudio() {
             <ol className="flex-1 overflow-y-auto px-5 pt-5">
               {/* Step 1 */}
               <li className="relative flex gap-3 pb-6">
-                <span className="absolute left-[11px] top-7 bottom-0 w-px bg-[#DCE8E1]" />
-                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${job ? 'bg-[#13896F] text-white' : 'bg-white border-2 border-[#13896F]'}`}>
-                  {job ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[#13896F]" />}
+                <span className="absolute left-[11px] top-7 bottom-0 w-px bg-[var(--vp-line)]" />
+                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${job ? 'bg-[var(--vp-sea)] text-white' : 'bg-[var(--vp-surface)] border-2 border-[var(--vp-sea)]'}`}>
+                  {job ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[var(--vp-sea)]" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-[14px]">Read Bounded Context</div>
-                  <div className="text-[12.5px] text-[#5E7268] mt-0.5">
+                  <div className="text-[12.5px] text-[var(--vp-muted)] mt-0.5">
                     <span className="font-mono">src/search.py</span> · secrets check clean
                   </div>
                 </div>
@@ -894,15 +906,15 @@ export function VeraPatchStudio() {
 
               {/* Step 2 */}
               <li className="relative flex gap-3 pb-6">
-                <span className="absolute left-[11px] top-7 bottom-0 w-px bg-[#DCE8E1]" />
-                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${job?.candidate ? 'bg-[#13896F] text-white' : 'bg-white border-2 border-[#13896F]'}`}>
-                  {job?.candidate ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[#13896F]" />}
+                <span className="absolute left-[11px] top-7 bottom-0 w-px bg-[var(--vp-line)]" />
+                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${job?.candidate ? 'bg-[var(--vp-sea)] text-white' : 'bg-[var(--vp-surface)] border-2 border-[var(--vp-sea)]'}`}>
+                  {job?.candidate ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[var(--vp-sea)]" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-[14px]">Draft Candidate Patch</div>
-                  <div className="text-[12.5px] text-[#5E7268] mt-0.5">
+                  <div className="text-[12.5px] text-[var(--vp-muted)] mt-0.5">
                     {job?.candidate
-                      ? <>Local LLM ({job.candidate.actual_model ?? 'qwen2.5:7b'}) · 1 file, <span className="text-[#13896F] font-medium">+2</span> / <span className="text-[#C8413A] font-medium">−1</span> lines</>
+                      ? <>Local LLM ({job.candidate.actual_model ?? 'qwen2.5:7b'}) · 1 file, <span className="text-[var(--vp-sea)] font-medium">+2</span> / <span className="text-[var(--vp-bad)] font-medium">−1</span> lines</>
                       : 'Waiting for local model proposal'}
                   </div>
                 </div>
@@ -910,14 +922,14 @@ export function VeraPatchStudio() {
 
               {/* Step 3 */}
               <li className="relative flex gap-3 pb-6">
-                <span className="absolute left-[11px] top-7 bottom-0 w-px bg-[#DCE8E1]" />
-                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${validation ? 'bg-[#13896F] text-white' : 'bg-white border-2 border-[#13896F]'}`}>
-                  {validation ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[#13896F]" />}
+                <span className="absolute left-[11px] top-7 bottom-0 w-px bg-[var(--vp-line)]" />
+                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${validation ? 'bg-[var(--vp-sea)] text-white' : 'bg-[var(--vp-surface)] border-2 border-[var(--vp-sea)]'}`}>
+                  {validation ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[var(--vp-sea)]" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-[14px]">Isolated Docker Sandbox</div>
-                  <div className="text-[12.5px] text-[#5E7268] mt-0.5 font-mono">--network=none · non-root · caps dropped</div>
-                  <ul className="mt-3 rounded-[10px] border border-[#DCE8E1] divide-y divide-[#DCE8E1] bg-white">
+                  <div className="text-[12.5px] text-[var(--vp-muted)] mt-0.5 font-mono">--network=none · non-root · caps dropped</div>
+                  <ul className="mt-3 rounded-[10px] border border-[var(--vp-line)] divide-y divide-[var(--vp-line)] bg-[var(--vp-surface)]">
                     {checksList.map((chk, idx) => {
                       const isOpen = openChecks.has(idx);
                       const meta = checkMeta[chk.kind] ?? { label: chk.kind, fallback: chk.reason };
@@ -934,18 +946,18 @@ export function VeraPatchStudio() {
                               setOpenChecks(next);
                             }}
                             aria-expanded={isOpen}
-                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[#F6FAF7] cursor-pointer"
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[var(--vp-soft)] cursor-pointer"
                           >
-                            <CheckCircle2 className={`w-4 h-4 shrink-0 ${pass ? 'text-[#13896F]' : fail ? 'text-[#8A5A00]' : 'text-[#5E7268]'}`} />
+                            <CheckCircle2 className={`w-4 h-4 shrink-0 ${pass ? 'text-[var(--vp-sea)]' : fail ? 'text-[var(--vp-butterink)]' : 'text-[var(--vp-muted)]'}`} />
                             <span className="font-mono text-[12.5px]">{meta.label}</span>
-                            <span className="text-[12px] text-[#5E7268] truncate hidden xl:inline">{meta.fallback}</span>
-                            <span className={`ml-auto text-[11.5px] font-semibold ${pass ? 'text-[#13896F]' : fail ? 'text-[#8A5A00]' : 'text-[#5E7268]'}`}>
+                            <span className="text-[12px] text-[var(--vp-muted)] truncate hidden xl:inline">{meta.fallback}</span>
+                            <span className={`ml-auto text-[11.5px] font-semibold ${pass ? 'text-[var(--vp-sea)]' : fail ? 'text-[var(--vp-butterink)]' : 'text-[var(--vp-muted)]'}`}>
                               {chk.status}
                             </span>
-                            <ChevronDown className={`w-4 h-4 text-[#5E7268] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                            <ChevronDown className={`w-4 h-4 text-[var(--vp-muted)] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                           </button>
                           {isOpen && (
-                            <pre className="vp-code text-[11.5px] mx-3 mb-3 rounded-lg bg-[#F6FAF7] border border-[#DCE8E1] px-3 py-2 text-[#5E7268] overflow-x-auto whitespace-pre-wrap">
+                            <pre className="vp-code text-[11.5px] mx-3 mb-3 rounded-lg bg-[var(--vp-soft)] border border-[var(--vp-line)] px-3 py-2 text-[var(--vp-muted)] overflow-x-auto whitespace-pre-wrap">
                               {chk.reason}
                               {chk.test_count != null ? `\nTests executed: ${chk.test_count}` : ''}
                               {chk.output ? `\n${chk.output.trim()}` : ''}
@@ -960,20 +972,20 @@ export function VeraPatchStudio() {
 
               {/* Step 4 */}
               <li className="relative flex gap-3 pb-6">
-                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${latestReview ? 'bg-[#13896F] text-white' : 'bg-white border-2 border-[#13896F]'}`}>
-                  {latestReview ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[#13896F] animate-pulse" />}
+                <span className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${latestReview ? 'bg-[var(--vp-sea)] text-white' : 'bg-[var(--vp-surface)] border-2 border-[var(--vp-sea)]'}`}>
+                  {latestReview ? <Check className="w-3.5 h-3.5" /> : <span className="w-2 h-2 rounded-full bg-[var(--vp-sea)] animate-pulse" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-[14px]">Ready for Human Decision</div>
-                  <div className="text-[12.5px] text-[#5E7268] mt-0.5">
+                  <div className="text-[12.5px] text-[var(--vp-muted)] mt-0.5">
                     Bound to <span className="font-mono">candidate_sha: {build?.candidate_sha?.slice(0, 8) ?? 'pending'}</span>
                   </div>
                   {latestReview && (
-                    <div className="mt-3 flex items-start gap-2 rounded-[10px] bg-[#F6FAF7] border border-[#DCE8E1] p-3 text-[13px]">
+                    <div className="mt-3 flex items-start gap-2 rounded-[10px] bg-[var(--vp-soft)] border border-[var(--vp-line)] p-3 text-[13px]">
                       <span className={`vp-pill ${latestReview.decision === 'LOCAL_ACKNOWLEDGED' ? 'vp-p-sea' : 'vp-p-mute'}`}>
                         {latestReview.decision === 'LOCAL_ACKNOWLEDGED' ? 'Fix accepted' : 'Discarded'}
                       </span>
-                      <span className="text-[#5E7268] flex-1">
+                      <span className="text-[var(--vp-muted)] flex-1">
                         Recorded locally against candidate {build?.candidate_sha?.slice(0, 8)}. Nothing was merged.
                       </span>
                     </div>
@@ -982,7 +994,7 @@ export function VeraPatchStudio() {
               </li>
             </ol>
 
-            <div className="sticky bottom-0 flex flex-wrap items-center gap-2 px-5 py-4 border-t border-[#DCE8E1] bg-white">
+            <div className="sticky bottom-0 flex flex-wrap items-center gap-2 px-5 py-4 border-t border-[var(--vp-line)] bg-[var(--vp-surface)]">
               <button
                 type="button"
                 disabled={busy || !job?.candidate}
@@ -1011,8 +1023,8 @@ export function VeraPatchStudio() {
 
       {/* Toast */}
       {toastMsg && (
-        <div role="status" className="fixed top-16 right-5 rounded-full bg-[#12241B] text-white px-4 py-2 text-[13px] font-medium shadow-lg z-50 flex items-center gap-2">
-          <GitBranch className="w-3.5 h-3.5 text-[#13896F]" />
+        <div role="status" className="fixed top-16 right-5 rounded-full bg-[var(--vp-ink)] text-[var(--vp-canvas)] px-4 py-2 text-[13px] font-medium shadow-lg z-50 flex items-center gap-2">
+          <GitBranch className="w-3.5 h-3.5 text-[var(--vp-sea)]" />
           {toastMsg}
         </div>
       )}

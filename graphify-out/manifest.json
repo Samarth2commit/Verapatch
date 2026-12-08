@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "frontend/src/index.css": {
-    "mtime": 1796756840.22874,
-    "seen": 1796757007.422457,
-    "ast_hash": "981a6f73e21afd0d033e5b1ed1dae804",
+    "mtime": 1796757601.4779027,
+    "seen": 1796757689.5993388,
+    "ast_hash": "2ff727a107d20ccb974f863efcba0be8",
     "semantic_hash": ""
   },
   "frontend/src/layouts/AppLayout.tsx": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/VeraPatchStudio.tsx": {
-    "mtime": 1796757261.491904,
-    "seen": 1796757302.044794,
-    "ast_hash": "a851b5925bec536f205dcb435aea7b9e",
+    "mtime": 1796757663.0729396,
+    "seen": 1796757689.6033375,
+    "ast_hash": "b207c721f0795407814b8ec13cd18151",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

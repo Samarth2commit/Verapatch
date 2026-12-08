@@ -1,17 +1,17 @@
 # Graph Report - samarth-validation  (2026-12-09)
 
 ## Corpus Check
-- 144 files · ~138,643 words
+- 144 files · ~138,809 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .patch 2, .hosted 1)
 
 ## Summary
-- 1137 nodes · 2363 edges · 60 communities (38 shown, 22 thin omitted)
+- 1137 nodes · 2366 edges · 65 communities (42 shown, 23 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3707c3fb`
+- Built from commit: `198c47ed`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -66,8 +66,13 @@
 - 🎯 Interview & Technical Q&A Guide
 - README.md
 - Online demo: next-round scope and handoff
+- publicDemo.ts
 - backend/app/main.py
 - DemoApiTests
+- dependencies
+- vite.config.ts
+- publicDemo.test.ts
+- scripts
 
 ## God Nodes (most connected - your core abstractions)
 1. `create_app()` - 51 edges
@@ -77,7 +82,7 @@
 5. `react` - 31 edges
 6. `VeraPatchStore` - 28 edges
 7. `FindingsPage()` - 27 edges
-8. `VeraPatchStudio()` - 25 edges
+8. `VeraPatchStudio()` - 26 edges
 9. `create_hosted_app()` - 25 edges
 10. `lucide-react` - 25 edges
 
@@ -96,7 +101,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (60 total, 22 thin omitted)
+## Communities (65 total, 23 thin omitted)
 
 ### Community 0 - "create_hosted_app"
 Cohesion: 0.05
@@ -123,12 +128,12 @@ Cohesion: 0.15
 Nodes (13): Current integration — 8 December 2026, Current Samarth integration - 7 December 2026 (India time), Current status, Deployment preparation — 8 December 2026, Goal and scope, Guided replay simulation — 8 December 2026, Important decisions, Portable AI handoff - 8 December 2026 (+5 more)
 
 ### Community 6 - "package.json"
-Cohesion: 0.06
-Nodes (44): dependencies, clsx@^2.1.1, lucide-react@^1.48.0, react@^19.2.8, react-dom@^19.2.8, react-router-dom@^7.18.4, recharts@^3.10.1, tailwind-merge@^3.7.0 (+36 more)
+Cohesion: 0.13
+Nodes (21): devDependencies, autoprefixer@^10.6.1, oxlint@^1.81.0, postcss@^8.5.28, tailwindcss@^4.3.3, @types/node@^24.19.0, @types/react@^19.2.18, @types/react-dom@^19.2.7 (+13 more)
 
 ### Community 7 - "publicDemo.ts"
-Cohesion: 0.09
-Nodes (25): checkKinds, getPublicSnapshot(), isOptionalText(), isOrigin(), isRecord(), isStatus(), isText(), Origin (+17 more)
+Cohesion: 0.16
+Nodes (14): PublicSnapshot, PublicStatus, Theme, ThemeContext, ThemeContextType, ThemeProvider(), useTheme(), AppLayout() (+6 more)
 
 ### Community 9 - "setup_sample.py"
 Cohesion: 0.11
@@ -242,6 +247,10 @@ Nodes (7): 🎯 Interview & Technical Q&A Guide, Q1: Why is VeraPatch needed if 
 Cohesion: 0.29
 Nodes (7): Accounts, default services and costs, Downloadable option, Isolation and evidence boundaries, Next session: start here, Online demo: next-round scope and handoff, Provider references, Required outcome
 
+### Community 58 - "publicDemo.ts"
+Cohesion: 0.27
+Nodes (11): checkKinds, getPublicSnapshot(), isOptionalText(), isOrigin(), isRecord(), isStatus(), isText(), Origin (+3 more)
+
 ### Community 59 - "backend/app/main.py"
 Cohesion: 0.11
 Nodes (8): CandidateRequest, GenerateRequest, PreviewRequest, ResetRequest, ReviewRequest, ScanRequest, ValidationRequest, SampleUnavailable
@@ -250,20 +259,32 @@ Nodes (8): CandidateRequest, GenerateRequest, PreviewRequest, ResetRequest, Revi
 Cohesion: 0.14
 Nodes (5): DemoApiTests, main(), prepare_sample(), _reference_digest(), CandidateFixtureTests
 
+### Community 61 - "dependencies"
+Cohesion: 0.20
+Nodes (10): dependencies, clsx@^2.1.1, lucide-react@^1.48.0, react@^19.2.8, react-router-dom@^7.18.4, recharts@^3.10.1, tailwind-merge@^3.7.0, clsx (+2 more)
+
+### Community 62 - "vite.config.ts"
+Cohesion: 0.25
+Nodes (6): @tailwindcss/vite@^4.3.3, vite@^8.3.0, @vitejs/plugin-react@^6.1.1, @tailwindcss/vite, vite, @vitejs/plugin-react
+
+### Community 64 - "scripts"
+Cohesion: 0.40
+Nodes (5): scripts, build, dev, lint, preview
+
 ## Knowledge Gaps
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `2. Why the button gives results immediately` connect `client.ts` to `test_replay.py`, `How this implementation works`, `runner.py`?**
-  _High betweenness centrality (0.312) - this node is a cross-community bridge._
+  _High betweenness centrality (0.334) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `create_app()` (e.g. with `lifespan()` and `.sync_project()`) actually correct?**
   _`create_app()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `create_hosted_app` be split into smaller, more focused modules?**
   _Cohesion score 0.05292702485966319 - nodes in this community are weakly interconnected._
 - **Why does `scan_sample()` connect `runner.py` to `client.ts`, `setup_sample.py`, `create_app`, `backend/app/main.py`, `test_replay.py`, `backend/app/main.py`?**
-  _High betweenness centrality (0.196) - this node is a cross-community bridge._
+  _High betweenness centrality (0.189) - this node is a cross-community bridge._
 - **Should `useVeraPatch` be split into smaller, more focused modules?**
   _Cohesion score 0.07315315315315316 - nodes in this community are weakly interconnected._
 - **Should `client.ts` be split into smaller, more focused modules?**
