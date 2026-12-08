@@ -17,7 +17,7 @@ Load Genesis and official Ponytail full, then run `genesis brief .` for the curr
 Fetch full records with `genesis context . --id ID` only when needed. Do not load project.json or historical proof wholesale.
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
-Context fingerprint: 7c99feaba7680aed482864363177e8921dc6b00d21a19abfa53fe57b28642768. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: a3c98404891a7334b985fd23751d9d8707616196af9618149196056817785007. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-591bc192: Online demo extension
 - KNOWLEDGE-bc72b246: Hosted container preparation
 - KNOWLEDGE-da1267a1: Main2 offline scanner integration

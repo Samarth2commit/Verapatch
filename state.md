@@ -2,6 +2,16 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Public evidence integration — 8 December 2026
+
+- Added server-only Supabase public snapshot reader and migration 003. The
+  hosted API validates the existing public projection and fails closed if no
+  real evidence is available. 55 backend tests pass using stub services.
+- Migration 003 has not been applied; no real snapshot, real Supabase API
+  read, online deployment, hosted worker, AI generation or live scans verified.
+- Vercel signed in at verapatch3-3138; repository import returned access denied.
+  The user was asked to connect GitHub and grant the Vercel app repository access.
+
 ## Deployment preparation — 8 December 2026
 
 - Added a hosted container build that compiles the public-only frontend and

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-08T04:33:14.610Z"
+    "updated_at": "2026-12-08T04:38:36.792Z"
   },
   "policy": {
     "ponytail": "full",
@@ -99,6 +99,15 @@
       "source": "state.md",
       "tags": [],
       "recorded_at": "2026-12-08T04:33:14.312Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-b806d036",
+      "title": "Public evidence store integration",
+      "text": "Added curated Supabase snapshot reader and RLS migration; 55 backend tests pass using stubs. Live migration and evidence not yet available. Vercel GitHub repository access pending.",
+      "source": "state.md",
+      "tags": [],
+      "recorded_at": "2026-12-08T04:38:36.438Z",
       "paths": []
     }
   ],
@@ -1550,11 +1559,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-08T04:33:14.572Z",
+    "at": "2026-12-08T04:38:36.745Z",
     "revision": {
-      "commit": "ff846b70848f7f4a14dee743cf775b9046c498ca",
+      "commit": "6f187bb5d1130387f2e101f6ffbf3cc7cd8a1676",
       "dirty": true,
-      "source_hash": "4a57b50abf154f7faf531f587928e6435ffc490ecd17d13337d472c29dab10bc"
+      "source_hash": "1f1c11ed94768961003662904dacffadd5bebb125949aac240b0b73625d1b07c"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."

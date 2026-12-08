@@ -258,3 +258,16 @@ class HostedStaticTests(unittest.TestCase):
                 self.assertEqual(client.get('/api/public/demo').status_code, 503)
                 self.assertEqual(client.get('/api/not-a-route').status_code, 404)
                 self.assertEqual(client.post('/api/operator/runs').status_code, 403)
+
+class PublicStoreTests(unittest.IsolatedAsyncioTestCase):
+    async def test_server_only_read_and_fail_closed(self):
+        from backend.app.public_store import SupabasePublicStore, PublicStoreUnavailable
+        def handler(request):
+            self.assertEqual(request.headers['apikey'], 'server-secret')
+            self.assertEqual(request.url.path, '/rest/v1/verapatch_public_snapshot')
+            return httpx.Response(200, json=[{'snapshot': sample_snapshot()}])
+        store = SupabasePublicStore(SUPABASE_URL, 'server-secret', httpx.MockTransport(handler))
+        self.assertEqual((await store.read())['sample']['name'], 'Controlled sample')
+        empty = SupabasePublicStore(SUPABASE_URL, 'secret', httpx.MockTransport(lambda request: httpx.Response(200, json=[])))
+        with self.assertRaises(PublicStoreUnavailable):
+            await empty.read()

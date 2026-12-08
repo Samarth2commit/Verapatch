@@ -122,3 +122,13 @@ The hosted API does not mount the local API or runner. Operator actions return
 unavailable, and the public evidence endpoint returns 503 until real evidence
 storage is connected. This image is a deployment foundation, not the completed
 online demo. Docker image build and remote hosting have not yet been verified.
+
+The optional hosted public snapshot store uses
+`backend/migrations/003_public_snapshot.sql`. Apply this migration to the
+project database before configuring the hosted service. The table has RLS,
+no browser roles and a single curated `demo` record. The hosted API reads it
+using the server-only Supabase key and projects it through `PublicSnapshot`;
+missing tables/rows, invalid evidence, service errors and oversize responses
+return unavailable. Do not insert placeholder results: the worker publishing
+real evidence is not implemented yet. This migration has not been applied or
+verified against the live project.
