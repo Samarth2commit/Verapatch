@@ -2,6 +2,23 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Current integration — 8 December 2026
+
+- User selected origin/Main2; local main2-integration starts at 9af1bb5.
+  The teammate validation package is now present. Push target is Main2.
+- Added candidate-bound offline Semgrep/Trivy runner adapters with immutable
+  image configuration, coverage checks, bounded reports and fail-closed errors.
+  Interrupted scanner containers are included in cleanup. No live scanner
+  execution is claimed: Docker socket access is denied and images are absent.
+- Fixed owned-tree cleanup for macOS ancestor aliases and canonicalized two
+  test roots so mocked symlink checks target the actual paths.
+- Verification: 40 backend tests and 10 sample/fixture tests passed using
+  .venv/bin/python. Independent review and real isolated runs remain pending.
+- Next: qualify offline scanner images, execute baseline/good/bad validation,
+  connect initial scan ingestion, then integrate hosted auth/model/persistence.
+  Prior hosted foundation remains on origin/Docs at 0a35922; it has not been
+  merged into Main2 and must be reconciled before public deployment.
+
 ## Current Samarth integration - 7 December 2026 (India time)
 
 - User identified himself as Samarth and requested all branch updates, a

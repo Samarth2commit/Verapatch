@@ -20,7 +20,7 @@
    Document decisions and any security-relevant tradeoffs where they matter.
 8. Verify the ticket with its checks, update `state.md`, record durable task and
    evidence state in Genesis, run `genesis checkpoint .`, then make a focused
-   commit. Push without force to `demo-branch` when the remote is reachable.
+   commit. Push without force to the owner’s `Main2` branch when the remote is reachable.
    Do not claim Genesis tasks are complete without its required evidence/review.
 9. Do not merge, deploy outside the authorized demo, enable provider PR writes,
    run untrusted code on the host, commit secrets, or change unrelated user

@@ -13,13 +13,14 @@ import time
 import uuid
 
 from demo.setup_sample import REFERENCE_ROOT, _git, _reference_digest
+from .scanner_checks import scanner_check
 
 
 def _unavailable(kind: str, reason: str, sha: str) -> dict:
     return {"kind": kind, "status": "UNAVAILABLE", "origin": None, "reason": reason, "candidate_sha": sha}
 
 
-def _execute(command: list[str], container_name: str, timeout: int = 60) -> tuple[int | None, str, str | None]:
+def _execute(command: list[str], container_name: str, timeout: int = 60, *, full_output: bool = False) -> tuple[int | None, str, str | None]:
     """Bound wall time and output; remove a named container if the client stops."""
     try:
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
@@ -86,7 +87,7 @@ def _execute(command: list[str], container_name: str, timeout: int = 60) -> tupl
         process.stdout.close()
         if reader.ident is not None:
             reader.join(timeout=1)
-    return process.returncode, output.decode("utf-8", errors="replace")[-8_000:], failure
+    return process.returncode, output.decode("utf-8", errors="replace")[0 if full_output else -8_000:], failure
 
 
 def _candidate_path(root: Path, build: dict) -> Path:
@@ -141,7 +142,7 @@ def _container_name(run_id: str, kind: str) -> str:
 
 def cleanup_interrupted(run_id: str) -> None:
     """Remove only containers named for one interrupted demo run."""
-    for kind in ("build", "tests"):
+    for kind in ("build", "tests", "semgrep", "trivy"):
         try:
             subprocess.run(["docker", "rm", "-f", _container_name(run_id, kind)], capture_output=True, timeout=5, check=False)
         except (OSError, ValueError, subprocess.TimeoutExpired):
@@ -149,7 +150,7 @@ def cleanup_interrupted(run_id: str) -> None:
 
 
 def validate(root: Path, build: dict, run_id: str | None = None, *, execute=_execute) -> list[dict]:
-    """Run only trusted build/regression commands; scans stay unavailable."""
+    """Run trusted checks and configured offline rescans in restricted containers."""
     sha = build["candidate_sha"]
     image = os.environ.get("VERAPATCH_RUNNER_IMAGE", "")
     checks = [_unavailable(kind, "Restricted runner image is not configured.", sha) for kind in ("build", "tests")]
@@ -202,10 +203,13 @@ def validate(root: Path, build: dict, run_id: str | None = None, *, execute=_exe
                 else:
                     status = "PASS" if code == 0 else "FAIL" if "SyntaxError" in output else "INCONCLUSIVE"
                     checks[index] = {"kind": kind, "status": status, "origin": "live", "reason": "Syntax check executed in the restricted container.", "candidate_sha": sha, "image": image, "output": output}
+            for index, kind in enumerate(("semgrep", "trivy"), start=2):
+                scanner_execute = (lambda command, name: _execute(command, name, full_output=True)) if execute is _execute else execute
+                checks[index] = scanner_check(kind, sha, source, reference, _container_name(run_id, kind), scanner_execute, _container_command)
             _identity(root, candidate, build)
     except (OSError, ValueError, KeyError, json.JSONDecodeError, subprocess.SubprocessError):
         return [
             {"kind": kind, "status": "INCONCLUSIVE", "origin": None, "reason": "Candidate or trusted reference identity could not be verified.", "candidate_sha": sha}
-            for kind in ("build", "tests")
-        ] + checks[2:]
+            for kind in ("build", "tests", "semgrep", "trivy")
+        ]
     return checks

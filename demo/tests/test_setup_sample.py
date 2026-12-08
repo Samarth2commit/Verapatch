@@ -15,7 +15,7 @@ class SampleSetupTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.sample = self.root / ".demo/sample_repo"
 
     def create_symlink_or_skip(self, link, target):

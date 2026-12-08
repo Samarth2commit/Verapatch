@@ -28,7 +28,7 @@ def _remove_owned_tree(directory: Path, owned_parent: Path) -> None:
     an unrelated permission/ACL failure.
     """
     parent = owned_parent.resolve(strict=True)
-    target = Path(os.path.abspath(directory))
+    target = directory.parent.resolve(strict=True) / directory.name
     if (
         owned_parent.is_symlink() or directory.is_symlink()
         or target.parent != parent or directory.resolve(strict=True) != target

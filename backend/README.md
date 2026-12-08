@@ -84,3 +84,29 @@ an inspected local Docker image; test doubles are not live validation evidence.
 
 All runtime data is local under `.demo/`. This is a single-user demonstration,
 not an authentication boundary or a service for remote clients.
+
+### Offline candidate rescans
+
+Validation now attempts Semgrep and Trivy after build/tests when their images
+are configured. Set `VERAPATCH_SEMGREP_IMAGE` and `VERAPATCH_TRIVY_IMAGE` to
+locally present `sha256:<64 hex>` image IDs. Mutable tags are rejected; images
+are never pulled during validation. The existing `VERAPATCH_RUNNER_IMAGE`
+remains required. Each scanner runs in the same no-network, non-root,
+read-only, resource-limited boundary and is bound to the candidate SHA.
+
+Reviewed scanner images must provide GNU `timeout` on PATH, the scanner CLI,
+and non-root-readable assets. Semgrep requires a reviewed local ruleset at
+`/opt/verapatch/rules.yml`; Trivy requires its preloaded vulnerability database
+at `/opt/verapatch/trivy/db`. The image digest pins the scanner and bundled
+assets together. Record rules provenance, scanner versions and database age
+when preparing the images; no such images have been supplied or verified yet.
+No credentials, remote rules, network updates or host execution fallback are
+used. The report output budget is 64 KiB; overflow fails closed. Stored scanner
+evidence contains the image ID, candidate SHA, report hash and finding count.
+
+A clean Semgrep report must explicitly cover `src/search.py`; a clean Trivy
+report must cover `requirements.txt` with a pip package inventory. Any remaining
+finding fails the check, including an advisory with no fixed version. Empty or
+malformed coverage cannot pass. The public service, initial scan ingestion,
+real baseline/good/bad executions and offline image qualification remain
+separate unfinished integration work. Controller tests use stub scanner output.
