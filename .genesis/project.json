@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-08T04:18:29.571Z"
+    "updated_at": "2026-12-08T04:28:34.050Z"
   },
   "policy": {
     "ponytail": "full",
@@ -81,6 +81,15 @@
       "source": "state.md",
       "tags": [],
       "recorded_at": "2026-12-08T04:18:29.258Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-95647932",
+      "title": "Hosted foundation integrated into Main2",
+      "text": "Reused hosted boundary and public view from Docs while retaining Main2 validation implementation; 53 backend tests, 6 public frontend tests and frontend build passed. No hosted deployment or live action verified.",
+      "source": "state.md",
+      "tags": [],
+      "recorded_at": "2026-12-08T04:28:33.709Z",
       "paths": []
     }
   ],
@@ -1532,11 +1541,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-08T04:18:29.532Z",
+    "at": "2026-12-08T04:28:34.009Z",
     "revision": {
-      "commit": "9af1bb5e11c760027d215123048bc7266ab71897",
+      "commit": "d9f76436d64cfb41da1308c76c71f7d274dc621f",
       "dirty": true,
-      "source_hash": "2c237d9d151f95ed0abfc5f62ef7a5a634a6d8155c1245044d05be5b86954006"
+      "source_hash": "7cc7208e6f55576cbeb84690e8bbecd40df6edee307665c1dbca8dc04084e925"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."

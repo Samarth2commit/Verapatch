@@ -1,0 +1,30 @@
+{
+  "task": "D19",
+  "gate": "verify",
+  "kind": "command",
+  "attempt": "4e6da54e-d47d-42ac-9441-76145199fd53",
+  "command": "test -f docs/ONLINE_DEMO_ADDENDUM.md",
+  "started_at": "2026-12-07T16:23:52.115Z",
+  "observed_at": "2026-12-07T16:23:52.268Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "28e65de4000ad7a984d1615773dabc91e906617b",
+    "dirty": true
+  },
+  "source_hash": "6a47958cf4020be951db8c0e829a6145b17a24bb233b76d46a87b0fbbca8e6c5",
+  "before_hash": "6a47958cf4020be951db8c0e829a6145b17a24bb233b76d46a87b0fbbca8e6c5",
+  "config_hash": "a963d52bd47758a2e96fd288779928aa4f9e17e1326a06c4f4181d8986669219",
+  "environment": {
+    "node": "v26.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "cbdddbf25e5ed5f3406b93881ae54f64d11a8c54f0bfe177d19d9d9946a6a971",
+    "variables": {}
+  },
+  "hash": "347c277ad4388bb30db1b08e5856476ac083a915f8b73a16d668a23ca26b56e9"
+}

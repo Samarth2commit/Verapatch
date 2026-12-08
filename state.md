@@ -16,8 +16,10 @@
   .venv/bin/python. Independent review and real isolated runs remain pending.
 - Next: qualify offline scanner images, execute baseline/good/bad validation,
   connect initial scan ingestion, then integrate hosted auth/model/persistence.
-  Prior hosted foundation remains on origin/Docs at 0a35922; it has not been
-  merged into Main2 and must be reconciled before public deployment.
+  Hosted foundation from Docs 0a35922 has been integrated into Main2, keeping
+  Main2 validation UI and runner. 53 backend and 6 public-view tests passed;
+  frontend build passed. Hosted actions remain unavailable, actual Supabase
+  connection, live worker and online deployment remain unverified.
 
 ## Current Samarth integration - 7 December 2026 (India time)
 
@@ -81,7 +83,12 @@ are outside the demo. Live actions and replayed evidence must be distinct.
 
 ## Current status
 
-- Branch: `demo-branch`, based on `main` at `0eaf031769722ce03b7f81f885cf4bc0626aadbb`.
+- Branch: `docs-integration`, tracking the owner's `origin/Docs`. The user
+  explicitly selected `Docs` as the destination for subsequent commits/pushes.
+- On 8 December 2026 both forks and upstream branches were fetched. The
+  reported Windows validation package was not found on those branches; its
+  actual repository/branch or PR is still needed. Docker access was denied in
+  this environment, so live isolated runs remain unverified.
 - Baseline: existing React/Vite frontend uses in-memory mock data; no backend
   was present at that commit. Genesis adopted this existing repository.
 - D00 foundation and plan: verified. D01 implements the controlled sample,
@@ -150,10 +157,45 @@ are outside the demo. Live actions and replayed evidence must be distinct.
   Twenty-four backend and four fixture tests pass, including stubbed runner and
   interruption cases. No actual container check has run; Semgrep and Trivy
   execution are not implemented. Docker availability is awaiting user input.
+- D11 implementation: the UI can explicitly request checks for the confirmed
+  candidate and display each persisted result. The browser test correctly
+  showed all four checks unavailable because no runner image is configured.
+  This was not a live container or scanner execution.
 - Online demo requested: public read-only viewing, access-controlled execution,
-  real scans/model/checks on the sample, free tiers where feasible. Hosting,
-  authentication and model execution architecture are being decided. The
-  current loopback-only API is not ready to be publicly exposed.
+  real scans/model/checks on the sample, free tiers where feasible. A proposed
+  hosting, authentication and model architecture is recorded in
+  `docs/ONLINE_DEMO_ARCHITECTURE.md` but has not been connected. The current
+  loopback-only API is not ready to be publicly exposed.
+- D20 partial implementation: `VITE_VERAPATCH_VIEW=public` builds a read-only
+  public sample view using the same-origin `GET /api/public/demo` contract;
+  the existing local workspace remains the default. The public endpoint and
+  online authorization are not implemented yet. The public and local builds,
+  five data-boundary tests and one server-rendered view test passed. Passing
+  checks require live origin and the current candidate revision. Browser
+  review and independent review remain pending: local server binding and
+  browser `file:` navigation were denied in this environment. This frontend
+  switch is not a backend authorization or a deployment.
+- D21 partial implementation: a separate hosted FastAPI boundary uses an
+  explicit public projection, exact-host/origin checks, server-side approved
+  subject allowlisting, a per-operator quota and Supabase Auth token
+  verification. The existing local API is not mounted. All online write
+  actions deliberately return unavailable after authorization; persistent job
+  idempotency, hosted login, live database integration and security review are
+  still pending. Auth and database-adapter tests use stub providers. Local
+  PostgreSQL setup was blocked by the environment's shared-memory restriction;
+  the SQL scripts were subsequently applied and partially checked in Supabase.
+  No real Supabase token or backend-to-database access has been tested.
+- Supabase: the user created `Verapatchdb` in the project account; it is
+  healthy on the free organization in Mumbai. The two SQL migration scripts
+  were applied through its SQL editor (not recorded in Supabase's migration
+  history). Database checks confirmed RLS on both tables, no anon/authenticated
+  reads of the allowlist, service-role allowlist read and quota-function execute,
+  and no anon/authenticated quota-function execute. An unapproved UUID was
+  rejected; a rollback-only test verified five approved requests pass and the
+  sixth is blocked. The test fixture was rolled back, leaving no app users,
+  approved operators or quota rows. No real token, API key or backend service
+  connection has been configured; do not claim full hosted authentication or
+  a deployment.
 - Genesis still lists D01 active with independent review pending and D02/D03
   queued; work continued at the owner's instruction without claiming these
   tickets complete. New source changes make earlier source-bound proof stale;
@@ -164,13 +206,15 @@ are outside the demo. Live actions and replayed evidence must be distinct.
 1. Run `git status --short --branch` and read `AGENTS.md`.
 2. Run `genesis status .` and `genesis brief .` if the Genesis CLI is available;
    `.genesis/project.json` is the authoritative tracker, not this summary.
-3. Review D01's sample reset and isolation assumptions, verify D02–D08 and the
-   partial D12/D13 preview, D09 and D10, then continue the runner and offline
-   scanner work in `docs/IMPLEMENTATION_PLAN.md`.
+3. Continue D21: connect the project-owned Supabase account, apply and verify
+   the proposed migrations only after inspection, and verify real identity and
+   permissions. Then resume D20's public endpoint/browser review and proceed
+   through the online tickets in `docs/IMPLEMENTATION_PLAN.md`. Also review
+   the pending local sample/isolation assumptions and earlier source evidence.
    Review is not a claimed
    approval; a queued Genesis task needs its own proof before completion.
 4. Record actual test outcomes and limitations here; checkpoint and commit.
-   Push the branch to the fork when the authorized connection is available.
+   Push without force to `origin/Docs` when changes are ready.
 
 ## Important decisions
 
