@@ -2,8 +2,12 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './layouts/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { FindingsPage } from './pages/FindingsPage';
+import { PublicDemoPage } from './pages/PublicDemoPage';
 
 export function App() {
+  if (import.meta.env.VITE_VERAPATCH_VIEW === 'public') {
+    return <PublicDemoPage />;
+  }
   return (
     <BrowserRouter>
       <Routes>

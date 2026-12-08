@@ -49,3 +49,36 @@ Run the API tests from the root with:
 
 All runtime data is local under `.demo/`. This is a single-user demonstration,
 not an authentication boundary or a service for remote clients.
+
+## Hosted API foundation (not deployment-ready)
+
+`backend.app.hosted_entry:create_app` creates a separate hosted API; it does
+not mount the local API, sample runner, model adapter or GitHub write routes.
+It requires `VERAPATCH_PUBLIC_ORIGIN` to be an exact HTTPS origin (or a
+localhost HTTP origin for development). Configure `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` on the server. The secret
+key reads the database-backed operator allowlist and must never enter browser
+code. Missing identity or allowlist configuration denies operator actions. Do
+not put service credentials or user tokens in this document or the repository.
+
+The hosted boundary asks Supabase Auth's user endpoint to verify each bearer
+token, validates its issuer/audience/expiry/subject, and checks an enabled
+`verapatch_operator_allowlist` row. The proposed table and restricted grants
+are in `backend/migrations/001_operator_allowlist.sql`. A database-backed
+five-request-per-minute operator quota is in `002_operator_quota.sql`; it is
+enforced before each mutation and fails closed if unavailable. Quota history
+currently has no automated retention policy. Both scripts were applied to the
+user's demo project through the SQL editor; role permissions, unapproved-user
+denial, and five allowed requests followed by a blocked sixth were verified
+there with rollback-only test data. Live API access still requires verification. Mutation
+requests also require the exact origin and an idempotency key. Public
+responses use an explicit projection that excludes
+private fields and rejects inconsistent passing evidence. The provider tests
+use a stub Auth server; they are not proof of a live Supabase integration.
+
+Currently no durable public-snapshot provider is connected, so the public
+endpoint responds `503`; online run, proposal, validation and review actions
+also remain disabled after authorization. Live database checks, durable job
+idempotency, provider spending limits, operator login, sandbox isolation and
+independent review are still required.
+Do not expose this unfinished boundary to the public internet.

@@ -4,9 +4,9 @@
 
 - objective: Build the local, single-user VeraPatch demo described in VERAPATCH_BUILD_SPEC.md, with truthful live and replay labels, independent verification, and human review.
 - phase/status: build/active
-- active task: D01 — Create a controlled disposable sample with a known SQL injection
+- active task: D21 — Restrict execution to approved signed-in users
 - blocker: none
-- next action: Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately.
+- next action: Finish Supabase project setup, apply and verify migrations, and connect real identity
 - phase instruction: Work only on the active bounded task. Check `genesis query . impact PATH` before editing shared code.
 - gates: verify:stale, independent-review:pending
 - recent failures: none
@@ -17,8 +17,9 @@ Load Genesis and official Ponytail full, then run `genesis brief .` for the curr
 Fetch full records with `genesis context . --id ID` only when needed. Do not load project.json or historical proof wholesale.
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
-Context fingerprint: bca1802f3b846976a97ef33db7e8a3a53b0f7970576d4f647cb51dbb3a6f2ab6. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: d4c1bc77411a2837a5f294f9e19442f5da4c6238041707a1f2dd8685423dbd67. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-b062052e: D19 online demo boundary
 - DECISION-591bc192: Online demo extension
-- DECISION-4c3aef13: Separate frontend and backend tickets
+- DECISION-4e503899: D19 operator and evidence contract
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

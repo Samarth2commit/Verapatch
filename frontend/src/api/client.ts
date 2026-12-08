@@ -47,6 +47,11 @@ export type Preview = {
 };
 
 export type CandidateBuild = { candidate_sha: string; base_sha: string; notice: string };
+export type Validation = {
+  id: string;
+  status: string;
+  checks: { kind: string; status: string; reason: string; origin: string | null }[];
+};
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -169,6 +174,34 @@ export async function prepareCandidate(job: Job): Promise<CandidateBuild> {
     `candidate-${job.id}-${job.version}-${job.candidate.diff_sha256}`, {
       expected_version: job.version, candidate_id: job.candidate.id, diff_digest: job.candidate.diff_sha256,
     }));
+}
+
+function parseValidation(value: unknown): Validation {
+  if (!record(value) || typeof value.id !== 'string' || typeof value.status !== 'string' || !Array.isArray(value.checks)) {
+    throw new Error('The validation response was invalid.');
+  }
+  const checks = value.checks.map((item: unknown) => {
+    if (!record(item) || typeof item.kind !== 'string' || typeof item.status !== 'string' ||
+        typeof item.reason !== 'string' || (item.origin !== null && typeof item.origin !== 'string')) {
+      throw new Error('A validation check response was invalid.');
+    }
+    return { kind: item.kind, status: item.status, reason: item.reason, origin: item.origin };
+  });
+  return { id: value.id, status: value.status, checks };
+}
+
+export async function getValidation(job: Job): Promise<Validation | null> {
+  const response = await fetch(`${API_URL}/jobs/${encodeURIComponent(job.id)}/validation`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Could not load validation status.');
+  return parseValidation(await response.json());
+}
+
+export async function runValidation(job: Job, candidate: CandidateBuild): Promise<Validation> {
+  if (!job.candidate) throw new Error('A proposal is required before validation.');
+  return parseValidation(await action(`/jobs/${encodeURIComponent(job.id)}/actions/validate`, crypto.randomUUID(), {
+    expected_version: job.version, diff_digest: job.candidate.diff_sha256, candidate_sha: candidate.candidate_sha,
+  }));
 }
 
 export async function getPreview(job: Job): Promise<Preview | null> {

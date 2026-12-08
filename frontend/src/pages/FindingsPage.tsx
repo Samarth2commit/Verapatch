@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, FileSearch, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { createPreview, generateProposal, getCandidate, getFindings, getPreview, prepareCandidate, prepareContext, recordLocalReview, replayExamples, type CandidateBuild, type Finding, type Job, type Preview } from '../api/client';
+import { createPreview, generateProposal, getCandidate, getFindings, getPreview, getValidation, prepareCandidate, prepareContext, recordLocalReview, replayExamples, runValidation, type CandidateBuild, type Finding, type Job, type Preview, type Validation } from '../api/client';
 
 type ViewState =
   | { status: 'loading' }
@@ -21,6 +21,8 @@ export const FindingsPage = () => {
   const [generatingMode, setGeneratingMode] = useState<'local' | 'replay' | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [candidateBuild, setCandidateBuild] = useState<CandidateBuild | null>(null);
+  const [validation, setValidation] = useState<Validation | null>(null);
+  const [checking, setChecking] = useState(false);
   const [comment, setComment] = useState('');
 
   const load = useCallback(async (signal?: AbortSignal) => {
@@ -65,9 +67,11 @@ export const FindingsPage = () => {
         const [savedPreview, savedCandidate] = await Promise.all([getPreview(current), getCandidate(current)]);
         setPreview(savedPreview);
         setCandidateBuild(savedCandidate);
+        setValidation(savedCandidate ? await getValidation(current) : null);
       } else {
         setPreview(null);
         setCandidateBuild(null);
+        setValidation(null);
       }
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not prepare context.');
@@ -85,6 +89,7 @@ export const FindingsPage = () => {
       setJob(await generateProposal(job, mode));
       setPreview(null);
       setCandidateBuild(null);
+      setValidation(null);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not generate the replay proposal.');
     } finally {
@@ -99,10 +104,27 @@ export const FindingsPage = () => {
     setActionError('');
     try {
       setCandidateBuild(await prepareCandidate(job));
+      setValidation(null);
       setPreview(await getPreview(job));
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not prepare the candidate.');
     } finally {
+      setJobBusy(false);
+    }
+  }
+
+  async function runChecks() {
+    if (!job || !candidateBuild) return;
+    setJobBusy(true);
+    setChecking(true);
+    setActionError('');
+    try {
+      setValidation(await runValidation(job, candidateBuild));
+      setPreview(await getPreview(job));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not request checks.');
+    } finally {
+      setChecking(false);
       setJobBusy(false);
     }
   }
@@ -186,7 +208,7 @@ export const FindingsPage = () => {
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {visible.map(item => (
                   <li key={item.id}>
-                    <button type="button" disabled={jobBusy} onClick={() => { setSelected(item.id); setJob(null); setPreview(null); setCandidateBuild(null); setComment(''); setActionError(''); }} aria-pressed={item.id === selected} className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-teal-700 ${item.id === selected ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
+                    <button type="button" disabled={jobBusy} onClick={() => { setSelected(item.id); setJob(null); setPreview(null); setCandidateBuild(null); setValidation(null); setComment(''); setActionError(''); }} aria-pressed={item.id === selected} className={`flex w-full items-center justify-between gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-teal-700 ${item.id === selected ? 'bg-teal-50 dark:bg-teal-950/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{item.description}</span>
                         <span className="mt-1 block truncate text-xs text-slate-500">{item.location.path} · {item.rule_id}</span>
@@ -270,7 +292,20 @@ export const FindingsPage = () => {
                                 <button type="button" disabled={jobBusy} onClick={() => void prepareCopy()} className="rounded-lg bg-[#18565c] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Confirm and prepare candidate copy</button>
                                 <p className="mt-2 text-xs leading-5 text-slate-500">This creates a disposable commit for this exact diff. It does not run validation.</p>
                               </div>
-                            ) : <p className="mt-4 text-xs leading-5 text-teal-700 dark:text-teal-300">Candidate commit prepared: <code>{candidateBuild.candidate_sha.slice(0, 12)}</code>. Checks have not run.</p>}
+                            ) : (
+                              <div className="mt-4">
+                                <p className="text-xs leading-5 text-teal-700 dark:text-teal-300">Candidate commit prepared: <code>{candidateBuild.candidate_sha.slice(0, 12)}</code>.</p>
+                                <button type="button" disabled={jobBusy} onClick={() => void runChecks()} className="mt-3 rounded-lg bg-[#18565c] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{checking ? 'Checking…' : 'Run isolated checks'}</button>
+                                <p className="mt-2 text-xs leading-5 text-slate-500">Checks use this exact commit. Missing runner or scanner assets are reported as unavailable.</p>
+                                {validation && (
+                                  <div className="mt-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+                                    <p className="text-xs font-semibold">Check request: {validation.status}</p>
+                                    {validation.status === 'INTERRUPTED' && <p className="mt-2 text-xs text-amber-800 dark:text-amber-200">The request was interrupted; no checks are claimed as passed.</p>}
+                                    <ul className="mt-2 space-y-2">{validation.checks.map(check => <li key={check.kind} className="text-xs"><strong className="capitalize">{check.kind}</strong>: {check.status}{check.origin && <> · {check.origin}</>}<span className="block text-slate-500">{check.reason}</span></li>)}</ul>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                             {!preview && <button type="button" disabled={jobBusy} onClick={() => void openPreview()} className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">View blocked PR preview</button>}
                           </div>
                         )}
@@ -282,7 +317,7 @@ export const FindingsPage = () => {
                             <ul className="mt-4 divide-y divide-slate-100 text-sm dark:divide-slate-800">
                               {preview.checks.map(check => <li key={check.kind} className="flex justify-between gap-3 py-2"><span className="capitalize">{check.kind}</span><span className="text-xs font-semibold text-amber-800 dark:text-amber-200">{check.status}</span></li>)}
                             </ul>
-                            <p className="mt-3 text-xs leading-5 text-slate-500">{preview.candidate_sha ? `Candidate commit ${preview.candidate_sha.slice(0, 12)} is prepared. ` : 'No candidate commit exists. '}No real PR exists and validation has not run.</p>
+                            <p className="mt-3 text-xs leading-5 text-slate-500">{preview.candidate_sha ? `Candidate commit ${preview.candidate_sha.slice(0, 12)} is prepared. ` : 'No candidate commit exists. '}No real PR exists; check statuses are shown above.</p>
                             <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
                               <h4 className="text-sm font-semibold">Local demo review — no provider approval</h4>
                               <label htmlFor="review-comment" className="mt-3 block text-xs font-medium text-slate-600 dark:text-slate-300">Comment (optional)</label>
