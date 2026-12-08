@@ -9,8 +9,13 @@
   real evidence is available. 55 backend tests pass using stub services.
 - Migration 003 has not been applied; no real snapshot, real Supabase API
   read, online deployment, hosted worker, AI generation or live scans verified.
-- Vercel signed in at verapatch3-3138; repository import returned access denied.
-  The user was asked to connect GitHub and grant the Vercel app repository access.
+- Added Vercel's FastAPI entrypoint and a versioned public-build configuration.
+  All 55 backend tests, six public-view tests and the public production build
+  passed locally; no Vercel build or deployment has run.
+- The Vercel CLI is currently logged out. An earlier repository import returned
+  access denied; sign in and grant the Vercel app access to this repository, or
+  authorize a direct CLI deployment. Configure the exact production origin and
+  server-only Supabase variables before deployment.
 
 ## Deployment preparation — 8 December 2026
 

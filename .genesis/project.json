@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-07T14:20:07.841Z",
-    "updated_at": "2026-12-08T04:38:36.792Z"
+    "updated_at": "2026-12-08T06:03:36.159Z"
   },
   "policy": {
     "ponytail": "full",
@@ -108,6 +108,15 @@
       "source": "state.md",
       "tags": [],
       "recorded_at": "2026-12-08T04:38:36.438Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-74e3e276",
+      "title": "Vercel public deployment preparation",
+      "text": "Vercel accepts a root FastAPI entrypoint and root public static output. This project now uses server.py and a public Vite build configured in vercel.json. Fifty-five backend tests, six public frontend tests, and the local public build passed. The Vercel CLI is logged out; no remote build, deployment, or live Supabase access occurred.",
+      "source": "Vercel Python Runtime docs checked 2026-12-08",
+      "tags": [],
+      "recorded_at": "2026-12-08T06:03:35.786Z",
       "paths": []
     }
   ],
@@ -1559,11 +1568,11 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-08T04:38:36.745Z",
+    "at": "2026-12-08T06:03:36.116Z",
     "revision": {
-      "commit": "6f187bb5d1130387f2e101f6ffbf3cc7cd8a1676",
+      "commit": "60c5d1b91022aa62e73c9ae23fc9d859c3494fa4",
       "dirty": true,
-      "source_hash": "1f1c11ed94768961003662904dacffadd5bebb125949aac240b0b73625d1b07c"
+      "source_hash": "8194784c7c59d1bee34023da45025ec5032371beef3b57f0f57f772cdc69d1cd"
     },
     "active_task": "D01",
     "next_action": "Request independent review of the sample reset and verify isolation assumptions; D02 can be prepared separately."

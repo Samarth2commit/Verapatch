@@ -1,5 +1,7 @@
 
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm --prefix frontend ci && VITE_VERAPATCH_VIEW=public npm --prefix frontend run build -- --outDir ../public --emptyOutDir",
   "git": {
     "deploymentEnabled": {
       "Samarth": false

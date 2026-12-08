@@ -132,3 +132,14 @@ missing tables/rows, invalid evidence, service errors and oversize responses
 return unavailable. Do not insert placeholder results: the worker publishing
 real evidence is not implemented yet. This migration has not been applied or
 verified against the live project.
+
+### Vercel public deployment
+
+Vercel can deploy the same read-only boundary without the container image:
+`server.py` exports the hosted FastAPI application and `vercel.json` builds the
+public Vite view into Vercel's root `public/` output. Before deploying, set the
+exact production HTTPS `VERAPATCH_PUBLIC_ORIGIN` plus the server-only Supabase
+variables in Vercel's project settings. Apply migration 003 and publish real
+curated evidence first; otherwise the public API truthfully returns 503.
+Online scan, proposal, validation and review actions remain disabled in this
+deployment path.

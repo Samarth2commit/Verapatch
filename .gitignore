@@ -32,6 +32,7 @@ Thumbs.db
 
 # Local demo state and regenerable Genesis views
 .demo/
+/public/
 .genesis/local/
 .genesis/index/
 .genesis/dashboard.html
