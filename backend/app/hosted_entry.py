@@ -17,6 +17,7 @@ def create_app():
         supabase_url=os.environ.get("SUPABASE_URL") or None,
         supabase_publishable_key=os.environ.get("SUPABASE_PUBLISHABLE_KEY") or None,
         supabase_secret_key=os.environ.get("SUPABASE_SECRET_KEY") or None,
+        scanner_snapshot=os.environ.get("VERAPATCH_SEMGREP_SNAPSHOT") or None,
     ))
 
     # Serve only the explicitly configured public build. API routes stay first;

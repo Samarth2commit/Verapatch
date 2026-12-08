@@ -2,6 +2,29 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Hosted Semgrep work — 8 December 2026
+
+- The owner approved the production promotion; Vercel deployment `ec1c44d`
+  is live at `https://verapatch-three.vercel.app`. The public page currently
+  shows results unavailable, and online scan actions are not connected.
+- The owner approved migration 003. It was applied directly through Supabase's
+  SQL editor; RLS is on, anon/authenticated cannot read, and the service role
+  can read/write. No public evidence row has been inserted.
+- Vercel production has the origin, Supabase URL, publishable key and the
+  owner-supplied server secret configured. The current live deployment predates
+  the database configuration; it needs redeployment before connection checks.
+- `demo/semgrep.yml` is a demo-specific rule. Semgrep 1.188.0 found the SQL
+  interpolation twice in real network-disabled Vercel Sandboxes using snapshot
+  `snap_97QEH27HETul246Yt5twNelL0cua` (prepared 8 December, expires in seven
+  days). The snapshot ID is configured on Vercel production. Migration 004 is
+  applied, and the owner-approved operator is on the allowlist. Operator email
+  invitation was sent. The API/UI integration remains local and has not yet
+  been deployed or verified end to end; tests use stubbed provider calls.
+- Two Vercel fixes were committed directly to `origin/demo-branch` as `b7d5c8c`
+  and `ec1c44d`. The local checkout remains at `b29258c` with corresponding
+  files modified; preserve its existing changes when reconciling. Genesis edits
+  predate this work and are not claimed as reviewed or completed.
+
 ## Local scanner evidence — 8 December 2026
 
 - The owner requested work in `Durvankur4/Verapatch`; pushed `d25ea17` to

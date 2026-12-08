@@ -90,6 +90,31 @@ class HostedApiTests(unittest.TestCase):
         self.assertEqual(response.headers["cache-control"], "no-store")
         self.assertEqual(len(self.calls), 0)
 
+    def test_scan_authorization_idempotency_and_failure(self):
+        class Verifier:
+            async def subject(self, token):
+                return APPROVED
+        class Store:
+            status = None
+            async def begin(self, subject, key):
+                if self.status:
+                    return {"id": "job-1", "status": self.status, "created": False}
+                self.status = "RUNNING"
+                return {"id": "job-1", "status": "RUNNING", "created": True}
+            async def finish(self, job_id, subject, snapshot):
+                self.status = "COMPLETED" if snapshot else "FAILED"
+                self.saved = snapshot
+        store = Store()
+        async def scan(snapshot_id):
+            return sample_snapshot()
+        settings = HostedSettings(ORIGIN, scanner_snapshot="snap_12345678")
+        client = TestClient(create_hosted_app(settings, identity_verifier=Verifier(), operator_allowlist=StubAllowlist(), scan_store=store, scanner=scan), base_url=ORIGIN)
+        self.addCleanup(client.close)
+        self.assertEqual(client.post('/api/operator/runs', headers={'Origin': ORIGIN}).status_code, 401)
+        self.assertEqual(client.post('/api/operator/runs', headers=self.headers()).json()['status'], 'COMPLETED')
+        self.assertEqual(client.post('/api/operator/runs', headers=self.headers()).json()['status'], 'COMPLETED')
+        self.assertNotIn('private', json.dumps(store.saved))
+
     def test_anonymous_forged_expired_and_unapproved_operators_are_denied(self):
         self.assertEqual(self.client.post("/api/operator/runs", headers={"Origin": ORIGIN}).status_code, 401)
         self.assertEqual(self.client.post("/api/operator/runs", headers=self.headers(test_token(signature="forged"))).status_code, 401)

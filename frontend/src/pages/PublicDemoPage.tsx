@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CircleHelp, Layers, Moon, RefreshCw, ShieldCheck, Sun } from 'lucide-react';
 import { getPublicSnapshot, type PublicSnapshot, type PublicStatus } from '../api/publicDemo';
 import { useTheme } from '../context/ThemeContext';
+import { OperatorScan } from '../components/OperatorScan';
 
 type View =
   | { state: 'loading' }
@@ -77,6 +78,8 @@ export function PublicDemoPage() {
           </div>
         </section>
 
+        <OperatorScan onCompleted={() => setRetry(value => value + 1)} />
+
         {view.state === 'loading' && <div role="status" className={`${card} p-6 text-sm text-slate-600 dark:text-slate-300`}>Loading public sample results…</div>}
         {view.state === 'unavailable' && (
           <section role="alert" className={`${card} p-6`}>
@@ -95,6 +98,7 @@ export function PublicDemoPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Sample project</p>
               <h2 className="mt-1 text-lg font-semibold">{view.snapshot.sample.name}</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Base revision <Revision value={view.snapshot.sample.base_revision} /></p>
+              {view.snapshot.scanned_at && <p className="mt-1 text-xs text-slate-500">Scanned {new Date(view.snapshot.scanned_at).toLocaleString()} · Worker {view.snapshot.worker_snapshot ?? 'unknown'}</p>}
             </section>
 
             <section aria-labelledby="public-findings" className={`${card} overflow-hidden`}>

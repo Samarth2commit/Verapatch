@@ -1,0 +1,9 @@
+rules:
+  - id: demo-sql-interpolated-query
+    message: SQL query uses string interpolation; use parameterized queries instead.
+    severity: ERROR
+    languages: [python]
+    pattern: $CONNECTION.execute(f"...{$VALUE}...")
+    metadata:
+      cwe: CWE-89
+      description: Demo-specific rule for the controlled sample, not a general SQL injection ruleset.

@@ -20,6 +20,8 @@ from backend.app.hosted_auth import (
 from backend.app.public_view import PublicSnapshot
 from backend.app.public_store import PublicStoreUnavailable, SupabasePublicStore
 from backend.app.operator_allowlist import AllowlistUnavailable, SupabaseOperatorAllowlist
+from backend.app.hosted_scan_store import ScanStore, ScanStoreUnavailable
+from backend.app.hosted_semgrep import run_sample_scan
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,7 @@ class HostedSettings:
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
     supabase_secret_key: str | None = None
+    scanner_snapshot: str | None = None
 
     def __post_init__(self):
         parsed = urlsplit(self.public_origin)
@@ -52,6 +55,8 @@ def create_hosted_app(
     identity_verifier=None,
     operator_allowlist=None,
     public_snapshot: Callable[[], object | None] | None = None,
+    scan_store=None,
+    scanner=None,
 ) -> FastAPI:
     """Create the hosted boundary without mounting the local API or Docker runner.
 
@@ -63,6 +68,8 @@ def create_hosted_app(
     )
     allowlist = operator_allowlist or SupabaseOperatorAllowlist(settings.supabase_url, settings.supabase_secret_key)
     store = SupabasePublicStore(settings.supabase_url, settings.supabase_secret_key)
+    scans = scan_store or ScanStore(settings.supabase_url, settings.supabase_secret_key)
+    scanner = scanner or run_sample_scan
     app = FastAPI(title="VeraPatch public demo", docs_url=None, redoc_url=None, openapi_url=None)
 
     def denied(message: str, status: int) -> JSONResponse:
@@ -118,6 +125,12 @@ def create_hosted_app(
         except (ValueError, TypeError, ValidationError, PublicStoreUnavailable):
             return JSONResponse({"detail": "Public sample results are unavailable."}, status_code=503)
 
+    @app.get("/api/public/auth-config")
+    async def auth_config():
+        if not settings.supabase_url or not settings.supabase_publishable_key:
+            return denied("Operator sign-in is unavailable.", 503)
+        return {"url": settings.supabase_url, "key": settings.supabase_publishable_key}
+
     @app.get("/api/operator/session")
     async def get_operator_session(request: Request):
         try:
@@ -130,9 +143,31 @@ def create_hosted_app(
             return JSONResponse({"detail": "Sign-in service is unavailable."}, status_code=503)
         except AllowlistUnavailable:
             return JSONResponse({"detail": "Operator access is unavailable."}, status_code=503)
-        return {"approved": True, "runs_enabled": False}
+        return {"approved": True, "runs_enabled": bool(settings.scanner_snapshot)}
 
     @app.post("/api/operator/runs")
+    async def run_scan(request: Request):
+        if not settings.scanner_snapshot:
+            return denied("Online scanning is not configured.", 503)
+        try:
+            subject = request.state.operator_subject
+            job = await scans.begin(subject, request.headers["idempotency-key"])
+            if job["status"] == "BUSY":
+                return denied("Another scan is running.", 409)
+            if not job["created"]:
+                return {"id": job["id"], "status": job["status"]}
+            try:
+                from vercel.headers import HeadersContext
+                with HeadersContext(dict(request.headers)).use():
+                    snapshot = PublicSnapshot.model_validate(await scanner(settings.scanner_snapshot)).model_dump()
+            except Exception:
+                await scans.finish(job["id"], subject, None)
+                return denied("Semgrep scan failed; no result was published.", 503)
+            await scans.finish(job["id"], subject, snapshot)
+            return {"id": job["id"], "status": "COMPLETED"}
+        except (ScanStoreUnavailable, KeyError, TypeError):
+            return denied("Scan storage is unavailable.", 503)
+
     @app.post("/api/operator/jobs/{job_id}/proposal")
     @app.post("/api/operator/jobs/{job_id}/validate")
     @app.post("/api/operator/jobs/{job_id}/reviews")
