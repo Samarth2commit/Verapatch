@@ -1,0 +1,36 @@
+rules:
+  - id: python-sql-interpolation
+    message: SQL query uses string interpolation; use parameterized queries.
+    severity: ERROR
+    languages: [python]
+    pattern: $CONNECTION.execute(f"...{$VALUE}...")
+  - id: python-eval
+    message: Dynamic evaluation of Python code can allow code injection.
+    severity: WARNING
+    languages: [python]
+    pattern: eval(...)
+  - id: python-shell-true
+    message: Shell execution may allow command injection; avoid shell=True with untrusted input.
+    severity: WARNING
+    languages: [python]
+    patterns:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: '^(run|call|Popen|check_output|check_call)$'
+  - id: javascript-eval
+    message: Dynamic evaluation of JavaScript can allow code injection.
+    severity: WARNING
+    languages: [javascript, typescript]
+    pattern: eval(...)
+  - id: javascript-request-to-sequelize-query
+    message: Request data may reach a raw SQL query; use parameterized queries.
+    severity: ERROR
+    languages: [javascript, typescript]
+    mode: taint
+    pattern-sources:
+      - pattern: $REQ.body.$FIELD
+      - pattern: $REQ.query.$FIELD
+      - pattern: $REQ.params.$FIELD
+    pattern-sinks:
+      - pattern: $DB.sequelize.query(...)

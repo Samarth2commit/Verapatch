@@ -20,6 +20,7 @@ export type PublicFinding = {
 
 export type PublicSnapshot = {
   sample: { name: string; base_revision: string };
+  coverage?: string | null;
   scanned_at?: string | null;
   worker_snapshot?: string | null;
   findings: PublicFinding[];
@@ -105,6 +106,7 @@ export function parsePublicSnapshot(value: unknown): PublicSnapshot {
 
   return {
     sample: { name: value.sample.name, base_revision: value.sample.base_revision },
+    coverage: isOptionalText(value.coverage) ? value.coverage : null,
     scanned_at: isOptionalText(value.scanned_at) ? value.scanned_at : null,
     worker_snapshot: isOptionalText(value.worker_snapshot) ? value.worker_snapshot : null,
     findings, proposal, checks,

@@ -66,15 +66,15 @@ export function PublicDemoPage() {
 
       <main className="mx-auto max-w-7xl space-y-6 px-5 py-8 sm:px-8 sm:py-10">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">Controlled sample</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">Public repository scanning</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Security demo overview</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">Explore recorded findings and validation evidence from the sample project. Only approved operators can start a run or request a proposal.</p>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">Review the latest Semgrep results. Only approved operators can start a run on a public GitHub repository.</p>
         </div>
 
         <section aria-label="Demo workflow" className={`${card} p-5 sm:p-6`}>
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200"><ShieldCheck className="h-5 w-5" aria-hidden="true" /></span>
-            <div><h2 className="font-semibold">From finding to review</h2><p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Semgrep and Trivy findings lead to an AI proposal, isolated checks and a human-readable PR preview. Labels show whether the available evidence is live or replayed.</p></div>
+            <div><h2 className="font-semibold">From finding to review</h2><p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Semgrep checks supported source files for a limited set of security patterns. Findings are published to this shared demo for review.</p></div>
           </div>
         </section>
 
@@ -95,9 +95,10 @@ export function PublicDemoPage() {
         {view.state === 'ready' && (
           <>
             <section className={`${card} p-5 sm:p-6`}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Sample project</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Scanned project</p>
               <h2 className="mt-1 text-lg font-semibold">{view.snapshot.sample.name}</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Base revision <Revision value={view.snapshot.sample.base_revision} /></p>
+              {view.snapshot.coverage && <p className="mt-1 text-sm text-slate-500">Coverage: {view.snapshot.coverage}</p>}
               {view.snapshot.scanned_at && <p className="mt-1 text-xs text-slate-500">Scanned {new Date(view.snapshot.scanned_at).toLocaleString()} · Worker {view.snapshot.worker_snapshot ?? 'unknown'}</p>}
             </section>
 

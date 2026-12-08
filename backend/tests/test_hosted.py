@@ -105,14 +105,14 @@ class HostedApiTests(unittest.TestCase):
                 self.status = "COMPLETED" if snapshot else "FAILED"
                 self.saved = snapshot
         store = Store()
-        async def scan(snapshot_id):
+        async def scan(snapshot_id, repo):
             return sample_snapshot()
         settings = HostedSettings(ORIGIN, scanner_snapshot="snap_12345678")
         client = TestClient(create_hosted_app(settings, identity_verifier=Verifier(), operator_allowlist=StubAllowlist(), scan_store=store, scanner=scan), base_url=ORIGIN)
         self.addCleanup(client.close)
         self.assertEqual(client.post('/api/operator/runs', headers={'Origin': ORIGIN}).status_code, 401)
-        self.assertEqual(client.post('/api/operator/runs', headers=self.headers()).json()['status'], 'COMPLETED')
-        self.assertEqual(client.post('/api/operator/runs', headers=self.headers()).json()['status'], 'COMPLETED')
+        self.assertEqual(client.post('/api/operator/runs', headers=self.headers(), json={'repo_url': 'https://github.com/owner/repo'}).json()['status'], 'COMPLETED')
+        self.assertEqual(client.post('/api/operator/runs', headers=self.headers(), json={'repo_url': 'https://github.com/owner/repo'}).json()['status'], 'COMPLETED')
         self.assertNotIn('private', json.dumps(store.saved))
 
     def test_anonymous_forged_expired_and_unapproved_operators_are_denied(self):

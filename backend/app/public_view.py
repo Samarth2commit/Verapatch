@@ -57,6 +57,7 @@ class PublicCheck(PublicModel):
 
 class PublicSnapshot(PublicModel):
     sample: PublicSample
+    coverage: PublicText | None = None
     scanned_at: PublicText | None = None
     worker_snapshot: PublicText | None = None
     findings: Annotated[list[PublicFinding], Field(max_length=100)]

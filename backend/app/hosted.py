@@ -21,7 +21,8 @@ from backend.app.public_view import PublicSnapshot
 from backend.app.public_store import PublicStoreUnavailable, SupabasePublicStore
 from backend.app.operator_allowlist import AllowlistUnavailable, SupabaseOperatorAllowlist
 from backend.app.hosted_scan_store import ScanStore, ScanStoreUnavailable
-from backend.app.hosted_semgrep import run_sample_scan
+from backend.app.hosted_semgrep import InvalidScan
+from backend.app.github_scan import github_repo, run_github_scan
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,7 @@ def create_hosted_app(
     allowlist = operator_allowlist or SupabaseOperatorAllowlist(settings.supabase_url, settings.supabase_secret_key)
     store = SupabasePublicStore(settings.supabase_url, settings.supabase_secret_key)
     scans = scan_store or ScanStore(settings.supabase_url, settings.supabase_secret_key)
-    scanner = scanner or run_sample_scan
+    scanner = scanner or run_github_scan
     app = FastAPI(title="VeraPatch public demo", docs_url=None, redoc_url=None, openapi_url=None)
 
     def denied(message: str, status: int) -> JSONResponse:
@@ -150,8 +151,19 @@ def create_hosted_app(
         if not settings.scanner_snapshot:
             return denied("Online scanning is not configured.", 503)
         try:
+            body = await request.body()
+            if len(body) > 1024:
+                return denied("Request is too large.", 413)
+            import json
+            data = json.loads(body)
+            repo = github_repo(data.get("repo_url") if isinstance(data, dict) else None)
+        except (InvalidScan, ValueError, UnicodeError) as exc:
+            return denied(str(exc) if isinstance(exc, InvalidScan) else "Invalid request.", 400)
+        try:
             subject = request.state.operator_subject
-            job = await scans.begin(subject, request.headers["idempotency-key"])
+            import hashlib
+            key = hashlib.sha256((request.headers["idempotency-key"] + ":" + "/".join(repo).lower()).encode()).hexdigest()
+            job = await scans.begin(subject, key)
             if job["status"] == "BUSY":
                 return denied("Another scan is running.", 409)
             if not job["created"]:
@@ -159,7 +171,10 @@ def create_hosted_app(
             try:
                 from vercel.headers import HeadersContext
                 with HeadersContext(dict(request.headers)).use():
-                    snapshot = PublicSnapshot.model_validate(await scanner(settings.scanner_snapshot)).model_dump()
+                    snapshot = PublicSnapshot.model_validate(await scanner(settings.scanner_snapshot, repo)).model_dump()
+            except InvalidScan as exc:
+                await scans.finish(job["id"], subject, None)
+                return denied(str(exc), 422)
             except Exception:
                 await scans.finish(job["id"], subject, None)
                 return denied("Semgrep scan failed; no result was published.", 503)

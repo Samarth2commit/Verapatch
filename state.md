@@ -297,3 +297,9 @@ are outside the demo. Live actions and replayed evidence must be distinct.
 - A missing, replayed, failed, stale, or inconclusive required check never
   authorizes a provider write. The demo ships with provider writes disabled.
 - A user must explicitly choose replay after an unavailable live integration.
+
+## Public GitHub Semgrep scan (8 December 2026)
+
+The online demo accepts a public GitHub repository URL from an approved operator. The backend retrieves a bounded archive at an immutable GitHub commit and sends supported source files to an offline Vercel Sandbox; repository code is never executed. A small, project-owned rule set covers selected Python, JavaScript and TypeScript patterns. Results and source coverage are shared publicly; this is not a comprehensive security audit. One scan at a time is enforced by the existing database coordinator.
+
+A direct isolated-worker test against `appsecco/dvna` scanned 12 of 14 supported source files and identified a request-to-raw-SQL finding at `core/appHandler.js:11`. The full deployed app flow still requires verification after this change is deployed.

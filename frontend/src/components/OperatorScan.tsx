@@ -6,6 +6,7 @@ type Props = { onCompleted: () => void };
 export function OperatorScan({ onCompleted }: Props) {
   const [config, setConfig] = useState<Config | null>(null);
   const [email, setEmail] = useState('');
+  const [repoUrl, setRepoUrl] = useState('');
   const [token, setToken] = useState(() => typeof window === 'undefined' ? '' : sessionStorage.getItem('verapatch_operator') || '');
   const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,12 +47,13 @@ export function OperatorScan({ onCompleted }: Props) {
     finally { setBusy(false); }
   }
 
-  async function runScan() {
-    setBusy(true); setMessage('Starting Semgrep on the controlled sample…');
+  async function runScan(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setMessage('Scanning the public GitHub repository with Semgrep…');
     try {
       const response = await fetch('/api/operator/runs', { method: 'POST', headers: {
-        Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID(),
-      } });
+        Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID(), 'Content-Type': 'application/json',
+      }, body: JSON.stringify({ repo_url: repoUrl }) });
       const result = await response.json();
       if (!response.ok || result.status !== 'COMPLETED') throw new Error(result.detail || `Scan ${result.status || 'unavailable'}.`);
       setMessage('Semgrep scan completed.'); onCompleted();
@@ -62,8 +64,8 @@ export function OperatorScan({ onCompleted }: Props) {
   if (!config) return null;
   return <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111a20]">
     <h2 className="font-semibold">Operator scan</h2>
-    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Approved operators can run Semgrep on the controlled sample.</p>
-    {approved ? <div className="mt-3 flex flex-wrap gap-3"><button disabled={busy} onClick={() => void runScan()} className="rounded-lg bg-[#18565c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Scanning…' : 'Run Semgrep'}</button><button onClick={() => { sessionStorage.removeItem('verapatch_operator'); setToken(''); setMessage('Signed out.'); }} className="text-sm underline">Sign out</button></div>
+    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Approved operators can scan a public GitHub repository. Results are visible to everyone using this demo.</p>
+    {approved ? <form onSubmit={event => void runScan(event)} className="mt-3 flex flex-wrap gap-3"><label className="sr-only" htmlFor="github-repository">Public GitHub repository URL</label><input id="github-repository" type="url" required value={repoUrl} onChange={event => setRepoUrl(event.target.value)} placeholder="https://github.com/owner/repository" className="min-w-72 flex-1 rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm" /><button disabled={busy} className="rounded-lg bg-[#18565c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Scanning…' : 'Run Semgrep'}</button><button type="button" onClick={() => { sessionStorage.removeItem('verapatch_operator'); setToken(''); setMessage('Signed out.'); }} className="text-sm underline">Sign out</button></form>
       : <form onSubmit={event => void signIn(event)} className="mt-3 flex flex-wrap gap-2"><label className="sr-only" htmlFor="operator-email">Operator email</label><input id="operator-email" type="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="Operator email" className="rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm" /><button disabled={busy} className="rounded-lg bg-[#18565c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Email sign-in link</button></form>}
     {message && <p role="status" className="mt-3 text-sm">{message}</p>}
   </section>;
