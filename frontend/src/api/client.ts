@@ -42,11 +42,33 @@ export type Preview = {
   label: string;
   notice: string;
   candidate_sha: string | null;
-  checks: { kind: string; status: string; reason: string }[];
+  checks: CheckEvidence[];
   reviews: { id: string; decision: string; comment: string; created_at: string }[];
 };
 
 export type CandidateBuild = { candidate_sha: string; base_sha: string; notice: string };
+
+export type CheckEvidence = {
+  kind: string;
+  status: string;
+  reason: string;
+  origin: string | null;
+  candidate_sha?: string;
+  image?: string;
+  test_count?: number | null;
+  output?: string;
+};
+
+export type Validation = {
+  id: string;
+  job_id: string;
+  diff_digest: string;
+  candidate_sha: string;
+  status: string;
+  started_at: string;
+  ended_at: string | null;
+  checks: CheckEvidence[];
+};
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -127,18 +149,44 @@ export async function generateProposal(job: Job, mode: 'local' | 'replay'): Prom
   }));
 }
 
+function parseCheck(item: unknown): CheckEvidence {
+  if (!record(item) || typeof item.kind !== 'string' || typeof item.status !== 'string' ||
+      typeof item.reason !== 'string' || (item.origin !== null && typeof item.origin !== 'string') ||
+      (item.candidate_sha !== undefined && typeof item.candidate_sha !== 'string') ||
+      (item.image !== undefined && typeof item.image !== 'string') ||
+      (item.output !== undefined && typeof item.output !== 'string') ||
+      (item.test_count !== undefined && item.test_count !== null &&
+        (typeof item.test_count !== 'number' || !Number.isSafeInteger(item.test_count) || item.test_count < 0))) {
+    throw new Error('The check evidence was invalid.');
+  }
+  return {
+    kind: item.kind, status: item.status, reason: item.reason, origin: item.origin,
+    candidate_sha: item.candidate_sha, image: item.image, test_count: item.test_count, output: item.output,
+  };
+}
+
+function parseValidation(value: unknown): Validation {
+  if (!record(value) || typeof value.id !== 'string' || typeof value.job_id !== 'string' ||
+      typeof value.diff_digest !== 'string' || typeof value.candidate_sha !== 'string' ||
+      typeof value.status !== 'string' || typeof value.started_at !== 'string' ||
+      (value.ended_at !== null && typeof value.ended_at !== 'string') || !Array.isArray(value.checks)) {
+    throw new Error('The validation response was invalid.');
+  }
+  return {
+    id: value.id, job_id: value.job_id, diff_digest: value.diff_digest,
+    candidate_sha: value.candidate_sha, status: value.status,
+    started_at: value.started_at, ended_at: value.ended_at,
+    checks: value.checks.map(parseCheck),
+  };
+}
+
 function parsePreview(value: unknown): Preview {
   if (!record(value) || typeof value.id !== 'string' || typeof value.label !== 'string' ||
       typeof value.notice !== 'string' || (value.candidate_sha !== null && typeof value.candidate_sha !== 'string') ||
       !Array.isArray(value.checks) || !Array.isArray(value.reviews)) {
     throw new Error('The preview response was invalid.');
   }
-  const checks = value.checks.map((item: unknown) => {
-    if (!record(item) || typeof item.kind !== 'string' || typeof item.status !== 'string' || typeof item.reason !== 'string') {
-      throw new Error('The check evidence was invalid.');
-    }
-    return { kind: item.kind, status: item.status, reason: item.reason };
-  });
+  const checks = value.checks.map(parseCheck);
   const reviews = value.reviews.map((item: unknown) => {
     if (!record(item) || typeof item.id !== 'string' || typeof item.decision !== 'string' ||
         typeof item.comment !== 'string' || typeof item.created_at !== 'string') {
@@ -169,6 +217,20 @@ export async function prepareCandidate(job: Job): Promise<CandidateBuild> {
     `candidate-${job.id}-${job.version}-${job.candidate.diff_sha256}`, {
       expected_version: job.version, candidate_id: job.candidate.id, diff_digest: job.candidate.diff_sha256,
     }));
+}
+
+export async function getValidation(job: Job): Promise<Validation | null> {
+  const response = await fetch(`${API_URL}/jobs/${encodeURIComponent(job.id)}/validation`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Could not load validation evidence.');
+  return parseValidation(await response.json());
+}
+
+export async function runValidation(job: Job, build: CandidateBuild): Promise<Validation> {
+  if (!job.candidate) throw new Error('A proposal is required before validation.');
+  return parseValidation(await action(`/jobs/${encodeURIComponent(job.id)}/actions/validate`, crypto.randomUUID(), {
+    expected_version: job.version, diff_digest: job.candidate.diff_sha256, candidate_sha: build.candidate_sha,
+  }));
 }
 
 export async function getPreview(job: Job): Promise<Preview | null> {
