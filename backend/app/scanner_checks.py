@@ -16,10 +16,11 @@ def run_scanner_report(kind, sha, source, reference, name, execute, container_co
     # Reuse the runner's isolation boundary, replacing only its trusted command.
     command = container_command(image, name, source, reference, "build")
     command = command[:command.index(image) + 1]
-    command += ["timeout", "--signal=TERM", "--kill-after=3s", "55s"]
+    command += ["timeout", "--signal=TERM", "--kill-after=3s", "90s"]
     if kind == "semgrep":
-        command += ["semgrep", "scan", "--config=/opt/verapatch/rules.yml", "--metrics=off",
-                    "--disable-version-check", "--disable-nosem", "--strict", "--quiet", "--json", "src/search.py"]
+        command += ["semgrep", "scan", "--config=/opt/verapatch/rules.yml", "--no-rewrite-rule-ids",
+                    "--metrics=off", "--disable-version-check", "--disable-nosem", "--strict", "--quiet",
+                    "--json", "src/search.py"]
     else:
         command += ["trivy", "filesystem", "--cache-dir=/opt/verapatch/trivy", "--cache-backend=memory",
                     "--offline-scan", "--skip-db-update", "--skip-java-db-update", "--scanners=vuln",

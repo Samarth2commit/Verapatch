@@ -1,0 +1,3 @@
+# Sample 2 dependency fixture for isolated demo scanning.
+flask==2.2.2
+

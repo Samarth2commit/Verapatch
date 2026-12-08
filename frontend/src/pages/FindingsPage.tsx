@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, FileSearch, Play, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { createPreview, generateProposal, getCandidate, getFindings, getPreview, getScans, getValidation, prepareCandidate, prepareContext, recordLocalReview, replayExamples, runLiveScan, runValidation, type CandidateBuild, type CheckEvidence, type Finding, type Job, type Preview, type ScanRun, type Validation } from '../api/client';
+import { createPreview, generateProposal, getCandidate, getFindings, getPreview, getScans, getValidation, prepareCandidate, prepareContext, recordLocalReview, replayExamples, resetDemo, runLiveScan, runValidation, type CandidateBuild, type CheckEvidence, type Finding, type Job, type Preview, type ScanRun, type Validation } from '../api/client';
 
 type ViewState =
   | { status: 'loading' }
@@ -58,6 +58,10 @@ export const FindingsPage = () => {
   const [validation, setValidation] = useState<Validation | null>(null);
   const [validationBusy, setValidationBusy] = useState(false);
   const [comment, setComment] = useState('');
+  const [sampleVariant, setSampleVariant] = useState<'legacy' | 'clean-deps'>('legacy');
+  const [autoRunning, setAutoRunning] = useState(false);
+  const [autoStep, setAutoStep] = useState('');
+  const [resetting, setResetting] = useState(false);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setView({ status: 'loading' });
@@ -104,6 +108,68 @@ export const FindingsPage = () => {
       setActionError(error instanceof Error ? error.message : 'Could not run live scan.');
     } finally {
       setScanningLive(false);
+    }
+  }
+
+  async function handleResetDemo(nextVariant: 'legacy' | 'clean-deps' = sampleVariant) {
+    setResetting(true);
+    setActionError('');
+    setAutoStep('');
+    try {
+      await resetDemo(nextVariant);
+      setSelected(null);
+      setJob(null);
+      setPreview(null);
+      setCandidateBuild(null);
+      setValidation(null);
+      setComment('');
+      await load();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not reset the demo.');
+    } finally {
+      setResetting(false);
+    }
+  }
+
+  async function runAutoLiveDemo() {
+    setAutoRunning(true);
+    setActionError('');
+    try {
+      setAutoStep('Step 1/6: Running live Semgrep & Trivy scans in Docker…');
+      await runLiveScan();
+      const [freshFindings, freshScans] = await Promise.all([getFindings(), getScans()]);
+      setScans(freshScans);
+      setView({ status: 'ready', findings: freshFindings });
+      const liveSemgrep = freshFindings.find(item => item.origin === 'live' && item.scanner === 'semgrep');
+      if (!liveSemgrep) throw new Error('Live Semgrep scan completed, but no SQL injection finding was found.');
+      setSelected(liveSemgrep.id);
+
+      setAutoStep('Step 2/6: Preparing bounded source context…');
+      let currentJob = await prepareContext(liveSemgrep);
+      setJob(currentJob);
+
+      if (!currentJob.candidate) {
+        setAutoStep('Step 3/6: Generating AI patch with local model…');
+        currentJob = await generateProposal(currentJob, 'local');
+        setJob(currentJob);
+      }
+
+      setAutoStep('Step 4/6: Preparing disposable Git candidate commit…');
+      const build = (await getCandidate(currentJob)) ?? (await prepareCandidate(currentJob));
+      setCandidateBuild(build);
+
+      setAutoStep('Step 5/6: Running isolated Docker build, tests & rescans…');
+      const val = await runValidation(currentJob, build);
+      setValidation(val);
+
+      setAutoStep('Step 6/6: Creating local PR preview…');
+      const prev = (await getPreview(currentJob)) ?? (await createPreview(currentJob));
+      setPreview(prev);
+      setAutoStep('Demo complete: inspect validation results and record local review below.');
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Automated live demo failed.');
+    } finally {
+      setAutoRunning(false);
     }
   }
 
@@ -238,17 +304,45 @@ export const FindingsPage = () => {
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Findings</h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Inspect evidence for the controlled sample.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => void triggerLiveScan()} disabled={scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-xs text-slate-600 dark:text-slate-300">
+            <span className="sr-only">Sample repository</span>
+            <select
+              value={sampleVariant}
+              disabled={autoRunning || resetting || scanningLive || replaying || jobBusy}
+              onChange={e => {
+                const next = e.target.value as 'legacy' | 'clean-deps';
+                setSampleVariant(next);
+                void handleResetDemo(next);
+              }}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            >
+              <option value="legacy">Sample 1: Legacy SQLi (requests 2.19.1)</option>
+              <option value="clean-deps">Sample 2: SQLi + Flask (flask 2.2.2)</option>
+            </select>
+          </label>
+          <button type="button" onClick={() => void runAutoLiveDemo()} disabled={autoRunning || resetting || scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50">
             <Play className="h-4 w-4" aria-hidden="true" />
-            {scanningLive ? 'Scanning sample…' : 'Run live scan'}
+            {autoRunning ? 'Running demo…' : 'Run live demo'}
           </button>
-          <button type="button" onClick={() => void loadExamples()} disabled={scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <button type="button" onClick={() => void handleResetDemo()} disabled={autoRunning || resetting || scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            {replaying ? 'Loading examples…' : 'Load synthetic examples'}
+            {resetting ? 'Resetting…' : 'Reset demo'}
+          </button>
+          <button type="button" onClick={() => void triggerLiveScan()} disabled={autoRunning || resetting || scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            {scanningLive ? 'Scanning…' : 'Scan only'}
+          </button>
+          <button type="button" onClick={() => void loadExamples()} disabled={autoRunning || resetting || scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            {replaying ? 'Loading…' : 'Replay examples'}
           </button>
         </div>
       </div>
+
+      {autoStep && (
+        <div role="status" className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-950 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-100">
+          {autoStep}
+        </div>
+      )}
 
       {findings.some(item => item.origin === 'live') ? (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
@@ -299,7 +393,7 @@ export const FindingsPage = () => {
                         </span>
                       </span>
                       <span className="shrink-0 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
-                        <span className="block uppercase">{item.scanner}</span><span className="mt-1 block font-normal">{item.severity}</span>
+                        <span className="block uppercase">{item.scanner}</span><span className="mt-1 block font-normal">Severity: {item.severity === 'ERROR' ? 'HIGH (ERROR)' : item.severity}</span>
                       </span>
                     </button>
                   </li>
@@ -315,7 +409,7 @@ export const FindingsPage = () => {
                   <span className={`rounded px-2 py-1 text-[11px] font-semibold ${detail.origin === 'live' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100'}`}>
                     {detail.origin === 'live' ? 'Live scan' : 'Synthetic replay'}
                   </span>
-                  <span className="text-xs font-semibold uppercase text-slate-500">{detail.scanner} · {detail.severity}</span>
+                  <span className="text-xs font-semibold uppercase text-slate-500">{detail.scanner} · Severity: {detail.severity === 'ERROR' ? 'HIGH (ERROR)' : detail.severity}</span>
                 </div>
                 <h2 className="mt-4 text-lg font-semibold leading-7">{detail.description}</h2>
                 <dl className="mt-5 space-y-4 text-sm">

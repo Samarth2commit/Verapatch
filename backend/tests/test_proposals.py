@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.local_model import ModelUnavailable
 from backend.app.main import create_app
+from backend.app.proposals import ProposalBlocked, context_for
 from demo.setup_sample import prepare_sample
 
 
@@ -225,6 +226,14 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(status["status"], "INTERRUPTED")
         self.assertEqual(status["checks"], [])
         self.assertFalse(self.client.get(f"/api/jobs/{job_id}/pr-eligibility").json()["eligible"])
+
+    def test_live_semgrep_rule_ids_produce_bounded_context_and_reject_unknown_rules(self):
+        for rule_id in ("verapatch.python.sqlite.fstring-sqli", "opt.verapatch.verapatch.python.sqlite.fstring-sqli"):
+            context = context_for(self.root, {"scanner": "semgrep", "rule_id": rule_id, "location": {"path": "src/search.py"}})
+            self.assertEqual(context["digest"], hashlib.sha256(self.original).hexdigest())
+            self.assertEqual(context["files"][0]["path"], "src/search.py")
+        with self.assertRaises(ProposalBlocked):
+            context_for(self.root, {"scanner": "semgrep", "rule_id": "unrelated.rule", "location": {"path": "src/search.py"}})
 
 
 if __name__ == "__main__":

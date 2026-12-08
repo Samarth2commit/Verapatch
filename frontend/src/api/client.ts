@@ -109,9 +109,9 @@ async function action(path: string, key: string, body?: object): Promise<unknown
 
 function parseJob(value: unknown): Job {
   if (!record(value) || !record(value.context) || !Array.isArray(value.context.files) ||
-      typeof value.id !== 'string' || typeof value.finding_id !== 'string' ||
-      typeof value.state !== 'string' || typeof value.version !== 'number' ||
-      typeof value.base_sha !== 'string' || typeof value.context.digest !== 'string') {
+    typeof value.id !== 'string' || typeof value.finding_id !== 'string' ||
+    typeof value.state !== 'string' || typeof value.version !== 'number' ||
+    typeof value.base_sha !== 'string' || typeof value.context.digest !== 'string') {
     throw new Error('The job response was invalid.');
   }
   const files = value.context.files.map((file: unknown) => {
@@ -124,9 +124,9 @@ function parseJob(value: unknown): Job {
   if (value.candidate !== null) {
     const item = value.candidate;
     if (!record(item) || typeof item.id !== 'string' || typeof item.origin !== 'string' || typeof item.summary !== 'string' ||
-        typeof item.rationale !== 'string' || typeof item.unified_diff !== 'string' ||
-        typeof item.diff_sha256 !== 'string' || !Array.isArray(item.limitations) ||
-        !item.limitations.every((entry: unknown) => typeof entry === 'string')) {
+      typeof item.rationale !== 'string' || typeof item.unified_diff !== 'string' ||
+      typeof item.diff_sha256 !== 'string' || !Array.isArray(item.limitations) ||
+      !item.limitations.every((entry: unknown) => typeof entry === 'string')) {
       throw new Error('The proposal response was invalid.');
     }
     candidate = {
@@ -162,12 +162,12 @@ export async function generateProposal(job: Job, mode: 'local' | 'replay'): Prom
 
 function parseCheck(item: unknown): CheckEvidence {
   if (!record(item) || typeof item.kind !== 'string' || typeof item.status !== 'string' ||
-      typeof item.reason !== 'string' || (item.origin !== null && typeof item.origin !== 'string') ||
-      (item.candidate_sha !== undefined && typeof item.candidate_sha !== 'string') ||
-      (item.image !== undefined && typeof item.image !== 'string') ||
-      (item.output !== undefined && typeof item.output !== 'string') ||
-      (item.test_count !== undefined && item.test_count !== null &&
-        (typeof item.test_count !== 'number' || !Number.isSafeInteger(item.test_count) || item.test_count < 0))) {
+    typeof item.reason !== 'string' || (item.origin !== null && typeof item.origin !== 'string') ||
+    (item.candidate_sha !== undefined && typeof item.candidate_sha !== 'string') ||
+    (item.image !== undefined && typeof item.image !== 'string') ||
+    (item.output !== undefined && typeof item.output !== 'string') ||
+    (item.test_count !== undefined && item.test_count !== null &&
+      (typeof item.test_count !== 'number' || !Number.isSafeInteger(item.test_count) || item.test_count < 0))) {
     throw new Error('The check evidence was invalid.');
   }
   return {
@@ -178,9 +178,9 @@ function parseCheck(item: unknown): CheckEvidence {
 
 function parseValidation(value: unknown): Validation {
   if (!record(value) || typeof value.id !== 'string' || typeof value.job_id !== 'string' ||
-      typeof value.diff_digest !== 'string' || typeof value.candidate_sha !== 'string' ||
-      typeof value.status !== 'string' || typeof value.started_at !== 'string' ||
-      (value.ended_at !== null && typeof value.ended_at !== 'string') || !Array.isArray(value.checks)) {
+    typeof value.diff_digest !== 'string' || typeof value.candidate_sha !== 'string' ||
+    typeof value.status !== 'string' || typeof value.started_at !== 'string' ||
+    (value.ended_at !== null && typeof value.ended_at !== 'string') || !Array.isArray(value.checks)) {
     throw new Error('The validation response was invalid.');
   }
   return {
@@ -193,15 +193,15 @@ function parseValidation(value: unknown): Validation {
 
 function parsePreview(value: unknown): Preview {
   if (!record(value) || typeof value.id !== 'string' || typeof value.label !== 'string' ||
-      typeof value.notice !== 'string' || (value.candidate_sha !== null && typeof value.candidate_sha !== 'string') ||
-      typeof value.diff_sha256 !== 'string' ||
-      !Array.isArray(value.checks) || !Array.isArray(value.reviews)) {
+    typeof value.notice !== 'string' || (value.candidate_sha !== null && typeof value.candidate_sha !== 'string') ||
+    typeof value.diff_sha256 !== 'string' ||
+    !Array.isArray(value.checks) || !Array.isArray(value.reviews)) {
     throw new Error('The preview response was invalid.');
   }
   const checks = value.checks.map(parseCheck);
   const reviews = value.reviews.map((item: unknown) => {
     if (!record(item) || typeof item.id !== 'string' || typeof item.decision !== 'string' ||
-        typeof item.comment !== 'string' || typeof item.created_at !== 'string') {
+      typeof item.comment !== 'string' || typeof item.created_at !== 'string') {
       throw new Error('The local review response was invalid.');
     }
     return { id: item.id, decision: item.decision, comment: item.comment, created_at: item.created_at };
@@ -227,8 +227,8 @@ export async function prepareCandidate(job: Job): Promise<CandidateBuild> {
   if (!job.candidate) throw new Error('A proposal is required before preparation.');
   return parseCandidate(await action(`/jobs/${encodeURIComponent(job.id)}/actions/prepare-candidate`,
     `candidate-${job.id}-${job.version}-${job.candidate.diff_sha256}`, {
-      expected_version: job.version, candidate_id: job.candidate.id, diff_digest: job.candidate.diff_sha256,
-    }));
+    expected_version: job.version, candidate_id: job.candidate.id, diff_digest: job.candidate.diff_sha256,
+  }));
 }
 
 export async function getValidation(job: Job): Promise<Validation | null> {
@@ -256,8 +256,8 @@ export async function createPreview(job: Job): Promise<Preview> {
   if (!job.candidate) throw new Error('A proposal is required before preview.');
   return parsePreview(await action(`/jobs/${encodeURIComponent(job.id)}/pr-preview`,
     `preview-${job.id}-${job.version}-${job.candidate.diff_sha256}`, {
-      expected_version: job.version, diff_digest: job.candidate.diff_sha256,
-    }));
+    expected_version: job.version, diff_digest: job.candidate.diff_sha256,
+  }));
 }
 
 export async function recordLocalReview(job: Job, preview: Preview, decision: string, comment: string): Promise<Preview> {
@@ -370,4 +370,8 @@ export async function replayExamples(): Promise<void> {
 
 export async function runLiveScan(): Promise<void> {
   await action('/projects/controlled-sample/scans', crypto.randomUUID(), { mode: 'live', scanners: ['semgrep', 'trivy'] });
+}
+
+export async function resetDemo(sample: 'legacy' | 'clean-deps' = 'legacy'): Promise<void> {
+  await action('/demo/reset', crypto.randomUUID(), { sample });
 }

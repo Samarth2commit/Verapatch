@@ -26,8 +26,69 @@ def _unavailable(kind: str, reason: str, sha: str) -> dict:
     return {"kind": kind, "status": "UNAVAILABLE", "origin": None, "reason": reason, "candidate_sha": sha}
 
 
-def _execute(command: list[str], container_name: str, timeout: int = 60, *, full_output: bool = False) -> tuple[int | None, str, str | None]:
+def _run_windows_container(command: list[str], container_name: str, timeout: int, *, full_output: bool) -> tuple[int | None, str, str | None]:
+    """Run a docker run command via create+cp+start+wait+logs on Windows to avoid bind-mount and attach-EOF hangs."""
+    mounts: list[tuple[str, str]] = []
+    create_cmd = ["docker", "create"]
+    i = 2
+    while i < len(command):
+        arg = command[i]
+        if arg in ("--read-only", "--rm"):
+            i += 1
+            continue
+        if arg == "--mount" and i + 1 < len(command):
+            spec = dict(part.split("=", 1) for part in command[i + 1].split(",") if "=" in part)
+            if spec.get("type") == "bind" and "src" in spec and "dst" in spec:
+                mounts.append((spec["src"], spec["dst"]))
+                i += 2
+                continue
+        create_cmd.append(arg)
+        i += 1
+    if not mounts:
+        return None, "", "Container or pinned image is unavailable."
+    cid = None
+    try:
+        created = subprocess.run(create_cmd, capture_output=True, text=True, timeout=15, check=False)
+        if created.returncode != 0 or not created.stdout.strip():
+            return None, "", "Container or pinned image is unavailable."
+        cid = created.stdout.strip().splitlines()[-1]
+        for src, dst in mounts:
+            copied = subprocess.run(["docker", "cp", src + os.sep + ".", f"{cid}:{dst}"], capture_output=True, text=True, timeout=15, check=False)
+            if copied.returncode != 0:
+                return None, "", "Container or pinned image is unavailable."
+        started = subprocess.run(["docker", "start", cid], capture_output=True, text=True, timeout=15, check=False)
+        if started.returncode != 0:
+            return None, "", "Container or pinned image is unavailable."
+        waited = subprocess.run(["docker", "wait", cid], capture_output=True, text=True, timeout=timeout, check=False)
+        if waited.returncode != 0 or not waited.stdout.strip():
+            return None, "", "The check could not be completed."
+        exit_code = int(waited.stdout.strip().splitlines()[-1])
+        logged = subprocess.run(["docker", "logs", cid], capture_output=True, timeout=15, check=False)
+        raw = logged.stdout + logged.stderr
+        if len(raw) > 65_536:
+            return exit_code, raw[:65_536].decode("utf-8", errors="replace"), "The check exceeded its output limit."
+        text = raw.decode("utf-8", errors="replace")
+        return exit_code, text[0 if full_output else -8_000:], None
+    except subprocess.TimeoutExpired:
+        return None, "", "The check timed out."
+    except (OSError, ValueError):
+        return None, "", "Docker could not be started."
+    finally:
+        if cid:
+            try:
+                subprocess.run(["docker", "rm", "-f", cid], capture_output=True, timeout=10, check=False)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        try:
+            subprocess.run(["docker", "rm", "-f", container_name], capture_output=True, timeout=10, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+
+def _execute(command: list[str], container_name: str, timeout: int = 100, *, full_output: bool = False) -> tuple[int | None, str, str | None]:
     """Bound wall time and output; remove a named container if the client stops."""
+    if os.name == "nt" and command[:2] == ["docker", "run"]:
+        return _run_windows_container(command, container_name, timeout, full_output=full_output)
     try:
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
     except OSError:

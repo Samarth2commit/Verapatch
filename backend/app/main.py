@@ -20,7 +20,7 @@ from backend.app.runner import ScannerExecutionError, candidate_current, cleanup
 from backend.app.sample import SampleUnavailable, inspect_sample
 from backend.app.scanners import InvalidReport, load_replay
 from backend.app.store import Store
-from demo.setup_sample import _remove_owned_tree
+from demo.setup_sample import _remove_owned_tree, prepare_sample
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,6 +69,11 @@ class CandidateRequest(PreviewRequest):
 
 class ValidationRequest(PreviewRequest):
     candidate_sha: str
+
+
+class ResetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sample: Literal["legacy", "clean-deps"] = "legacy"
 
 
 def create_app(project_root: Path = ROOT) -> FastAPI:
@@ -164,6 +169,21 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
             return JSONResponse({"detail": str(exc)}, status_code=409)
         store.sync_project(project)
         return {"project": project}
+
+    @app.post("/api/demo/reset")
+    def reset_demo(body: ResetRequest | None = None):
+        variant = body.sample if body else "legacy"
+        candidates_dir = root / ".demo/candidates"
+        if candidates_dir.is_dir() and not candidates_dir.is_symlink():
+            for child in list(candidates_dir.iterdir()):
+                _remove_owned_tree(child, candidates_dir)
+        prepare_sample(root, variant=variant)
+        try:
+            project = inspect_sample(root)
+        except SampleUnavailable as exc:
+            return JSONResponse({"detail": str(exc)}, status_code=409)
+        store.reset_demo(project)
+        return {"status": "reset", "sample": variant, "project": project}
 
     @app.post("/api/projects/controlled-sample/scans", status_code=202)
     def run_scans(body: ScanRequest, idempotency_key: str = Header(alias="Idempotency-Key")):

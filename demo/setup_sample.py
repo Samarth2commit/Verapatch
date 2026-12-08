@@ -92,8 +92,10 @@ def _reference_digest() -> str:
     return digest.hexdigest()
 
 
-def prepare_sample(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
+def prepare_sample(project_root: Path = PROJECT_ROOT, variant: str = "legacy") -> dict[str, str]:
     """Reset the one owned sample under project_root; callers cannot choose its path."""
+    if variant not in {"legacy", "clean-deps"}:
+        raise ValueError("Unsupported sample variant")
     root = project_root.resolve(strict=True)
     demo_dir = root / ".demo"
     if demo_dir.is_symlink() or (demo_dir.exists() and not demo_dir.is_dir()):
@@ -120,9 +122,10 @@ def prepare_sample(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
     sample.mkdir(mode=0o700)
     (sample / OWNER_MARKER).write_text(OWNER_CONTENT, encoding="utf-8")
     (sample / "src").mkdir()
+    req_source = SOURCE_ROOT / ("requirements-clean.txt" if variant == "clean-deps" else "requirements.txt")
     for source, destination in (
         (SOURCE_ROOT / "search.py", sample / "src/search.py"),
-        (SOURCE_ROOT / "requirements.txt", sample / "requirements.txt"),
+        (req_source, sample / "requirements.txt"),
     ):
         if source.is_symlink() or not source.is_file():
             raise ValueError("Sample source must be a regular file")
@@ -138,6 +141,7 @@ def prepare_sample(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
     base_sha = _git(sample, "rev-parse", "HEAD")
     metadata = {
         "project": "VeraPatch controlled sample",
+        "variant": variant,
         "base_sha": base_sha,
         "reference_tests_sha256": _reference_digest(),
     }

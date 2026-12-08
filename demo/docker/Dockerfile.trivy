@@ -1,8 +1,11 @@
 FROM aquasec/trivy:0.58.1
 
 USER root
-RUN mkdir -p /opt/verapatch/trivy && \
+RUN apk add --no-cache coreutils && \
+    mkdir -p /opt/verapatch/trivy && \
     trivy image --download-db-only --cache-dir=/opt/verapatch/trivy && \
-    chmod -R a+rX /opt/verapatch
+    chmod -R a+rwX /opt/verapatch
+ENV HOME=/tmp
+ENTRYPOINT []
 
 USER 65534:65534

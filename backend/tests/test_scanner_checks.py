@@ -25,6 +25,16 @@ class ScannerCheckTests(unittest.TestCase):
         report['errors'] = ['failed rule']
         self.assertEqual(self.check_report('semgrep', report)['status'], 'INCONCLUSIVE')
 
+    def test_semgrep_command_preserves_rule_ids(self):
+        captured = []
+        def execute(command, name):
+            captured.append(command)
+            return 0, json.dumps({'results': [], 'errors': [], 'paths': {'scanned': ['src/search.py']}}), None
+        with patch.dict(os.environ, {'VERAPATCH_SEMGREP_IMAGE': 'sha256:' + 'a' * 64}):
+            result = scanner_check('semgrep', 'candidate', Path('/sample'), Path('/reference'), 'test', execute, _container_command)
+        self.assertEqual(result['status'], 'PASS')
+        self.assertIn('--no-rewrite-rule-ids', captured[0])
+
     def test_trivy_requires_manifest_inventory(self):
         self.assertEqual(self.check_report('trivy', {'Results': []})['status'], 'INCONCLUSIVE')
         report = {'Results': [{'Target': 'requirements.txt', 'Type': 'pip', 'Packages': [{'Name': 'flask', 'Version': '0.12'}]}]}

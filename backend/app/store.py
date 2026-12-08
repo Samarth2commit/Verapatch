@@ -182,6 +182,34 @@ class Store:
                 (project["id"], project["name"], project["mode"], project["base_sha"]),
             )
 
+    def reset_demo(self, project: dict[str, str]) -> None:
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            for table in (
+                "validation_requests",
+                "validation_runs",
+                "candidate_requests",
+                "candidate_builds",
+                "review_requests",
+                "preview_reviews",
+                "preview_requests",
+                "previews",
+                "generation_requests",
+                "candidate_attempts",
+                "job_requests",
+                "jobs",
+                "findings",
+                "scan_runs",
+                "replay_requests",
+            ):
+                db.execute(f"DELETE FROM {table}")
+            db.execute(
+                """INSERT INTO projects (id, name, mode, base_sha) VALUES (?, ?, ?, ?)
+                   ON CONFLICT(id) DO UPDATE SET
+                     name = excluded.name, mode = excluded.mode, base_sha = excluded.base_sha""",
+                (project["id"], project["name"], project["mode"], project["base_sha"]),
+            )
+
     def project(self) -> dict[str, str] | None:
         with self.connect() as db:
             row = db.execute(

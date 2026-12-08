@@ -12,9 +12,16 @@ class ProposalBlocked(ValueError):
     pass
 
 
+SUPPORTED_SQLI_RULES = frozenset({
+    "demo.synthetic.python.sql-injection",
+    "verapatch.python.sqlite.fstring-sqli",
+    "opt.verapatch.verapatch.python.sqlite.fstring-sqli",
+})
+
+
 def context_for(root: Path, finding: dict) -> dict:
-    if finding.get("scanner") != "semgrep" or finding.get("rule_id") != "demo.synthetic.python.sql-injection":
-        raise ProposalBlocked("No replay proposal is available for this finding; investigate it manually.")
+    if finding.get("scanner") != "semgrep" or finding.get("rule_id") not in SUPPORTED_SQLI_RULES:
+        raise ProposalBlocked("No automated patch context is available for this finding; investigate it manually.")
     if finding.get("location", {}).get("path") != "src/search.py":
         raise ProposalBlocked("The finding is outside the permitted sample context.")
     path = root / ".demo/sample_repo/src/search.py"
