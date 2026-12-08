@@ -1,6 +1,7 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -55,8 +56,62 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(first.json()["scan_run_ids"], duplicate.json()["scan_run_ids"])
         conflict = self.client.post(self.url, headers=self.headers, json={"mode": "replay", "scanners": ["trivy"]})
         self.assertEqual(conflict.status_code, 409)
-        self.assertEqual(self.client.post(self.url, headers=self.headers, json={"mode": "live", "scanners": ["semgrep"]}).status_code, 422)
+        self.assertEqual(self.client.post(self.url, headers=self.headers, json={"mode": "unknown", "scanners": ["semgrep"]}).status_code, 422)
         self.assertEqual(self.client.post(self.url, json=body).status_code, 403)
+
+    def test_live_scan_fails_closed_without_pinned_images_and_persists_reports_when_mocked(self):
+        unpinned = self.client.post(
+            self.url,
+            headers={**self.headers, "Idempotency-Key": "live-unpinned-1"},
+            json={"mode": "live", "scanners": ["semgrep", "trivy"]},
+        )
+        self.assertEqual(unpinned.status_code, 503)
+
+        semgrep_report = {
+            "errors": [],
+            "paths": {"scanned": ["src/search.py"]},
+            "results": [{
+                "check_id": "verapatch.python.sqlite.fstring-sqli",
+                "path": "src/search.py",
+                "start": {"line": 5},
+                "extra": {"severity": "ERROR", "message": "SQL injection"},
+            }],
+        }
+        trivy_report = {
+            "Results": [{
+                "Target": "requirements.txt",
+                "Type": "pip",
+                "Packages": [{"Name": "requests", "Version": "2.19.1"}],
+                "Vulnerabilities": [{
+                    "VulnerabilityID": "CVE-2018-18074",
+                    "PkgName": "requests",
+                    "InstalledVersion": "2.19.1",
+                    "FixedVersion": "2.20.0",
+                    "Severity": "HIGH",
+                    "Title": "Authorization header leak on redirect",
+                }],
+            }],
+        }
+        mocked = [
+            ("semgrep", semgrep_report, parse_semgrep(semgrep_report)),
+            ("trivy", trivy_report, parse_trivy(trivy_report)),
+        ]
+        with patch("backend.app.main.scan_sample", return_value=mocked):
+            live = self.client.post(
+                self.url,
+                headers={**self.headers, "Idempotency-Key": "live-scan-1"},
+                json={"mode": "live", "scanners": ["semgrep", "trivy"]},
+            )
+        self.assertEqual(live.status_code, 202)
+        self.assertEqual(live.json()["origin"], "live")
+        scans = self.client.get("/api/scans").json()["scans"]
+        self.assertEqual(len(scans), 2)
+        self.assertEqual({s["origin"] for s in scans}, {"live"})
+        self.assertEqual({s["status"] for s in scans}, {"COMPLETED"})
+        self.assertTrue(all("report" in s for s in scans))
+        findings = self.client.get("/api/findings").json()["findings"]
+        self.assertEqual(len(findings), 2)
+        self.assertEqual({f["origin"] for f in findings}, {"live"})
 
     def test_rejects_bad_reports_and_escaped_paths(self):
         semgrep, _ = load_replay("semgrep")

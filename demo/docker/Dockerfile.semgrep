@@ -1,0 +1,8 @@
+FROM semgrep/semgrep:1.95.0
+
+USER root
+RUN mkdir -p /opt/verapatch
+COPY rules.yml /opt/verapatch/rules.yml
+RUN chmod 0755 /opt/verapatch && chmod 0644 /opt/verapatch/rules.yml
+
+USER 65534:65534

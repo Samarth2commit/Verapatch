@@ -1,0 +1,15 @@
+rules:
+  - id: verapatch.python.sqlite.fstring-sqli
+    languages:
+      - python
+    severity: ERROR
+    message: >-
+      User-controlled input is formatted directly into a SQLite query string.
+      Use a parameterized query with '?' placeholders instead.
+    pattern-either:
+      - pattern: $CONN.execute(f"...", ...)
+      - pattern: $CONN.executemany(f"...", ...)
+      - pattern: $CONN.executescript(f"...", ...)
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"

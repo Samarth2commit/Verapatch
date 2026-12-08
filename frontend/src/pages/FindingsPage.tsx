@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, FileSearch, RotateCcw } from 'lucide-react';
+import { ArrowRight, FileSearch, Play, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { createPreview, generateProposal, getCandidate, getFindings, getPreview, getValidation, prepareCandidate, prepareContext, recordLocalReview, replayExamples, runValidation, type CandidateBuild, type CheckEvidence, type Finding, type Job, type Preview, type Validation } from '../api/client';
+import { createPreview, generateProposal, getCandidate, getFindings, getPreview, getScans, getValidation, prepareCandidate, prepareContext, recordLocalReview, replayExamples, runLiveScan, runValidation, type CandidateBuild, type CheckEvidence, type Finding, type Job, type Preview, type ScanRun, type Validation } from '../api/client';
 
 type ViewState =
   | { status: 'loading' }
@@ -47,6 +47,8 @@ export const FindingsPage = () => {
   const [selected, setSelected] = useState<string | null>(null);
   const [scanner, setScanner] = useState<'all' | 'semgrep' | 'trivy'>('all');
   const [replaying, setReplaying] = useState(false);
+  const [scanningLive, setScanningLive] = useState(false);
+  const [scans, setScans] = useState<ScanRun[]>([]);
   const [actionError, setActionError] = useState('');
   const [job, setJob] = useState<Job | null>(null);
   const [jobBusy, setJobBusy] = useState(false);
@@ -60,8 +62,11 @@ export const FindingsPage = () => {
   const load = useCallback(async (signal?: AbortSignal) => {
     setView({ status: 'loading' });
     try {
-      const findings = await getFindings(signal);
-      if (!signal?.aborted) setView({ status: 'ready', findings });
+      const [findings, scanRuns] = await Promise.all([getFindings(signal), getScans(signal)]);
+      if (!signal?.aborted) {
+        setScans(scanRuns);
+        setView({ status: 'ready', findings });
+      }
     } catch (error) {
       if (!signal?.aborted) setView({
         status: 'error',
@@ -86,6 +91,19 @@ export const FindingsPage = () => {
       setActionError(error instanceof Error ? error.message : 'Could not load examples.');
     } finally {
       setReplaying(false);
+    }
+  }
+
+  async function triggerLiveScan() {
+    setScanningLive(true);
+    setActionError('');
+    try {
+      await runLiveScan();
+      await load();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not run live scan.');
+    } finally {
+      setScanningLive(false);
     }
   }
 
@@ -220,15 +238,27 @@ export const FindingsPage = () => {
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Findings</h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Inspect evidence for the controlled sample.</p>
         </div>
-        <button type="button" onClick={() => void loadExamples()} disabled={replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50">
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          {replaying ? 'Loading examples…' : 'Load synthetic examples'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => void triggerLiveScan()} disabled={scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#18565c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#12464b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50">
+            <Play className="h-4 w-4" aria-hidden="true" />
+            {scanningLive ? 'Scanning sample…' : 'Run live scan'}
+          </button>
+          <button type="button" onClick={() => void loadExamples()} disabled={scanningLive || replaying || jobBusy} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            {replaying ? 'Loading examples…' : 'Load synthetic examples'}
+          </button>
+        </div>
       </div>
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-        <strong>Replay only.</strong> These examples are synthetic and do not run Semgrep or Trivy. Live scanning is not connected yet.
-      </div>
+      {findings.some(item => item.origin === 'live') ? (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+          <strong>Live scan evidence present.</strong> Findings labeled &ldquo;Live scan&rdquo; came from offline Semgrep/Trivy containers; &ldquo;Synthetic replay&rdquo; items are static examples.
+        </div>
+      ) : (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+          <strong>No live scan run yet.</strong> Run a live scan (requires Docker + pinned offline images) or load synthetic examples to explore the workflow.
+        </div>
+      )}
       {actionError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{actionError}</p>}
 
       {view.status === 'loading' && <div role="status" className={`${panel} p-6 text-sm text-slate-600 dark:text-slate-300`}>Loading findings…</div>}
@@ -264,7 +294,9 @@ export const FindingsPage = () => {
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{item.description}</span>
                         <span className="mt-1 block truncate text-xs text-slate-500">{item.location.path} · {item.rule_id}</span>
-                        <span className="mt-2 inline-block rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">Synthetic replay</span>
+                        <span className={`mt-2 inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${item.origin === 'live' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100'}`}>
+                          {item.origin === 'live' ? 'Live scan' : 'Synthetic replay'}
+                        </span>
                       </span>
                       <span className="shrink-0 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
                         <span className="block uppercase">{item.scanner}</span><span className="mt-1 block font-normal">{item.severity}</span>
@@ -280,7 +312,9 @@ export const FindingsPage = () => {
             {detail ? (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">Synthetic replay</span>
+                  <span className={`rounded px-2 py-1 text-[11px] font-semibold ${detail.origin === 'live' ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100' : 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100'}`}>
+                    {detail.origin === 'live' ? 'Live scan' : 'Synthetic replay'}
+                  </span>
                   <span className="text-xs font-semibold uppercase text-slate-500">{detail.scanner} · {detail.severity}</span>
                 </div>
                 <h2 className="mt-4 text-lg font-semibold leading-7">{detail.description}</h2>
@@ -295,7 +329,25 @@ export const FindingsPage = () => {
                     </>
                   )}
                 </dl>
-                <p className="mt-6 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800">This is a synthetic example, not a scanner result or a verified vulnerability.</p>
+                <p className="mt-6 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500 dark:border-slate-800">
+                  {detail.origin === 'live'
+                    ? 'Produced by an isolated offline scanner container against the controlled sample.'
+                    : 'This is a synthetic example, not a scanner result or a verified vulnerability.'}
+                </p>
+                {(() => {
+                  const matchedScan = scans.find(s => s.id === detail.scan_id);
+                  if (!matchedScan) return null;
+                  return (
+                    <details className="mt-3 text-xs">
+                      <summary className="cursor-pointer font-semibold text-teal-700 dark:text-teal-300">
+                        View {matchedScan.scanner} scan report ({matchedScan.status})
+                      </summary>
+                      <pre className="mt-2 max-h-60 overflow-auto rounded bg-slate-950 p-3 leading-5 text-slate-100">
+                        <code>{JSON.stringify(matchedScan.report, null, 2)}</code>
+                      </pre>
+                    </details>
+                  );
+                })()}
                 {detail.scanner === 'semgrep' && (
                   <div className="mt-5 space-y-4">
                     {!job && (

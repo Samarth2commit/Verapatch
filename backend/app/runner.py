@@ -13,7 +13,13 @@ import time
 import uuid
 
 from demo.setup_sample import REFERENCE_ROOT, _git, _reference_digest
-from .scanner_checks import scanner_check
+from .scanner_checks import run_scanner_report, scanner_check
+
+
+class ScannerExecutionError(Exception):
+    def __init__(self, message: str, status_code: int = 503):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 def _unavailable(kind: str, reason: str, sha: str) -> dict:
@@ -149,6 +155,52 @@ def cleanup_interrupted(run_id: str) -> None:
             pass
 
 
+def _stage_sample_files(source_repo: Path, dest_source: Path) -> None:
+    (dest_source / "src").mkdir(mode=0o755)
+    for name in ("src/search.py", "requirements.txt"):
+        original = source_repo / name
+        if original.is_symlink() or original.parent.is_symlink() or not original.is_file() or original.stat().st_size > 16_384:
+            raise ValueError("Candidate input is unsafe or too large.")
+        shutil.copyfile(original, dest_source / name)
+        (dest_source / name).chmod(0o644)
+        if hashlib.sha256(original.read_bytes()).digest() != hashlib.sha256((dest_source / name).read_bytes()).digest():
+            raise ValueError("Candidate snapshot does not match its source.")
+
+
+def scan_sample(root: Path, base_sha: str, scanners: list[str], run_id: str | None = None, *, execute=_execute) -> list[tuple[str, dict, list[dict]]]:
+    """Run pinned offline Semgrep/Trivy containers on the controlled sample."""
+    for kind in scanners:
+        image = os.environ.get(f"VERAPATCH_{kind.upper()}_IMAGE", "")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+            raise ScannerExecutionError(f"Pinned offline {kind} image (VERAPATCH_{kind.upper()}_IMAGE) is not configured.", 503)
+    if execute is _execute and not shutil.which("docker"):
+        raise ScannerExecutionError("Docker is unavailable for live offline scanning.", 503)
+    sample_repo = root / ".demo/sample_repo"
+    if sample_repo.is_symlink() or not sample_repo.is_dir():
+        raise ScannerExecutionError("Controlled sample repository is unavailable.", 409)
+    run_id = run_id or str(uuid.uuid4())
+    scanner_execute = (lambda command, name: _execute(command, name, full_output=True)) if execute is _execute else execute
+    results: list[tuple[str, dict, list[dict]]] = []
+    with tempfile.TemporaryDirectory(prefix="scan-input-", dir=root / ".demo") as temp:
+        staging = Path(temp)
+        staging.chmod(0o755)
+        source = staging / "sample"
+        source.mkdir(mode=0o755)
+        reference = staging / "reference"
+        reference.mkdir(mode=0o755)
+        _stage_sample_files(sample_repo, source)
+        for kind in scanners:
+            check, report, findings = run_scanner_report(
+                kind, base_sha, source, reference, _container_name(run_id, kind), scanner_execute, _container_command,
+            )
+            if check["status"] == "UNAVAILABLE":
+                raise ScannerExecutionError(check["reason"], 503)
+            if check["status"] in ("TIMED_OUT", "INCONCLUSIVE") or report is None:
+                raise ScannerExecutionError(check["reason"], 502)
+            results.append((kind, report, findings))
+    return results
+
+
 def validate(root: Path, build: dict, run_id: str | None = None, *, execute=_execute) -> list[dict]:
     """Run trusted checks and configured offline rescans in restricted containers."""
     sha = build["candidate_sha"]
@@ -176,15 +228,7 @@ def validate(root: Path, build: dict, run_id: str | None = None, *, execute=_exe
             (reference / "test_search.py").chmod(0o644)
             if hashlib.sha256(test_files[0].read_bytes()).digest() != hashlib.sha256((reference / "test_search.py").read_bytes()).digest():
                 raise ValueError("Trusted reference snapshot changed.")
-            (source / "src").mkdir(mode=0o755)
-            for name in ("src/search.py", "requirements.txt"):
-                original = candidate / name
-                if original.is_symlink() or original.parent.is_symlink() or not original.is_file() or original.stat().st_size > 16_384:
-                    raise ValueError("Candidate input is unsafe or too large.")
-                shutil.copyfile(original, source / name)
-                (source / name).chmod(0o644)
-                if hashlib.sha256(original.read_bytes()).digest() != hashlib.sha256((source / name).read_bytes()).digest():
-                    raise ValueError("Candidate snapshot does not match its source.")
+            _stage_sample_files(candidate, source)
             run_id = run_id or str(uuid.uuid4())
             for index, kind in enumerate(("build", "tests")):
                 name = _container_name(run_id, kind)

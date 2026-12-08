@@ -16,14 +16,24 @@ export type Overview = {
 
 export type Finding = {
   id: string;
+  scan_id?: string;
   scanner: 'semgrep' | 'trivy';
-  origin: 'replay';
+  origin: 'live' | 'replay';
   severity: string;
   rule_id: string;
   description: string;
   base_sha: string;
   location: { path: string; start_line: number | null };
   dependency: { package: string; installed_version: string; fixed_version: string | null } | null;
+};
+
+export type ScanRun = {
+  id: string;
+  scanner: 'semgrep' | 'trivy';
+  origin: 'live' | 'replay';
+  status: string;
+  coverage: string;
+  report: unknown;
 };
 
 export type Job = {
@@ -308,7 +318,7 @@ export async function getFindings(signal?: AbortSignal): Promise<Finding[]> {
     if (
       !record(item) || !record(item.location) ||
       typeof item.id !== 'string' || (item.scanner !== 'semgrep' && item.scanner !== 'trivy') ||
-      item.origin !== 'replay' || typeof item.severity !== 'string' ||
+      (item.origin !== 'live' && item.origin !== 'replay') || typeof item.severity !== 'string' ||
       typeof item.rule_id !== 'string' || typeof item.description !== 'string' ||
       typeof item.base_sha !== 'string' || typeof item.location.path !== 'string' ||
       (item.location.start_line !== null && typeof item.location.start_line !== 'number')
@@ -327,13 +337,35 @@ export async function getFindings(signal?: AbortSignal): Promise<Finding[]> {
       };
     }
     return {
-      id: item.id, scanner: item.scanner, origin: item.origin, severity: item.severity,
+      id: item.id,
+      scan_id: typeof item.scan_id === 'string' ? item.scan_id : undefined,
+      scanner: item.scanner, origin: item.origin, severity: item.severity,
       rule_id: item.rule_id, description: item.description, base_sha: item.base_sha,
       location: { path: item.location.path, start_line: item.location.start_line }, dependency,
     };
   });
 }
 
+export async function getScans(signal?: AbortSignal): Promise<ScanRun[]> {
+  const response = await fetch(`${API_URL}/scans`, { signal });
+  if (!response.ok) throw new Error('Could not load scan reports.');
+  const body: unknown = await response.json();
+  if (!record(body) || !Array.isArray(body.scans)) throw new Error('The scan reports response was invalid.');
+  return body.scans.map((item: unknown): ScanRun => {
+    if (
+      !record(item) || typeof item.id !== 'string' ||
+      (item.scanner !== 'semgrep' && item.scanner !== 'trivy') ||
+      (item.origin !== 'live' && item.origin !== 'replay') ||
+      typeof item.status !== 'string' || typeof item.coverage !== 'string'
+    ) throw new Error('A scan report response was invalid.');
+    return { id: item.id, scanner: item.scanner, origin: item.origin, status: item.status, coverage: item.coverage, report: item.report };
+  });
+}
+
 export async function replayExamples(): Promise<void> {
   await action('/projects/controlled-sample/scans', crypto.randomUUID(), { mode: 'replay', scanners: ['semgrep', 'trivy'] });
+}
+
+export async function runLiveScan(): Promise<void> {
+  await action('/projects/controlled-sample/scans', crypto.randomUUID(), { mode: 'live', scanners: ['semgrep', 'trivy'] });
 }

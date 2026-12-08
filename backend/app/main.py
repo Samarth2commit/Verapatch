@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from backend.app.candidates import prepare_candidate
 from backend.app.local_model import ModelUnavailable, generate_local
 from backend.app.proposals import ProposalBlocked, context_for, replay_proposal
-from backend.app.runner import candidate_current, cleanup_interrupted, validate
+from backend.app.runner import ScannerExecutionError, candidate_current, cleanup_interrupted, scan_sample, validate
 from backend.app.sample import SampleUnavailable, inspect_sample
 from backend.app.scanners import InvalidReport, load_replay
 from backend.app.store import Store
@@ -31,9 +31,9 @@ ALLOWED_ORIGINS = {
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
-class ReplayRequest(BaseModel):
+class ScanRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    mode: Literal["replay"]
+    mode: Literal["live", "replay"]
     scanners: list[Literal["semgrep", "trivy"]]
 
     @field_validator("scanners")
@@ -166,18 +166,28 @@ def create_app(project_root: Path = ROOT) -> FastAPI:
         return {"project": project}
 
     @app.post("/api/projects/controlled-sample/scans", status_code=202)
-    def replay_scans(body: ReplayRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
+    def run_scans(body: ScanRequest, idempotency_key: str = Header(alias="Idempotency-Key")):
         if not idempotency_key.strip() or len(idempotency_key) > 120:
             raise HTTPException(status_code=400, detail="A bounded idempotency key is required.")
         project = current_project()
         try:
+            if body.mode == "live":
+                reports = scan_sample(root, project["base_sha"], body.scanners)
+                scan_ids = store.save_live_scans(project, reports, idempotency_key)
+                return {"scan_run_ids": scan_ids, "origin": "live", "notice": "Live offline scan completed in isolated containers."}
             reports = [(name, *load_replay(name)) for name in body.scanners]
             scan_ids = store.save_replays(project, reports, idempotency_key)
+        except ScannerExecutionError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
         except InvalidReport as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return {"scan_run_ids": scan_ids, "origin": "replay", "notice": "Synthetic examples, not a live scan."}
+
+    @app.get("/api/scans")
+    def scans():
+        return {"scans": store.list_scans(current_project())}
 
     @app.get("/api/scans/{scan_id}")
     def scan_detail(scan_id: str):

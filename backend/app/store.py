@@ -198,9 +198,18 @@ class Store:
                 (project["id"], project["base_sha"]),
             ).fetchone()[0]
 
-    def save_replays(self, project: dict[str, str], reports: list[tuple[str, dict, list[dict]]], request_key: str) -> list[str]:
+    def _save_scans(
+        self,
+        project: dict[str, str],
+        reports: list[tuple[str, dict, list[dict]]],
+        request_key: str,
+        *,
+        origin: str,
+        status: str,
+        coverage: str,
+    ) -> list[str]:
         digest = hashlib.sha256(json.dumps(
-            {"project": project["id"], "base": project["base_sha"], "scanners": [r[0] for r in reports]},
+            {"project": project["id"], "base": project["base_sha"], "origin": origin, "scanners": [r[0] for r in reports]},
             sort_keys=True,
         ).encode()).hexdigest()
         with self.connect() as db:
@@ -219,7 +228,7 @@ class Store:
                 scan_ids.append(scan_id)
                 db.execute(
                     "INSERT INTO scan_runs VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    (scan_id, project["id"], project["base_sha"], scanner, "replay", "REPLAYED", "synthetic_fixture", json.dumps(report)),
+                    (scan_id, project["id"], project["base_sha"], scanner, origin, status, coverage, json.dumps(report)),
                 )
                 for finding in findings:
                     identity = json.dumps(
@@ -230,20 +239,26 @@ class Store:
                     payload = {
                         **finding, "id": finding_id, "project_id": project["id"],
                         "scan_id": scan_id, "base_sha": project["base_sha"],
-                        "origin": "replay", "coverage": "synthetic_fixture", "state": "open",
+                        "origin": origin, "coverage": coverage, "state": "open",
                     }
                     db.execute(
                         """INSERT INTO findings (id, project_id, base_sha, state, origin, scan_id, payload)
                            VALUES (?, ?, ?, ?, ?, ?, ?)
                            ON CONFLICT(id) DO UPDATE SET scan_id = excluded.scan_id,
                              payload = excluded.payload, origin = excluded.origin""",
-                        (finding_id, project["id"], project["base_sha"], "open", "replay", scan_id, json.dumps(payload)),
+                        (finding_id, project["id"], project["base_sha"], "open", origin, scan_id, json.dumps(payload)),
                     )
             db.execute(
                 "INSERT INTO replay_requests VALUES (?, ?, ?)",
                 (request_key, digest, json.dumps(scan_ids)),
             )
             return scan_ids
+
+    def save_replays(self, project: dict[str, str], reports: list[tuple[str, dict, list[dict]]], request_key: str) -> list[str]:
+        return self._save_scans(project, reports, request_key, origin="replay", status="REPLAYED", coverage="synthetic_fixture")
+
+    def save_live_scans(self, project: dict[str, str], reports: list[tuple[str, dict, list[dict]]], request_key: str) -> list[str]:
+        return self._save_scans(project, reports, request_key, origin="live", status="COMPLETED", coverage="sample_files")
 
     def list_findings(self, project: dict[str, str]) -> list[dict]:
         with self.connect() as db:
@@ -253,14 +268,46 @@ class Store:
             ).fetchall()
             return [json.loads(row["payload"]) for row in rows]
 
+    def list_scans(self, project: dict[str, str]) -> list[dict]:
+        with self.connect() as db:
+            rows = db.execute(
+                """SELECT id, project_id, base_sha, scanner, origin, status, coverage, raw_report
+                   FROM scan_runs WHERE project_id = ? AND base_sha = ? ORDER BY rowid DESC""",
+                (project["id"], project["base_sha"]),
+            ).fetchall()
+            return [
+                {
+                    "id": row["id"],
+                    "project_id": row["project_id"],
+                    "base_sha": row["base_sha"],
+                    "scanner": row["scanner"],
+                    "origin": row["origin"],
+                    "status": row["status"],
+                    "coverage": row["coverage"],
+                    "report": json.loads(row["raw_report"]),
+                }
+                for row in rows
+            ]
+
     def scan(self, scan_id: str, project: dict[str, str]) -> dict | None:
         with self.connect() as db:
             row = db.execute(
-                """SELECT id, project_id, base_sha, scanner, origin, status, coverage
+                """SELECT id, project_id, base_sha, scanner, origin, status, coverage, raw_report
                    FROM scan_runs WHERE id = ? AND project_id = ? AND base_sha = ?""",
                 (scan_id, project["id"], project["base_sha"]),
             ).fetchone()
-            return dict(row) if row else None
+            if not row:
+                return None
+            return {
+                "id": row["id"],
+                "project_id": row["project_id"],
+                "base_sha": row["base_sha"],
+                "scanner": row["scanner"],
+                "origin": row["origin"],
+                "status": row["status"],
+                "coverage": row["coverage"],
+                "report": json.loads(row["raw_report"]),
+            }
 
     def finding(self, finding_id: str, project: dict[str, str]) -> dict | None:
         with self.connect() as db:
