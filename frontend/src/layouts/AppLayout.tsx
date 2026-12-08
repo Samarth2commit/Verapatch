@@ -1,9 +1,10 @@
-import { Layers, LayoutDashboard, Moon, ShieldAlert, Sun } from 'lucide-react';
+import { Layers, LayoutDashboard, Moon, Play, ShieldAlert, Sun } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 
 const navigation = [
   { name: 'Overview', to: '/dashboard', icon: LayoutDashboard },
+  { name: 'Guided demo', to: '/demo', icon: Play },
   { name: 'Findings', to: '/findings', icon: ShieldAlert },
 ];
 
@@ -36,7 +37,7 @@ export const AppLayout = () => {
       <div className="mx-auto flex max-w-[1600px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
         <aside className="border-b border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111a20] md:w-60 md:shrink-0 md:border-r md:border-b-0">
           <p className="mb-3 hidden px-3 text-[11px] font-bold uppercase tracking-[0.13em] text-slate-400 md:block">Workspace</p>
-          <nav aria-label="Main navigation" className="flex gap-1 md:flex-col">
+          <nav aria-label="Main navigation" className="flex flex-wrap gap-1 md:flex-col">
             {navigation.map(({ name, to, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -53,8 +54,8 @@ export const AppLayout = () => {
             ))}
           </nav>
           <div className="mt-7 hidden border-t border-slate-100 px-3 pt-5 text-xs leading-6 text-slate-400 dark:border-slate-800 md:block">
-            <p>Remediation <span className="float-right">Coming soon</span></p>
-            <p>PR preview <span className="float-right">Coming soon</span></p>
+            <p>Sample → findings → patch</p>
+            <p>Checks → local PR preview</p>
           </div>
         </aside>
         <main className="min-w-0 flex-1 p-5 sm:p-8">

@@ -2,6 +2,32 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Guided replay simulation — 8 December 2026
+
+- Pulled `origin/Main2` into `.worktrees/samarth-validation`; local and remote
+  both matched `1d1d7ce`. The original `Samarth` checkout and its staged files
+  remain separate. Existing `.genesis/project.json` changes were preserved.
+- Added `/demo` with an explicit full-simulation action and inspectable stages:
+  local sample, synthetic reports/findings, bounded context, replay patch,
+  disposable candidate, actual validation request and local blocked PR preview.
+  `/demo?run=1` starts the same authorized replay automatically. Reruns reuse
+  the current replay proposal and candidate; no human review is recorded.
+- `python -m demo.simulate` completed against the running local API. Runtime
+  evidence is in ignored `.demo/full-simulation.json`. The actual candidate is
+  `efd9a4371126632bdf55b54cde7556621a7cf271`; the sample remains clean at
+  `545b7a098e51f602f0f194a3c4de6aacf1fab0da`.
+- Build, trusted tests, Semgrep and Trivy returned `UNAVAILABLE` because the
+  reviewed runner/scanner images are not configured. These are actual API
+  statuses, not passing container tests. Both reports and the SQL patch are
+  explicitly replayed; the dependency advisory is fictional. No live scanner,
+  model inference, GitHub PR, human approval or deployment is claimed.
+- Browser verification exercised all seven stages, rerun/deduplication,
+  API outage/retry, 320px layout and dark mode with no page errors. Independent
+  review identified and fixed validation/preview identity races. Focused
+  simulation tests and frontend production build pass.
+- Genesis CLI is unavailable here; canonical task/review states were not
+  changed or marked complete. Remaining live-evidence gates are unchanged.
+
 ## Verification refresh — 8 December 2026
 
 - Verified the current `Main2` tip `60c5d1b` in the integration worktree. The

@@ -52,6 +52,7 @@ export type Preview = {
   label: string;
   notice: string;
   candidate_sha: string | null;
+  diff_sha256: string;
   checks: CheckEvidence[];
   reviews: { id: string; decision: string; comment: string; created_at: string }[];
 };
@@ -193,6 +194,7 @@ function parseValidation(value: unknown): Validation {
 function parsePreview(value: unknown): Preview {
   if (!record(value) || typeof value.id !== 'string' || typeof value.label !== 'string' ||
       typeof value.notice !== 'string' || (value.candidate_sha !== null && typeof value.candidate_sha !== 'string') ||
+      typeof value.diff_sha256 !== 'string' ||
       !Array.isArray(value.checks) || !Array.isArray(value.reviews)) {
     throw new Error('The preview response was invalid.');
   }
@@ -204,7 +206,7 @@ function parsePreview(value: unknown): Preview {
     }
     return { id: item.id, decision: item.decision, comment: item.comment, created_at: item.created_at };
   });
-  return { id: value.id, label: value.label, notice: value.notice, candidate_sha: value.candidate_sha, checks, reviews };
+  return { id: value.id, label: value.label, notice: value.notice, candidate_sha: value.candidate_sha, diff_sha256: value.diff_sha256, checks, reviews };
 }
 
 function parseCandidate(value: unknown): CandidateBuild {

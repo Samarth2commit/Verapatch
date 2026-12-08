@@ -45,6 +45,27 @@ frontend operator is unavailable; no frontend rewrite is needed.
 
 ## Walk through the current API
 
+For the complete guided replay, open `http://127.0.0.1:5173/demo` and choose
+**Run full simulation**, or navigate to `/demo?run=1` to start immediately.
+The screen uses the existing API to select the local sample, load both
+synthetic reports, inspect findings, prepare the replayed SQL fix in a real
+disposable candidate, request checks and open the local PR preview. Select
+any of its seven stages to inspect the stored evidence. A missing runner or
+scanner remains `UNAVAILABLE`; the preview remains inspectable. The no-fix
+dependency advisory is fictional and is not a claim about `requests`.
+
+For a terminal rehearsal against the already running API, from this worktree:
+
+```powershell
+.\.venv\Scripts\python.exe -m demo.simulate
+```
+
+The command saves its current run, stage records and actual statuses to
+`.demo/full-simulation.json`. It reuses the current replay proposal/candidate
+on reruns, verifies validation and preview identities, and records failures
+without leaving a previous success as the current result. Neither the screen
+nor this command creates a provider PR or records a human review.
+
 In Swagger, use **Try it out** on `GET /api/session`, copy `csrf_token`, then
 use **Authorize** to enter it for `X-CSRF-Token`. Fetch a fresh token after a
 backend restart. Browser mutations must originate from the allowed local page
