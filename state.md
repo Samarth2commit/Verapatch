@@ -2,6 +2,28 @@
 
 **Read this first.** Keep this file concise and update it at each handoff.
 
+## Local scanner evidence — 8 December 2026
+
+- The owner requested work in `Durvankur4/Verapatch`; pushed `d25ea17` to
+  `fork/demo-branch` by fast-forward. Vercel's `verapatch-six.vercel.app`
+  production project currently builds `main/frontend` at `b797a9c`, not that
+  branch. Its root shows the older mock dashboard; direct `/dashboard` returned
+  404. No production settings were changed.
+- Docker Desktop is running. The official Semgrep 1.188.0 non-root image
+  (`sha256:04b2b602cba39cfa1fefc2b860cab08cbed0037ac665cbdeaad4b2da9e0c1368`)
+  scanned `demo/sample_source/search.py` without network and found one SQL
+  interpolation issue at line 5. This used one temporary demo-specific rule
+  (SHA-256 `61b73e4b10e93cf0ade6cff52253d3b375f0eddbe6cc0ff02b2e11e50ca3bb27`),
+  not a reviewed general-purpose ruleset.
+- Trivy 0.77.0 (`sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36`)
+  scanned the controlled `requests==2.19.1` manifest without network and
+  reported five advisories. Its database was downloaded on 8 December, last
+  updated 7 December; it remains in a temporary local directory.
+- These were direct local scanner executions, not hosted runs, candidate
+  rescans through the application, or durable public evidence. The images have
+  not been adapted and qualified for the existing runner; hosted execution,
+  authenticated controls, AI and evidence publishing remain unfinished.
+
 ## Public evidence integration — 8 December 2026
 
 - Added server-only Supabase public snapshot reader and migration 003. The
