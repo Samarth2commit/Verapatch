@@ -1,0 +1,10 @@
+.git
+.venv
+.demo
+.genesis
+frontend/node_modules
+frontend/dist
+__pycache__
+*.pyc
+.env
+.env.*
